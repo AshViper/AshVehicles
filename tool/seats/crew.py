@@ -104,6 +104,13 @@ SPEC = {
               dict(role=G, note='right door gun (stations seat 3)')] + [dict(role=B)] * 4,
     'mh_60m': [dict(role=P, x=-0.66, note='left seat, as the screen given to seat 0 is; the pans are at +-0.66'),
                dict(role=C, x=0.66)] + [dict(role=B)] * 8,
+    # the aircraft commander takes the right seat in the German CH-53G. Both cockpit seats carry the F-22
+    # template (drafts/ch_53g/cockpit_ch53.py) placed on these eyes: do not re-run place.py on them (its canopy
+    # rays hit the template's headrest, memory cockpits-are-the-f22-template-at-real-size)
+    'ch_53g': [dict(role=P, x=0.558, note='right seat, aircraft commander'),
+               dict(role=C, x=-0.558, note='left seat, co-pilot'),
+               dict(role=G, note='left crew door, MG3 (stations seat 2)'),
+               dict(role=G, note='right crew door, MG3 (stations seat 3)')] + [dict(role=B)] * 10,
 
     # no crew aboard
     'mq_9': [],
