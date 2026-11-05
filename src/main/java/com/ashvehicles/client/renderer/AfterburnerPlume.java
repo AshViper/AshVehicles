@@ -66,9 +66,13 @@ public final class AfterburnerPlume {
             return;
         }
 
+        // 模型と同じ沈み（AircraftRenderer.applyRotations）。地上でノズルから炎が浮かないように。ゴーストは模型も沈めない。
+        poseStack.pushPose();
+        poseStack.translate(0.0F, -aircraft.stanceSink(partialTick), 0.0F);
         draw(aircraft, aircraft.getId(), aircraft.getAfterburnerNozzles(), aircraft.getAfterburner(),
                 (aircraft.level().getGameTime() % 100000L) + partialTick, aircraft.getAttitude(partialTick),
                 poseStack, buffers);
+        poseStack.popPose();
     }
 
     /**

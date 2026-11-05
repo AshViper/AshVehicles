@@ -165,6 +165,9 @@ public final class CockpitDisplays {
         CockpitControls.aim(aircraft, displays, attitude, partialTick);
 
         poseStack.pushPose();
+        // 模型と同じく、尾輪式・前輪支点の機首上げ（ground_stance）と胴体着陸の沈みを姿勢の前に、ワールドの鉛直で引く
+        // （AircraftRenderer.applyRotations）。引かないと画面は模型の盤から stanceSink だけ上に浮く（AV-8B で 0.25）。
+        poseStack.translate(0.0F, -aircraft.stanceSink(partialTick), 0.0F);
         // 搭載物と同じ入り方。半回転の後は +X が右、+Z が機尾方向。
         poseStack.mulPose(attitude);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
@@ -299,7 +302,9 @@ public final class CockpitDisplays {
 
         Camera camera = minecraft.gameRenderer.getMainCamera();
         Vec3 from = camera.getPosition();
-        Vec3 at = aircraft.getPosition(partialTick);
+        // 板は模型と一緒に沈む（draw と同じ）。
+        float sink = aircraft.stanceSink(partialTick);
+        Vec3 at = aircraft.getPosition(partialTick).subtract(0.0, sink, 0.0);
         toGlass = new Matrix4f()
                 .translate((float) (at.x - from.x), (float) (at.y - from.y), (float) (at.z - from.z))
                 .rotate(attitude)
@@ -311,6 +316,7 @@ public final class CockpitDisplays {
         buffers = bufferSource;
 
         poseStack.pushPose();
+        poseStack.translate(0.0F, -sink, 0.0F);
         poseStack.mulPose(attitude);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         matrix = new Matrix4f(poseStack.last().pose()).mul(frame);

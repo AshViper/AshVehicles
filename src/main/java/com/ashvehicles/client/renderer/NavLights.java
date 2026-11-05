@@ -74,8 +74,13 @@ public final class NavLights {
                 | (aircraft.isLightOn(AircraftEntity.LIGHT_BEACON) ? AircraftEntity.LIGHT_BEACON : 0)
                 | (aircraft.isLightOn(AircraftEntity.LIGHT_STROBE) ? AircraftEntity.LIGHT_STROBE : 0);
 
+        // 模型と同じく、ground_stance と胴体着陸の沈みを姿勢の前にワールドの鉛直で引く（AircraftRenderer.applyRotations）。
+        // 引かないと灯火は箱の角から stanceSink だけ上に浮く（地上の AV-8B で 0.25）。ゴーストは模型も沈めないので引かない。
+        poseStack.pushPose();
+        poseStack.translate(0.0F, -aircraft.stanceSink(partialTick), 0.0F);
         draw(aircraft.getStats(), lights, aircraft.getId(), (aircraft.level().getGameTime() % 100000L) + partialTick,
                 aircraft.getAttitude(partialTick), poseStack, buffers);
+        poseStack.popPose();
     }
 
     /**

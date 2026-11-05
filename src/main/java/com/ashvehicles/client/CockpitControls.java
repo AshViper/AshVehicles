@@ -350,7 +350,8 @@ public final class CockpitControls {
 
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 eye = camera.getPosition();
-        Vec3 at = aircraft.getPosition(partialTick);
+        // 画面は模型と一緒に stanceSink だけ沈んで描かれる（CockpitDisplays.draw）。
+        Vec3 at = aircraft.getPosition(partialTick).subtract(0.0, aircraft.stanceSink(partialTick), 0.0);
         Vector3f look = new Vector3f(camera.getLookVector());
         // カメラを原点に置いた、機体の描画座標系（姿勢と半回転の後）。
         Matrix4f body = new Matrix4f()

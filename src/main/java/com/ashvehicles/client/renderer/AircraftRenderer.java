@@ -276,7 +276,10 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
         float sink = animatable.stanceSink(partialTick);
 
         if (sink != 0.0F) {
-            poseStack.translate(0.0F, -sink, 0.0F);
+            // GeckoLib は preRender で模型の縮尺（model.scale）を掛けてから applyRotations を呼ぶので、ここでの平行移動は
+            // 縮尺倍される。ブロックで沈めるには縮尺で割る。割らないと模型だけが sink × scale しか沈まず、箱・座席・目・
+            // MFD より sink × (1 − scale) 上に描かれた（AV-8B は scale 0.67 で 0.08。画面が盤の下にずれて見えた）。
+            poseStack.translate(0.0F, -sink / this.scaleHeight, 0.0F);
         }
 
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
