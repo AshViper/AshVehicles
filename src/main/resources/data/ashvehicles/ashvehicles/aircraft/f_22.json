@@ -2477,7 +2477,7 @@
     "crash_speed": 2.6,
     "explosion_power": 3,
     "seats": [
-      [0.0, 1.671, 5.27]
+      [0.0, 1.471, 5.27]
     ],
     "max_g": 6.5,
     "ejection": {

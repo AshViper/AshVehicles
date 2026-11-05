@@ -917,7 +917,7 @@
     "crash_speed": 2.2,
     "explosion_power": 2,
     "seats": [
-      [0.0, 1.167, 0.443]
+      [0.0, 0.971, 0.426]
     ],
     "max_g": 8
   },
@@ -940,7 +940,7 @@
   "camera": {
     "generic_cockpit": false,
     "pos": [0.0, 2.6, -9.0],
-    "cockpit": [0.0, 2.433, 0.543]
+    "cockpit": [0.0, 2.433, 0.526]
   },
   "sound": {
     "engine": "ashvehicles:engine.prop",
