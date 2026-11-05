@@ -12,7 +12,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 
 def box_faces(e):
     w, h, d = [math.floor(round(e['to'][i] - e['from'][i], 4)) for i in range(3)]
-    u, v = e['uv_offset']
+    u, v = e.get('uv_offset', [0, 0])
     F = {
         'east': ([0, d], [d, h]), 'west': ([d + w, d], [d, h]),
         'up': ([d + w, d], [-w, -d]), 'down': ([d + 2 * w, 0], [-w, d]),

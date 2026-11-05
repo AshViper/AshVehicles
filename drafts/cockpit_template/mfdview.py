@@ -29,12 +29,14 @@ for n in sys.argv[1:]:
     near = [e for e in m.elements if min(np.linalg.norm(m.to_world(e, np.array([e['from'], e['to']], float)).mean(0) - p) for p in eyes) < 3 * U]
     m.elements = near
     tex = m.texture()
-    W, H, fov, pitch = 640, 480, 80.0, -18.0
+    W, H, fov, pitch = 640, 480, 80.0, float(os.environ.get('PITCH', '-18'))
     f = (W / 2) / math.tan(math.radians(fov / 2))
     b = math.radians(pitch)
     fwd = np.array([0, math.sin(b), -math.cos(b)]); right = np.cross(fwd, [0, 1, 0]); right /= np.linalg.norm(right); up = np.cross(right, fwd)
     imgs = []
     for k, eye in enumerate(eyes):
+        if k >= int(os.environ.get('SEATS', '99')):
+            continue
         im = render(m, tex, eye, 0, pitch, fov=fov, step=0.18)
         dr = ImageDraw.Draw(im)
         for disp in d['camera'].get('displays', []):

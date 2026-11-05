@@ -51,15 +51,15 @@ SOVIET = {'404040': '3E9AA0', '595959': '6CC3C6', '262626': '1F5E62', '272727': 
 PALETTES = {'us': {}, 'us_old': US_OLD, 'soviet': SOVIET}
 
 AIRCRAFT = {
-    'f_100d': dict(pal='us_old', gauges=True),
-    'f_104g': dict(pal='us_old', gauges=True),
+    'f_100d': dict(pal='us_old', gauges=False),
+    'f_104g': dict(pal='us_old', gauges=False),
     'f_4': dict(pal='us_old', gauges=False),
     'f_117': dict(pal='us', gauges=False),
     'f_15': dict(pal='us', gauges=False),
     'f_16': dict(pal='us', gauges=False),
     'f_2': dict(pal='us', gauges=False),
-    'mig_19s': dict(pal='soviet', gauges=True),
-    'mig_21mf': dict(pal='soviet', gauges=True),
+    'mig_19s': dict(pal='soviet', gauges=False),
+    'mig_21mf': dict(pal='soviet', gauges=False),
     'su_27': dict(pal='soviet', gauges=False),
     'su_30sm': dict(pal='soviet', gauges=False),
     'av_8b': dict(pal='us', gauges=False),
