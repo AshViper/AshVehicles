@@ -56,7 +56,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class SeekerSounds {
     /** 聞いている者に分かる範囲でのシーカーの状態。 */
     public enum Stage {
-        /** ロック可能な物を積んでいるが何も見ていない。無音。 */
+        /** ロック可能な物を積んでいるが何も見ていない。無音——熱源追尾だけは捜索のうなりを低く鳴らし続ける。 */
         IDLE,
         /** 何かを捉えて取り組み中。ロックが閉じるにつれ上がるうなり。 */
         SEEK,
@@ -71,8 +71,28 @@ public final class SeekerSounds {
      * @param weapon このシーカーを持つ兵装。発射機の単一弾なら null
      * @param stage 現在の状態
      * @param progress ロックの進行度。0〜1
+     * @param growls 何も見ていなくても選んである間うなるシーカーか。熱源追尾がそれ
      */
-    public record Readout(int vehicle, @Nullable ResourceLocation weapon, Stage stage, float progress) {
+    public record Readout(int vehicle, @Nullable ResourceLocation weapon, Stage stage, float progress,
+            boolean growls) {
+
+        /**
+         * 耳に届く段階。{@link #stage} と違うのは、うなるシーカーの {@link Stage#IDLE} が {@link Stage#SEEK} として
+         * 鳴ることだけだ。
+         *
+         * <p>赤外線シーカーは選ばれた瞬間から背景の熱を聞いている。だから何も捉えていなくても低くうなり、何かを
+         * 捉えるとそのうなりがロックへ向けて上がっていく。2つは別の音ではなく同じ音の続きなので、同じ1つの
+         * {@link SeekerSoundInstance} が途切れずに鳴らし続ける——IDLE の進行度は0なので、捉える前は録音の
+         * いちばん低い音程にいる。
+         */
+        public Stage voice() {
+            return this.growls && this.stage == Stage.IDLE ? Stage.SEEK : this.stage;
+        }
+    }
+
+    /** 選んである間うなり続けるシーカー。何も見ていなくても背景の熱を聞いている赤外線の物。 */
+    private static boolean growls(WeaponDefinition weapon) {
+        return weapon.guidance().map(g -> g.seeker() == WeaponDefinition.Guidance.Seeker.HEAT).orElse(false);
     }
 
     /** トーンとその扱い方。開始音程、上昇先、音量。 */
@@ -147,7 +167,7 @@ public final class SeekerSounds {
             chirp(minecraft, now.weapon());
         }
 
-        if (now.stage() == Stage.IDLE) {
+        if (now.voice() == Stage.IDLE) {
             return;
         }
 
@@ -208,11 +228,11 @@ public final class SeekerSounds {
         Entity target = lock.target();
 
         if (target == null || target.isRemoved()) {
-            return new Readout(aircraft.getId(), weapons.selected(), Stage.IDLE, 0.0F);
+            return new Readout(aircraft.getId(), weapons.selected(), Stage.IDLE, 0.0F, growls(weapon));
         }
 
         return new Readout(aircraft.getId(), weapons.selected(),
-                lock.isLocked() ? Stage.LOCK : Stage.SEEK, lock.progress(weapon.guidance().get()));
+                lock.isLocked() ? Stage.LOCK : Stage.SEEK, lock.progress(weapon.guidance().get()), growls(weapon));
     }
 
     /**
@@ -238,11 +258,11 @@ public final class SeekerSounds {
         Entity target = vehicle.getSeekerTarget();
 
         if (target == null || target.isRemoved()) {
-            return new Readout(vehicle.getId(), missileId, Stage.IDLE, 0.0F);
+            return new Readout(vehicle.getId(), missileId, Stage.IDLE, 0.0F, growls(missile));
         }
 
         return new Readout(vehicle.getId(), missileId,
-                vehicle.isSeekerLocked() ? Stage.LOCK : Stage.SEEK, vehicle.getSeekerProgress());
+                vehicle.isSeekerLocked() ? Stage.LOCK : Stage.SEEK, vehicle.getSeekerProgress(), growls(missile));
     }
 
     /**
@@ -269,7 +289,7 @@ public final class SeekerSounds {
      * 場合も、答えた物をどう扱うか。
      */
     private static Voice voice(SoundManager sounds, Readout readout) {
-        Stage stage = readout.stage();
+        Stage stage = readout.voice();
         ResourceLocation own = ModSounds.firstPresent(sounds, cutFor(stage, readout.weapon()));
 
         // この段階用に切られた物。切られた音程のまま鳴らす。
@@ -299,11 +319,12 @@ public final class SeekerSounds {
     }
 
     /**
-     * この段階用に切られたと見なせる物すべて。まずこの兵装専用の {@code weapon.<weapon>.<role>}、次に MOD の
-     * {@code seeker.<role>}。
+     * この段階用に切られたと見なせる物すべて。まずこの兵装専用の {@code weapon.<weapon>.<role>}、次にシーカーの種類
+     * ごとの {@code seeker.<kind>.<role>}（{@code seeker.heat.search} など）、最後に MOD の {@code seeker.<role>}。
      *
-     * <p>これのおかげで、一式を録音せずとも1つの兵装だけ他と違ううなりにできる——赤外線シーカーとレーダーシーカーは
-     * 同じ音ではないし、片方に {@code weapon.<weapon>.seek} だけを与えれば、他の伝達内容は MOD 自身の物を借りて済む。
+     * <p>これのおかげで、一式を録音せずとも1つの兵装だけ他と違ううなりにできる——片方に {@code weapon.<weapon>.seek}
+     * だけを与えれば、他の伝達内容は MOD 自身の物を借りて済む。真ん中の段は、赤外線シーカーとレーダーシーカーが同じ
+     * 音ではないことのためにある。熱源追尾は全部 AIM-9 のうなりと高音で鳴り、兵装を足しても何も書かずに済む。
      */
     private static ResourceLocation[] cutFor(Stage stage, @Nullable ResourceLocation weapon) {
         String role = switch (stage) {
@@ -321,7 +342,14 @@ public final class SeekerSounds {
             return new ResourceLocation[] {mod};
         }
 
-        return new ResourceLocation[] {ModSounds.named(weapon, ModSounds.WEAPON_PREFIX, role), mod};
+        ResourceLocation own = ModSounds.named(weapon, ModSounds.WEAPON_PREFIX, role);
+        WeaponDefinition definition = Definitions.weapon(weapon);
+
+        if (definition == null || definition.guidance().isEmpty()) {
+            return new ResourceLocation[] {own, mod};
+        }
+
+        return new ResourceLocation[] {own, ModSounds.seekerKind(definition.guidance().get().seeker(), mod), mod};
     }
 
     private SeekerSounds() {

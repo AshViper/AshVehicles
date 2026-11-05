@@ -42,7 +42,9 @@ public class SeekerSoundInstance extends AbstractTickableSoundInstance {
         super(sound, SoundSource.MASTER, SoundInstance.createUnseededRandom());
         this.vehicle = readout.vehicle();
         this.weapon = readout.weapon();
-        this.stage = readout.stage();
+        // 聞こえる段階で覚える。うなる赤外線シーカーは何も見ていない間も捉えている間も同じ音なので、その間を
+        // 行き来しても止めて鳴らし直さない。
+        this.stage = readout.voice();
         this.base = base;
         this.climb = climb;
         // シーカーが捉え続けている間に録音が尽きたら頭から回す。
@@ -64,7 +66,7 @@ public class SeekerSoundInstance extends AbstractTickableSoundInstance {
 
     /** この読み値が、音を開始した理由と今も同じなら true。 */
     public boolean matches(@Nullable SeekerSounds.Readout readout) {
-        return readout != null && readout.vehicle() == this.vehicle && readout.stage() == this.stage
+        return readout != null && readout.vehicle() == this.vehicle && readout.voice() == this.stage
                 && Objects.equals(readout.weapon(), this.weapon);
     }
 

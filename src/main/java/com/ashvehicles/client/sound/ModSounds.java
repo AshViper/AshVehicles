@@ -8,6 +8,7 @@ import com.ashvehicles.entity.VehicleEntityBase;
 import com.ashvehicles.weapon.Dispenser;
 import com.ashvehicles.weapon.Impact;
 import com.ashvehicles.weapon.Ricochet;
+import com.ashvehicles.weapon.WeaponDefinition;
 import com.ashvehicles.weapon.WeaponMounts;
 
 import net.minecraft.client.sounds.SoundManager;
@@ -188,6 +189,18 @@ public final class ModSounds {
      * {@link KillSounds} 参照。
      */
     public static final ResourceLocation KILL = id("hud.kill");
+
+    /**
+     * シーカーの種類ごとの版。{@code seeker.search} なら {@code seeker.<kind>.search}。兵装専用の録音が無ければ
+     * これが先に探され、無ければ種類を問わない {@code seeker.<role>} へ落ちる。
+     *
+     * <p>同梱しているのは熱源追尾（{@code heat}）の2つだけ——AIM-9 の、捕捉中の低いうなりとロックの高い定常音だ。
+     * レーダー・レーザーなどは録音されるまで種類を問わない MOD の音を使う。
+     */
+    public static ResourceLocation seekerKind(WeaponDefinition.Guidance.Seeker seeker, ResourceLocation generic) {
+        return generic.withPath(SEEKER_PREFIX + seeker.getSerializedName() + "."
+                + generic.getPath().substring(SEEKER_PREFIX.length()));
+    }
 
     /** 特定の機体や兵装の名を冠したイベント。{@code <namespace>:<prefix><name>}。 */
     public static ResourceLocation named(ResourceLocation subject, String prefix) {
