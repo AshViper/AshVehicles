@@ -55,7 +55,6 @@ SPEC = {
     'mig_21mf': [dict(role=P)],
     'mig_29': [dict(role=P)],
     'p_51': [dict(role=P)],
-    'p_51d': [dict(role=P)],
     'su_25': [dict(role=P)],
     'su_27': [dict(role=P)],
     'su_33': [dict(role=P)],

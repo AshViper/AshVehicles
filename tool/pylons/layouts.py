@@ -239,7 +239,6 @@ SPEC['mq_9'] = dict(stations=[
 ])
 
 SPEC['p_51'] = dict(stations=[W(lr('pylon'), 2.0)])
-SPEC['p_51d'] = dict(stations=[W(lr('pylon'), 2.2)])
 SPEC['rah_66'] = dict(stations=[P(lr('sensor'), 0.4, 4.9)])
 
 # Su-25: 5 pylons per wing (outer one for R-60). Was 4 per wing, asymmetric, with duplicate names.

@@ -1,7 +1,7 @@
 # AshVehicles テクスチャの書き方
 
 AshVehicles（Minecraft 1.21.1 / NeoForge / GeckoLib 4.9.2 の車両・航空機 MOD）の機体テクスチャを描く人と AI のための手引き。
-この1枚だけ読めば作業できるように書いてある。数値は 2026-11-04 に同梱ファイルとコードで確かめたもの。
+この1枚だけ読めば作業できるように書いてある。数値は 2026-11-04 に同梱ファイルとコードで確かめたもの（置き場所と数は 2026-11-05 に再確認）。
 
 - 前半（1〜3 章）は**ゲームが読む規則**。外すと表示が壊れる
 - 中盤（4 章）は**画風**。外すと「同梱機らしくない」と差し戻される
@@ -25,10 +25,10 @@ AshVehicles（Minecraft 1.21.1 / NeoForge / GeckoLib 4.9.2 の車両・航空機
 
 | 対象 | 置き場所 | 形式 | 備考 |
 |---|---|---|---|
-| 機体・車両 | `src/main/resources/assets/ashvehicles/bbmodel/entity/<id>.bbmodel` | 埋め込み PNG | 同梱 68 模型。**これが唯一の源**（geo.json・png・animation.json は 2026-11-03 に削除済み） |
+| 機体・車両 | `src/main/resources/assets/ashvehicles/bbmodel/entity/<id>.bbmodel` | 埋め込み PNG | 同梱 69 模型。**これが唯一の源**（geo.json・png・animation.json は 2026-11-03 に削除済み） |
 | 兵装・ラック・装備 | `…/bbmodel/weapon/` `rack/` `equipment/` の `<id>.bbmodel` | 埋め込み PNG | 24 / 6 / 4 模型 |
-| OBJ 模型 | `…/textures/entity/<id>.png` | 単体 PNG | 今は `p_51d` だけ。`.mtl` は読まない。1 枚にまとめる |
-| 素材アイテム | `…/textures/item/*.png` | 16×16（40 枚）・32×32（17 枚） | 手描き |
+| OBJ 模型 | `…/textures/entity/<id>.png` | 単体 PNG | 同梱の OBJ 模型は今は無い（`p_51d` は 2026-11-05 に削除）。パックで足すときの形式。`.mtl` は読まない。1 枚にまとめる |
+| 素材アイテム | `…/textures/item/*.png` | 16×16（42 枚）・32×32（17 枚） | 手描き |
 | 兵装のアイテム | 不要 | — | インベントリでは模型そのものを立体で描く。`<id>_item.png` を置いても生成パックに上書きされる |
 | 機体のアイテム | 不要 | — | 模型をオフスクリーンで撮った写真を使う |
 | ブロック | `…/textures/block/*.png` | 16×16 | 作業台・拠点・出撃地点 |
