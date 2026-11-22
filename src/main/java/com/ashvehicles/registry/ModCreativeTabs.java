@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.data.Definitions;
+import com.ashvehicles.vehicle.GroundVehicleDefinition;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -97,8 +98,11 @@ public final class ModCreativeTabs {
         shelf.heading("vehicles");
         vehicles(shelf, false);
 
-        shelf.heading("ships");
-        vehicles(shelf, true);
+        // 艦艇は作りかけで外してある間、見出しごと出さない（GroundVehicleDefinition.SHIPS_HIDDEN）。
+        if (!GroundVehicleDefinition.SHIPS_HIDDEN) {
+            shelf.heading("ships");
+            vehicles(shelf, true);
+        }
 
         // 翼下の金具と、そこに載る箱。兵装より先に置くのは、積む順がラック→兵装だからだ。
         shelf.heading("mounts");

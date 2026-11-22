@@ -69,9 +69,23 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                     .forGetter(GroundVehicleDefinition::turrets)
     ).apply(instance, GroundVehicleDefinition::new));
 
+    /**
+     * 艦艇（PT ボート・ズムウォルト）は作りかけなので、いったん人目から外してある。外すのは
+     * クリエイティブタブ・出撃画面・試合の出撃の3つで、作業台と JEI のレシピは各レシピ JSON の
+     * {@code neoforge:conditions}（{@code neoforge:false}）が止めている。アイテム・エンティティ・定義は
+     * 登録したままなので、置いてある艦は消えないし {@code /give} でも出せる。戻すときはこれを
+     * {@code false} にし、レシピ2つの conditions を消す。
+     */
+    public static final boolean SHIPS_HIDDEN = true;
+
     /** Whether this vehicle is a ship, floated on the water rather than resting on the ground. */
     public boolean isShip() {
         return this.type == VehicleType.SHIP;
+    }
+
+    /** 作りかけとして一覧から外す物か。今は艦艇だけ（{@link #SHIPS_HIDDEN}）。 */
+    public boolean isHidden() {
+        return SHIPS_HIDDEN && this.isShip();
     }
 
     /**

@@ -66,7 +66,8 @@ public record Loadout(ResourceLocation vehicle, List<Entry> entries) {
 
         GroundVehicleDefinition definition = Definitions.VEHICLES.get(vehicle);
 
-        if (definition == null || definition.hull().crewed()) {
+        // 作りかけとして外してある物（今は艦艇）は出撃画面にも試合にも出さない。
+        if (definition == null || definition.hull().crewed() || definition.isHidden()) {
             return false;
         }
 
