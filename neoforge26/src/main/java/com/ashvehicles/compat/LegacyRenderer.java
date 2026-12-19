@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -48,9 +49,14 @@ public abstract class LegacyRenderer<T extends Entity> extends EntityRenderer<T,
     public void submit(State<T> state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
 
+        draw(collector, buffers -> this.render(state.entity, state.entity.getViewYRot(state.partialTick),
+                state.partialTick, poseStack, buffers, state.lightCoords));
+    }
+
+    /** Runs code written for buffers and submits what it put into them. */
+    public static void draw(SubmitNodeCollector collector, Consumer<MultiBufferSource> code) {
         Map<RenderType, Recorded> drawn = new LinkedHashMap<>();
-        this.render(state.entity, state.entity.getViewYRot(state.partialTick), state.partialTick, poseStack,
-                type -> drawn.computeIfAbsent(type, key -> new Recorded()), state.lightCoords);
+        code.accept(type -> drawn.computeIfAbsent(type, key -> new Recorded()));
         // The vertices are already where the legacy code's pose put them.
         drawn.forEach((type, recorded) -> collector.submitCustomGeometry(new PoseStack(), type,
                 (pose, consumer) -> recorded.replay(consumer)));

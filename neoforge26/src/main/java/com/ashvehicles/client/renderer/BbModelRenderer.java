@@ -14,6 +14,8 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.client.CockpitDisplays;
+import com.ashvehicles.compat.LegacyRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import com.ashvehicles.entity.TargetDroneEntity;
@@ -66,6 +68,8 @@ public class BbModelRenderer<T extends Entity>
         Quaternionf attitude;
         float sink;
         float scale;
+        @Nullable AircraftEntity aircraft;
+        float partialTick;
     }
 
     /** Position, normal and texture coordinate of four corners. */
@@ -131,6 +135,8 @@ public class BbModelRenderer<T extends Entity>
             state.posed = poser.matrices();
 
             if (machine instanceof AircraftEntity aircraft) {
+                state.aircraft = aircraft;
+                state.partialTick = partialTick;
                 livery(aircraft, state);
                 stores(aircraft, state);
             }
@@ -189,6 +195,7 @@ public class BbModelRenderer<T extends Entity>
     public void extractRenderState(T entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.stores.clear();
+        state.aircraft = null;
         this.read.read(entity, state, partialTick);
     }
 
@@ -273,6 +280,15 @@ public class BbModelRenderer<T extends Entity>
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
+        AircraftEntity aircraft = state.aircraft;
+
+        if (aircraft != null) {
+            LegacyRenderer.draw(collector, buffers -> {
+                CockpitDisplays.draw(aircraft, state.partialTick, poseStack, buffers);
+                CockpitDisplays.drawHud(aircraft, state.partialTick, poseStack, buffers);
+            });
+        }
+
         Model model = state.model;
 
         if (model.bones().isEmpty()) {
