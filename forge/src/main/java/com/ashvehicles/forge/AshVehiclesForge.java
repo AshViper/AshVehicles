@@ -2,7 +2,6 @@ package com.ashvehicles.forge;
 
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.AshVehiclesClient;
-import com.ashvehicles.compat.EventSubscribers;
 import com.ashvehicles.compat.net.RegisterPayloadHandlersEvent;
 
 import net.minecraftforge.api.distmarker.Dist;
@@ -19,7 +18,6 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class AshVehiclesForge {
     public AshVehiclesForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        EventSubscribers.register("ashvehicles", modBus);
         modBus.addListener((FMLCommonSetupEvent setup) ->
                 setup.enqueueWork(() -> modBus.post(new RegisterPayloadHandlersEvent())));
         ModContainer container = ModLoadingContext.get().getActiveContainer();
