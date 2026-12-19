@@ -256,3 +256,9 @@ import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.cli
 \(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_LEVEL \|\| => (RenderLevelStageEvent.AfterLevel $1)$2{\n        if (
 \(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_TRANSLUCENT_BLOCKS \|\| => (RenderLevelStageEvent.AfterTranslucentBlocks $1)$2{\n        if (
 \(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\| => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2{\n        if (
+# Line and box drawing moved off LevelRenderer (compat.Lines); line vertices carry a width.
+\b(?:LevelRenderer|DebugRenderer)\.(renderLineBox|addChainedFilledBoxVertices|renderFloatingText)\( => com.ashvehicles.compat.Lines.$1(
+(\.setNormal\((?:pose|poseStack\.last\(\)), [^;]*?\))(?=;) => $1.setLineWidth(com.ashvehicles.compat.Lines.WIDTH)
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_PARTICLES \|\| => (RenderLevelStageEvent.AfterTranslucentParticles $1)$2{\n        if (
+!minecraft\.getEntityRenderDispatcher\(\)\.shouldRenderHitBoxes\(\) => !minecraft.debugEntries.isCurrentlyEnabled(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES)
+\.getValue\(\)\.get\(\)\.getDescription\(\) => .getValue().get().getName(new ItemStack(entry.getValue().get()))

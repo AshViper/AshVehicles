@@ -109,11 +109,13 @@ com/ashvehicles/client/GunSight.java
 com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/LodTerrain.java
 com/ashvehicles/client/MotorLight.java
+com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/PodCamera.java
 com/ashvehicles/client/PodDisplay.java
 com/ashvehicles/client/SeenTerrain.java
 com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/Terrain.java
+com/ashvehicles/client/VehicleShapeRenderer.java
 com/ashvehicles/client/Waypoints.java
 com/ashvehicles/client/WeaponCam.java
 com/ashvehicles/client/WeaponScroll.java
