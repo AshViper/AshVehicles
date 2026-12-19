@@ -108,3 +108,23 @@ net\.minecraft\.world\.InteractionResultHolder; => net.minecraft.world.Interacti
 \b(BuiltInRegistries\.\w+)\.get\((?!ResourceKey) => $1.getValue(
 \.getMaxBuildHeight\(\) => .getMaxY() + 1
 \.getNormal\(\)(?=\.get[XYZ]\(\)) => .getUnitVec3i()
+# Entity data: our own serializers keep the old value types.
+\bEntityDataSerializers\.(VECTOR3|QUATERNION|COMPOUND_TAG|OPTIONAL_UUID)\b => com.ashvehicles.compat.Serializers.$1
+# The same renames as above, written through `this.` or through the names the sources use.
+(this\.ground|this\.self|\bfirst|\bvictim|pilot\.vehicle\(\))\.getServer\(\) => $1.level().getServer()
+\b(victim|server)\.server\b => $1.level().getServer()
+\bthis\.isInvulnerableTo\((?=source\)) => this.isInvulnerableToBase(
+\bthis\.spawnAtLocation\( => this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), 
+\bthis\.checkInsideBlocks\(\) => this.applyEffectsFromBlocks()
+\.displayClientMessage\(([^;]*?),\s*true\); => .sendOverlayMessage($1);
+\.displayClientMessage\(([^;]*?),\s*false\); => .sendSystemMessage($1);
+\.startRiding\(([\w.]+), true\) => .startRiding($1, true, true)
+\.getLongArray\(("[^"\n]*")\) => .getLongArray($1).orElseGet(() -> new long[0])
+\.getIntArray\(("[^"\n]*")\) => .getIntArray($1).orElseGet(() -> new int[0])
+\.get(Int|Float|Double|Long)\((this\.mount\.tag\(\) \+ "\w+")\) => .get$1Or($2, 0)
+\bpool\.getString\((\w+)\) => pool.getStringOr($1, "")
+\bnew ChunkPos\(packed\) => ChunkPos.unpack(packed)
+\b(pos|chunkPosition\(\))\.toLong\(\) => $1.pack()
+\bworld\.location\(\) => world.identifier()
+getDirection\(\)\.getNormal\(\) => getDirection().getUnitVec3i()
+\bResourceLocationArgument\b => IdentifierArgument

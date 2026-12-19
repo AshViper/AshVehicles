@@ -31,6 +31,7 @@ com/ashvehicles/ai/tactics/TacticalPosition.java
 com/ashvehicles/ai/team/Reinforcements.java
 com/ashvehicles/ai/team/SupportCalls.java
 com/ashvehicles/aircraft/AircraftDefinition.java
+com/ashvehicles/client/CountermeasureMode.java
 com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/Waypoints.java
 com/ashvehicles/client/ghost/GhostConfig.java
