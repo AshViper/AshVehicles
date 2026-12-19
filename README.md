@@ -1,25 +1,90 @@
+# AshVehicles
 
-Installation information
-=======
+Minecraft の車両・航空機 MOD です。1 つの jar が **Forge 1.20.1** と **NeoForge 1.21.1** の両方に対応します。
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+- 航空機・車両（艦は開発中）、兵装、弾種、レーダー、MFD/HUD
+- チームデスマッチ（`/tdm`）と戦闘 AI（`/tdm ai`）
+- 機体や兵装は定義ファイル（JSON）で追加でき、コンテンツパックにも対応
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## 遊ぶ（jar を入れて起動する）
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+| | Forge 版 | NeoForge 版 |
+|---|---|---|
+| Minecraft | 1.20.1 | 1.21.1 |
+| ローダー | Forge 47 以上 | NeoForge 21.1.250 以上 |
+| Java | 17 | 21 |
+| 必須 MOD | GeckoLib (Forge) 4.8 以上 | GeckoLib (NeoForge) 4.9.2 以上 |
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+JEI と Distant Horizons は任意です。
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+1. 対象のローダーをインストールする。
+2. `ashvehicles-1.0.1.jar` と、そのローダー用の GeckoLib を `mods/` に入れる。
+3. ゲームを起動する。サーバーで遊ぶ場合は、サーバーとクライアントの両方に同じものを入れる。
+
+> Forge 1.20.1 版は移植中です。描画・キー操作・射撃は開発環境で確認済みですが、マウス操作・GUI・音・ミサイル/爆弾・マルチプレイは未確認です。
+
+## 開発環境で起動する
+
+JDK 21 が必要です（Forge 版用の Java 17 は Gradle が自動で取得します）。
+`gradle.properties` で Gradle に最大 20 GB（`-Xmx20G`）を割り当てています。メモリが少ない PC では下げてください。
+
+リポジトリのルートで実行します。Windows の PowerShell では `gradlew` を `.\gradlew` に置き換えてください。
+
+| 起動するもの | コマンド |
+|---|---|
+| クライアント（NeoForge 1.21.1） | `gradlew runClient` |
+| 2 つ目のクライアント | `gradlew runClient2` |
+| サーバー（NeoForge 1.21.1） | `gradlew runServer` |
+| クライアント（Forge 1.20.1） | `gradlew :forge:runAutoshot` |
+| データ生成（定義ファイルの検証） | `gradlew runData` |
+
+- `runClient` は `-PquickPlayWorld=<ワールド名>` でワールドに、`-PquickPlayServer=localhost` でサーバーに直接入れます。
+- Forge 版のゲームフォルダは `forge/run/autoshot` です。ここに `autoshot.txt` があると、台本を実行して自動で終了します。
+- ゲームの起動中は、jar がロックされるためビルドできません。
+
+## jar をビルドする
+
+```
+gradlew build
+```
+
+`build/libs/ashvehicles-1.0.1.jar` が両対応版です（同じ場所の `-forge-` / `-neoforge-` 付きは結合前のもの）。
+
+IntelliJ IDEA では、プロジェクトを開いて Gradle を読み込み、実行構成で Gradle タスク `merged` を実行しても作れます。
+
+## 主な操作（初期設定）
+
+キー割り当ては設定画面で変更できます（Forge 版も同じ初期値です）。
+
+| 航空機 | キー |
+|---|---|
+| ピッチ | W（機首下げ） / S（機首上げ） |
+| ロール / ヨー | A・D / Q・E |
+| スロットル | 左 Shift / 左 Ctrl |
+| 脚 / フラップ / エアブレーキ | G / F / B |
+| 爆弾倉 / 後部ハッチ / VTOL | O / H / R |
+| マウス照準 / ホバー | M / Space |
+| フレア・チャフ放出 / 切替 | C / V |
+| レーダーロック / モード | L / I |
+| 兵装投棄 | J |
+
+| 車両・共通 | キー |
+|---|---|
+| 前進・後退・操舵 / ブレーキ | W・S・A・D / Space |
+| 照準 / 同軸機銃 | 右クリック / Z |
+| 降車 / 座席切替 | 左 Alt / K |
+| 消火・修理 / スポット | U / X |
+
+## ディレクトリ
+
+| 場所 | 中身 |
+|---|---|
+| `common/` | 両ローダー共通のコード、アセット、定義ファイル |
+| `neoforge/` | NeoForge 1.21.1 版の本体 |
+| `forge/` | Forge 1.20.1 版（NeoForge のソースを `forge/rewrites.txt` で置換してビルド） |
+| `tool/` | 機体エディタ、定義・模型の生成スクリプト |
+| `docs/` | [テクスチャの書き方](docs/texture-guide.md) |
+
+## ライセンス
+
+All Rights Reserved。`TEMPLATE_LICENSE.txt` は、元にした NeoForge MDK のテンプレートに対するライセンスです。

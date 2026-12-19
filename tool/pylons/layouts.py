@@ -317,6 +317,17 @@ SPEC['x_47b'] = dict(stations=[P('sensor', 0.0, 3.2)])
 SPEC['yak_9'] = dict(stations=[W(lr('pylon'), 1.5)])
 
 # F-22: 4 underwing stations (ferry tanks, AIM-9 / AIM-120 when stealth does not matter), the
+# ADFX-02 Morgan (fictional): two pylons per wing, wingtip rails, one station under each nacelle,
+# the centreline, and a pod under the forward fuselage. The TLS on its back is part of the model.
+SPEC['adfx_02'] = dict(stations=[
+    W(lr('pylon1'), 4.6),
+    W(lr('pylon2'), 5.9),
+    T(lr('wingtip')),
+    B(lr('nacelle'), 2.15, -6.5),
+    B('centre', 0.0, -1.5),
+    P('sensor', 0.0, 2.5),
+])
+
 # inboard pair just outboard of the wing root. Bays untouched.
 SPEC['f_22'] = dict(stations=[
     W(lr('wing1'), 3.6),

@@ -14,7 +14,7 @@ from kit import Kit, REPO, BBMODELS
 
 
 def head_copy(aid, tmpdir):
-    rel = f'src/main/resources/assets/ashvehicles/bbmodel/entity/{aid}.bbmodel'
+    rel = f'common/src/main/resources/assets/ashvehicles/bbmodel/entity/{aid}.bbmodel'
     data = subprocess.run(['git', 'show', f'HEAD:{rel}'], cwd=REPO, capture_output=True, check=True).stdout
     p = os.path.join(tmpdir, aid + '.head.bbmodel')
     open(p, 'wb').write(data)

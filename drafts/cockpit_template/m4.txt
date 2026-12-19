@@ -1,0 +1,10 @@
+b_1 12
+b_2 8
+Traceback (most recent call last):
+  File "F:\Java\AshVehicles\drafts\cockpit_template\mfdview.py", line 20, in <module>
+    box_faces(e)
+    ~~~~~~~~~^^^
+  File "F:\Java\AshVehicles\drafts\cockpit_template\cur_views.py", line 15, in box_faces
+    u, v = e['uv_offset']
+           ~^^^^^^^^^^^^^
+KeyError: 'uv_offset'

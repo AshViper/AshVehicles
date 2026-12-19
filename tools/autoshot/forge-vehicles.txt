@@ -1,0 +1,34 @@
+# Forge 1.20.1: does the mod draw?
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 8
+/give @s ashvehicles:a_10
+/give @s ashvehicles:2s1_gvozdika
+/give @s ashvehicles:vehicle_workbench
+/summon ashvehicles:2s1_gvozdika -6 -60 14
+/summon ashvehicles:a_10 12 -60 26
+wait 100
+shot scene
+/tp @s 2 -60 8 75 10
+wait 30
+shot tank_close
+/tp @s 12 -58 8 0 5
+wait 30
+shot aircraft
+/tp @s 0 -60 0 0 8
+/ride @s mount @e[type=ashvehicles:2s1_gvozdika,limit=1]
+wait 60
+shot tank_seat
+camera back
+wait 20
+shot tank_third
+camera first
+/ride @s dismount
+/ride @s mount @e[type=ashvehicles:a_10,limit=1]
+wait 60
+shot cockpit
+camera back
+wait 20
+shot aircraft_third

@@ -17,7 +17,7 @@ BLOCKS_PER_TICK_TO_KMH = 72.0     # 1 block/tick = 20 m/s = 72 km/h
 BLOCKS_PER_TICK_TO_MS = 20.0
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, os.pardir, "src", "main", "resources")
+RES = os.path.join(HERE, os.pardir, "common", "src", "main", "resources")
 DEFAULT_OUT = r"G:\Obsidian\AshVehicle Vault\仕様書\データ"
 
 BANNER = (u"> [!warning] 自動生成\n"
@@ -345,10 +345,11 @@ def rack_note(out_dir, en, ja):
             num(d.get("mass")),
             u"%d" % len(d.get("stations", []) or []),
             u", ".join(d.get("accepts", []) or []) or u"—",
+            num(d.get("max_store_mass")) if d.get("max_store_mass") else u"—",
         ])
     write(out_dir, u"22 ラック.md", u"ラック",
           u"ハードポイントに挿して搭載数を増やす。`accepts` が兵装の `type` と一致する必要がある。\n\n"
-          + table([u"id", u"名称", u"質量 kg", u"ステーション", u"受け入れる type"], rows))
+          + table([u"id", u"名称", u"質量 kg", u"ステーション", u"受け入れる type", u"1発の上限 kg"], rows))
 
 
 def equipment_note(out_dir, en, ja):

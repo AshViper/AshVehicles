@@ -879,7 +879,7 @@ const JA = {
   "item|weapon": "アイテムとして登録する",
   "ammo|weapon": "装弾数（1 基あたり）",
   "mass|weapon": "重量(kg)",
-  "ammo_item|weapon": "補給に使う弾薬",
+  "pylon|weapon": "パイロンに吊る (偽なら車両の発射機に込める1発)",
   "requires|weapon": "必要なポッド",
   "rounds_per_second|weapon.firing": "毎秒発射数",
   "spread|weapon.firing": "散布界（度）",
@@ -909,6 +909,8 @@ const JA = {
   "proximity|weapon.guidance": "近接信管（ブロック）",
   "nav_gain|weapon.guidance": "航法ゲイン",
   "seeker|weapon.guidance": "シーカー",
+  "homing|weapon.guidance": "誘導の受け取り方",
+  "active_range|weapon.guidance": "シーカーを点ける距離",
   "fire|weapon.sound": "発射音",
   "volume|weapon.sound": "音量",
   "pitch|weapon.sound": "ピッチ",
@@ -919,6 +921,7 @@ const JA = {
   "stations|rack": "搭載位置（パイロンからの相対）",
   "accepts|rack": "積めるもの",
   "wingtip|rack": "翼端専用",
+  "max_store_mass|rack": "1発の重さの上限(kg、0で無制限)",
 
   /* and a pod's */
   "type|equipment": "種別",
@@ -1108,6 +1111,9 @@ const JA = {
   "radar|signature": "レーダー反射",
   "store|signature": "兵装の反射",
   "heat|signature": "熱源",
+  "radar_side|signature": "真横の反射 倍率 (0で自動)",
+  "radar_rear|signature": "真後ろの反射 倍率 (0で自動)",
+  "radar_plan|signature": "真上・真下の反射 倍率 (0で自動)",
 
   "flares|countermeasures": "フレア数",
   "chaff|countermeasures": "チャフ数",
@@ -1149,6 +1155,9 @@ const JA = {
 
   "engine|sound": "エンジン音",
   "gear|sound": "脚の音",
+  "dive|sound": "急降下サイレン",
+  "turret|sound": "砲塔の音",
+  "reload|sound": "装填音",
   "volume|sound": "音量",
   "idle_volume|sound": "アイドル音量",
   "pitch_min|sound": "最低ピッチ",
@@ -1159,6 +1168,9 @@ const JA = {
   "arc|radar": "走査角",
   "sweep_ticks|radar": "走査の周期 (tick)",
   "warning_range|radar": "警報が出る距離",
+  "elevation|radar": "走査の仰角 (半角)",
+  "frame_ticks|radar": "1回掃く時間 (tick)",
+  "doppler|radar": "パルス・ドップラー",
 
   "steered_wheels|model": "操向するボーン",
   "steer_lock|model": "最大舵角",
@@ -1716,6 +1728,7 @@ const JA = {
   "reacquire_ticks|weapon.guidance": "見失ってから諦めるまで（tick）",
   "seduction|weapon.guidance": "デコイに釣られやすさ",
   "lock_delay|equipment": "相手のロック時間 倍率",
+  "jam_power|equipment": "雑音妨害の出力",
   "cluster|arms": "クラスター弾頭",
   "submunition|weapon.cluster": "子弾の兵装ID",
   "count|weapon.cluster": "撒く数",
@@ -1723,14 +1736,13 @@ const JA = {
   "inherit|weapon.cluster": "親の速度の引き継ぎ",
   "point|arms word": "座標",
   "beam|arms word": "視線",
-  "anti_air_missile|arms word": "対空ミサイル",
-  "anti_ground_missile|arms word": "対地ミサイル",
 
   /* ---- what the file calls itself ---- */
   "what the file calls it": "ファイル上の種別",
   "aircraft|arms word": "固定翼機",
   "helicopter|arms word": "ヘリコプター",
   "ground_vehicle|arms word": "地上車両",
+  "emplacement|arms word": "砲架",
   "ship|arms word": "艦艇",
   "A wing holds it up. Written into the file only when it says something else.":
     "主翼で飛びます。これ以外を選んだときだけファイルに書かれます。",
@@ -2734,6 +2746,8 @@ function ensureStoreFacts() {
         stations: Array.isArray(doc.stations) ? doc.stations.map(p => vec(p, [0, 0, 0])) : [],
         accepts: Array.isArray(doc.accepts) ? doc.accepts.slice() : [],
         wingtip: doc.wingtip === true,
+        mass: typeof doc.mass === "number" ? doc.mass : 0,
+        maxStoreMass: typeof doc.max_store_mass === "number" ? doc.max_store_mass : 0,
         camera: Array.isArray(doc.camera) ? vec(doc.camera, POD_LENS) : null,
       });
     } catch (err) { /* a file that will not read is one this has nothing to say about */ }
@@ -2774,7 +2788,10 @@ function rackPlaces(id) {
 const rackTakesWeapon = (rack, weapon) => {
   const takes = rackTakes(rack);
   const type = storeType(weapon);
-  return !takes.length || !type || takes.includes(type);
+  // then the weight, as RackDefinition.takes does: a Hellfire rail is no place for an AMRAAM
+  const limit = (storeFacts.get("rack/" + rack) || {}).maxStoreMass || 0;
+  const mass = (storeFacts.get("weapon/" + weapon) || {}).mass || 0;
+  return (!takes.length || !type || takes.includes(type)) && (!limit || mass <= limit);
 };
 
 /** Where a pod fitted here would look out of: the one that is on it, or the shipped pod's figure. */
@@ -6200,7 +6217,8 @@ const GROUPS = [
   { k: "flaps", when: "aircraft", f: [
     RI("cycle_ticks", 30), R("drag_penalty", 0.25, 0.05), N("lift_bonus", 0.3, 0.05)] },
   { k: "signature", when: "aircraft", f: [
-    N("radar", 1.0, 0.05), N("store", 0.2, 0.05), N("heat", 1.0, 0.05)] },
+    N("radar", 1.0, 0.05), N("store", 0.2, 0.05), N("heat", 1.0, 0.05),
+    N("radar_side", 0.0, 1), N("radar_rear", 0.0, 1), N("radar_plan", 0.0, 1)] },
   // The two places are points under Points; what is left here is how big and how fast, which
   // nothing can be dragged to show.
   { k: "effects", when: "aircraft",
@@ -6247,12 +6265,15 @@ const GROUPS = [
 
   { k: "sound", when: "both", f: [
     ID("engine", "ashvehicles:jet_engine"), ID("gear", "ashvehicles:gear"),
+    ID("dive", "ashvehicles:dive.siren"), ID("turret", "ashvehicles:turret.default"),
+    ID("reload", "ashvehicles:reload.default"),
     N("volume", 1.0, 0.05), N("idle_volume", 0.35, 0.05), N("pitch_min", 0.7, 0.05),
     N("pitch_max", 1.25, 0.05), N("range", 512.0, 16)] },
   { k: "radar", when: "both", optional: true, showIf: () => state.specOn.radar,
     note: "Left out, a machine that drives has no radar at all and one that flies has the mod's own.", f: [
     N("range", 3000.0, 100), N("arc", 55.0, 5), I("sweep_ticks", 10),
-    N("warning_range", 4000.0, 100)] },
+    N("warning_range", 4000.0, 100), N("elevation", 25.0, 5), I("frame_ticks", 40),
+    B("doppler", true)] },
   { k: "model", when: "both", f: [
     BONES("steered_wheels"), N("steer_lock", 0.0, 1), BONES("slaved_turrets"), BONES("propellers"),
     E("propeller_axis", "z", ["z", "y"]), N("nozzle_rest", 0.0, 5)] },
@@ -9221,7 +9242,7 @@ function exportMachine() {
 function machinePath() {
   const leaf = state.kind === "ground" ? "vehicle" : "aircraft";
   const name = (state.id || "machine") + ".json";
-  if (!library.dir) return `src/main/resources/data/ashvehicles/ashvehicles/${leaf}/${name}`;
+  if (!library.dir) return `common/src/main/resources/data/ashvehicles/ashvehicles/${leaf}/${name}`;
   const e = library.entries.find(x => x.id === state.id);
   return e && e.data ? e.data.path : [library.root, ...whereItGoes(state.kind), name].join("/");
 }
@@ -9308,7 +9329,7 @@ async function ensureDir(parts) {
  * Where a machine's own file goes when the folder holds no file for it yet, as the folders under
  * the one handed over.
  *
- * <p>Which folder that is, is the user's to choose — the repository, {@code src/main/resources}, a
+ * <p>Which folder that is, is the user's to choose — the repository, {@code common/src/main/resources}, a
  * working folder with the two files side by side — so the place is read off what is already in
  * there rather than assumed. Another machine of the same kind says it exactly; any machine at all
  * says everything but the last folder; a model says it through the assets/data pair, which are the
@@ -9331,7 +9352,7 @@ function whereItGoes(kind) {
     const at = p.lastIndexOf("assets");
     if (at >= 0) return [...p.slice(0, at), "data", p[at + 1] || "ashvehicles", "ashvehicles", leaf];
   }
-  return ["src", "main", "resources", "data", "ashvehicles", "ashvehicles", leaf];
+  return ["common", "src", "main", "resources", "data", "ashvehicles", "ashvehicles", leaf];
 }
 
 /**
@@ -9469,8 +9490,7 @@ const ARMS = {
         WRI("ammo", 1),
         WI("mass", 0),
         WN("drag", 0.0, 0.000001),
-        WOE("ammo_item", ["cannon", "autocannon", "rocket", "anti_air_missile",
-          "anti_ground_missile", "missile"]),
+        WB("pylon", true),
         WOE("requires", ["targeting_pod", "jammer", "decoy"]),
       ] },
       { k: "firing", f: [
@@ -9494,6 +9514,7 @@ const ARMS = {
         WN("nav_gain", 3.5, 0.5), WI("arm_ticks", 8), WI("reacquire_ticks", 40),
         WN("seduction", 0.2, 0.05),
         WE("seeker", "heat", ["heat", "radar", "laser", "point", "beam"]),
+        WE("homing", "active", ["active", "semi_active", "command"]), WN("active_range", 0.0, 100),
       ] },
       { k: "sound", f: [
         WID("fire", "ashvehicles:cannon_fire"), WN("volume", 2.0, 0.1), WN("pitch", 1.0, 0.05),
@@ -9510,7 +9531,7 @@ const ARMS = {
     note: "The carriage between a station and its stores. What it decides is how many a station carries and where each one hangs — and nothing else.",
     groups: [
       { k: "", f: [WB("item", true), WI("mass", 0), WVL("stations"),
-        WEL("accepts", WEAPON_TYPES), WB("wingtip", false)] },
+        WEL("accepts", WEAPON_TYPES), WB("wingtip", false), WI("max_store_mass", 0)] },
     ],
   },
 
@@ -9523,7 +9544,7 @@ const ARMS = {
         WB("item", true),
         WN("seeker_range", 1.0, 0.05), WN("lock_rate", 1.0, 0.05),
         WN("radar_gain", 1.0, 0.05), WN("heat_gain", 1.0, 0.05), WN("lock_delay", 1.0, 0.05),
-        WI("mass", 0), WV("camera"),
+        WN("jam_power", 0.0, 0.1), WI("mass", 0), WV("camera"),
       ] },
     ],
   },
@@ -9531,11 +9552,11 @@ const ARMS = {
 
 /** The keys of an armament file in the order the mod reads them, as {@link FILE_ORDER} is. */
 const ARMS_ORDER = {
-  weapon: ["type", "item", "ammo", "mass", "drag", "ammo_item", "requires", "firing", "projectile",
+  weapon: ["type", "item", "pylon", "ammo", "mass", "drag", "requires", "firing", "projectile",
     "guidance", "sound", "cluster"],
-  rack: ["item", "mass", "stations", "accepts", "wingtip"],
+  rack: ["item", "mass", "stations", "accepts", "wingtip", "max_store_mass"],
   equipment: ["type", "item", "seeker_range", "lock_rate", "radar_gain", "heat_gain", "lock_delay",
-    "mass", "camera"],
+    "jam_power", "mass", "camera"],
 };
 
 /** And the same again inside each block. Deepest first, so that a block is tidied before it is put. */
@@ -9545,7 +9566,7 @@ const ARMS_INNER = {
   projectile: ["damage", "speed", "thrust", "burn_ticks", "spool_ticks", "top_speed", "gravity",
     "range", "explosion", "tracer", "ricochet", "drag", "turn_drag", "trail"],
   guidance: ["turn_rate", "lock_angle", "lock_range", "lock_ticks", "track_angle", "proximity",
-    "nav_gain", "arm_ticks", "reacquire_ticks", "seduction", "seeker"],
+    "nav_gain", "arm_ticks", "reacquire_ticks", "seduction", "seeker", "homing", "active_range"],
   sound: ["fire", "volume", "pitch"],
   cluster: ["submunition", "count", "spread", "inherit"],
 };
@@ -9953,13 +9974,13 @@ function armsWhereItGoes(kind) {
   const machine = library.entries.find(e => e.data);
   if (machine) { const p = under(machine.data.path); p[p.length - 1] = kind; return p; }
 
-  return ["src", "main", "resources", "data", "ashvehicles", "ashvehicles", kind];
+  return ["common", "src", "main", "resources", "data", "ashvehicles", "ashvehicles", kind];
 }
 
 /** The file this armament is written to, real where a folder is open and the layout where not. */
 function armsPath() {
   const name = (arms.id || "armament") + ".json";
-  if (!library.dir) return `src/main/resources/data/ashvehicles/ashvehicles/${arms.kind}/${name}`;
+  if (!library.dir) return `common/src/main/resources/data/ashvehicles/ashvehicles/${arms.kind}/${name}`;
   const e = library.arms.find(a => a.kind === arms.kind && a.id === arms.id);
   return e ? e.rec.path : [library.root, ...armsWhereItGoes(arms.kind), name].join("/");
 }
@@ -11553,13 +11574,14 @@ function takeGuns(doc) {
 /* ---- what the file calls itself ---- */
 
 /** The words a machine of this sort may be filed under, the first being what it is without saying. */
-const TYPES = { aircraft: ["aircraft", "helicopter"], ground: ["ground_vehicle", "ship"] };
+const TYPES = { aircraft: ["aircraft", "helicopter"], ground: ["ground_vehicle", "ship", "emplacement"] };
 
 const TYPE_NOTES = {
   aircraft: "A wing holds it up. Written into the file only when it says something else.",
   helicopter: "A rotor holds it up, and the rotor block says how. Switch the lift over under Performance as well.",
   ground_vehicle: "Wheels or tracks on the ground. Written into the file only when it says something else.",
   ship: "A hull in the water: it settles on the surface rather than the ground, and the buoyancy block says how deep.",
+  emplacement: "A gun mount set on the ground. It has no engine, so it gives off no exhaust.",
 };
 
 /** The word to write, or "" for the one the mod would have assumed anyway. */

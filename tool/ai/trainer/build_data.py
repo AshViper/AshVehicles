@@ -21,8 +21,9 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir))
-JAVA = os.path.join(ROOT, "src", "main", "java", "com", "ashvehicles", "ai")
-DATA = os.path.join(ROOT, "src", "main", "resources", "data", "ashvehicles", "ashvehicles")
+JAVA = [os.path.join(ROOT, module, "src", "main", "java", "com", "ashvehicles", "ai")
+        for module in ("common", "neoforge")]
+DATA = os.path.join(ROOT, "common", "src", "main", "resources", "data", "ashvehicles", "ashvehicles")
 OUT = os.path.join(HERE, "data.js")
 
 GET = re.compile(r'\.get\("([a-z_]+(?:\.[a-z_0-9]+)+)",\s*(-?[0-9.]+(?:[eE]-?[0-9]+)?)\)')
@@ -39,7 +40,7 @@ def read_json(path):
 
 def parameters():
     found = {}
-    for path in glob.glob(os.path.join(JAVA, "**", "*.java"), recursive=True):
+    for path in [p for root in JAVA for p in glob.glob(os.path.join(root, "**", "*.java"), recursive=True)]:
         with io.open(path, encoding="utf-8") as f:
             text = f.read()
         for name, value in GET.findall(text):
@@ -263,6 +264,7 @@ def aircraft():
             "maxSpeed": float(wing.get("max_speed", 8.0)),
             "stallSpeed": float(wing.get("stall_speed", 1.6)),
             "rollRate": float(raw.get("handling", {}).get("roll_rate", 1.0)),
+            "propeller": float(raw.get("engine", {}).get("propeller_rpm", 0.0)) > 0.0,
             "radar": radar,
             "gun": gun,
             "bomb": bomb,

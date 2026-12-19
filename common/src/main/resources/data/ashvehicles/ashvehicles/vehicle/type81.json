@@ -1,0 +1,298 @@
+{
+  "type": "emplacement",
+  "hitbox": {
+    "width": 3.5,
+    "height": 3.5,
+    "tracking_range": 10,
+    "boxes": [
+      {
+        "name": "main",
+        "offset": [
+          0.0,
+          0.438,
+          0.0
+        ],
+        "size": [
+          2.0,
+          0.5,
+          3.25
+        ]
+      },
+      {
+        "name": "main_2",
+        "offset": [
+          0.0,
+          0.188,
+          1.25
+        ],
+        "size": [
+          4.25,
+          0.375,
+          0.25
+        ]
+      },
+      {
+        "name": "main_3",
+        "offset": [
+          0.0,
+          0.188,
+          -1.25
+        ],
+        "size": [
+          4.25,
+          0.375,
+          0.25
+        ]
+      },
+      {
+        "name": "pedestal",
+        "offset": [
+          0.0,
+          0.875,
+          0.0
+        ],
+        "size": [
+          1.25,
+          0.375,
+          1.25
+        ]
+      },
+      {
+        "name": "turret",
+        "offset": [
+          0.0,
+          1.156,
+          0.0
+        ],
+        "size": [
+          1.5,
+          0.188,
+          1.5
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_2",
+        "offset": [
+          0.0,
+          1.812,
+          0.0
+        ],
+        "size": [
+          0.875,
+          1.125,
+          1.0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "yoke_l",
+        "offset": [
+          -0.625,
+          2.219,
+          0.0
+        ],
+        "size": [
+          0.25,
+          1.438,
+          0.5
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "yoke_r",
+        "offset": [
+          0.625,
+          2.219,
+          0.0
+        ],
+        "size": [
+          0.25,
+          1.438,
+          0.5
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "gun",
+        "offset": [
+          0.0,
+          2.75,
+          0.0
+        ],
+        "size": [
+          3.375,
+          0.375,
+          0.5
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "gun_1",
+        "offset": [
+          1.375,
+          3.0,
+          0.875
+        ],
+        "size": [
+          0.188,
+          0.125,
+          2.5
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "gun_2",
+        "offset": [
+          0.0,
+          3.0,
+          0.875
+        ],
+        "size": [
+          0.188,
+          0.125,
+          2.5
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "gun_3",
+        "offset": [
+          -1.375,
+          3.0,
+          0.875
+        ],
+        "size": [
+          0.188,
+          0.125,
+          2.5
+        ],
+        "mount": "gun"
+      }
+    ]
+  },
+  "model": {
+    "scale": 1.0,
+    "bones": {
+      "turret": "turret",
+      "gun": "launcher"
+    }
+  },
+  "powertrain": {
+    "max_speed": 0,
+    "reverse_speed": 0,
+    "acceleration": 0,
+    "braking": 1,
+    "rolling_resistance": 1,
+    "steer_rate": 0,
+    "pivot_rate": 0,
+    "grade_resistance": 1,
+    "fuel": {
+      "capacity": 0,
+      "burn_rate": 0
+    }
+  },
+  "suspension": {
+    "climb_height": 0,
+    "slope_limit": 90,
+    "settle_rate": 0.4,
+    "grip": 1,
+    "wheel_radius": 0.1,
+    "contact_length": 3.25,
+    "contact_width": 4.25,
+    "travel": 0,
+    "stiffness": 1,
+    "damping": 1,
+    "dive": 0,
+    "lean": 0
+  },
+  "turret": {
+    "traverse_rate": 3.0,
+    "elevation_rate": 2.0,
+    "depression": 5,
+    "elevation": 70,
+    "ring": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "armament": {
+    "trunnion": [
+      0.0,
+      2.75,
+      0.0
+    ],
+    "barrel_length": 0,
+    "recoil": 0
+  },
+  "launcher": {
+    "missile": "ashvehicles:type81sam",
+    "rail": [
+      0.0,
+      2.75,
+      0.0
+    ],
+    "mounts": [
+      [
+        0.0,
+        3.3125,
+        0.75
+      ],
+      [
+        1.375,
+        3.3125,
+        0.75
+      ],
+      [
+        -1.375,
+        3.3125,
+        0.75
+      ]
+    ]
+  },
+  "hull": {
+    "mass": 2300,
+    "cost": 300,
+    "health": 160,
+    "explosion_power": 3,
+    "salvage": 8,
+    "armour": 0,
+    "seats": [
+      [
+        0.0,
+        0.6,
+        -2.4
+      ]
+    ]
+  },
+  "camera": {
+    "pos": [
+      0.0,
+      4.6,
+      -12.0
+    ],
+    "tilt": 8,
+    "cockpit": [
+      0.7,
+      3.6,
+      1.0
+    ]
+  },
+  "sound": {
+    "engine": "ashvehicles:engine.tank",
+    "volume": 0.25,
+    "idle_volume": 0.25,
+    "pitch_min": 1.6,
+    "pitch_max": 1.7,
+    "range": 40
+  },
+  "radar": {
+    "range": 30000,
+    "arc": 180,
+    "sweep_ticks": 5,
+    "warning_range": 250000,
+    "elevation": 60,
+    "frame_ticks": 30
+  }
+}

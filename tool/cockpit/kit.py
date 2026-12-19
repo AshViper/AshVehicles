@@ -29,8 +29,8 @@ import numpy as np
 from PIL import Image
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
-DEFS = os.path.join(REPO, 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
-BBMODELS = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
+DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
+BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 
 DENSITY = 4          # texels per model unit on a face the crew sees
 BONE = 'flightdeck'  # not 'cockpit': tool/seats reads cockpit/cokpit bones as the canopy

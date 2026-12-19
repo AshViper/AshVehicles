@@ -1,0 +1,63 @@
+# Forge 1.20.1: driving, gunnery, loading a gun, take-off.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 8
+# tank A shoots tank B 30 blocks down +Z; the A-10 stands off to the side
+/summon ashvehicles:2s1_gvozdika -6 -60 10
+/summon ashvehicles:2s1_gvozdika -6 -60 38 {Tags:["target"]}
+/summon ashvehicles:a_10 30 -60 10
+wait 100
+/ride @s mount @e[type=ashvehicles:2s1_gvozdika,limit=1,sort=nearest]
+wait 60
+/data get entity @e[tag=target,limit=1] Health
+shot tank_before_fire
+key key.attack 4
+wait 3
+shot tank_muzzle
+wait 40
+shot tank_hit
+/data get entity @e[tag=target,limit=1] Health
+# drive away sideways of the target: steer, then forward
+/data get entity @s RootVehicle.Entity.Pos
+down key.ashvehicles.steer_right
+down key.ashvehicles.drive_forward
+wait 100
+shot tank_driving
+up key.ashvehicles.steer_right
+up key.ashvehicles.drive_forward
+/data get entity @s RootVehicle.Entity.Pos
+wait 40
+/ride @s dismount
+wait 10
+# load the GAU-8 by right-clicking the parked aircraft
+/give @s ashvehicles:autocannon_heat 64
+/tp @s 30 -60 4 0 15
+wait 30
+shot before_load
+key key.use 2
+wait 20
+shot after_load
+/data get entity @e[type=ashvehicles:a_10,limit=1] Weapons
+/ride @s mount @e[type=ashvehicles:a_10,limit=1]
+wait 60
+camera back
+key key.attack 30
+wait 10
+shot gun_fired
+/data get entity @e[type=ashvehicles:a_10,limit=1] Weapons
+/data get entity @s RootVehicle.Entity.Pos
+down key.ashvehicles.throttle_up
+wait 120
+shot takeoff_roll
+down key.ashvehicles.pitch_up
+wait 40
+up key.ashvehicles.pitch_up
+wait 60
+shot airborne
+up key.ashvehicles.throttle_up
+/data get entity @s RootVehicle.Entity.Pos
+key key.ashvehicles.release_countermeasure 10
+wait 5
+shot flares

@@ -11,8 +11,8 @@ import json, math, os
 import numpy as np
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
-DEFS = os.path.join(REPO, 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
-BBMODELS = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
+DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
+BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 
 
 def _axes(rx, ry, rz):

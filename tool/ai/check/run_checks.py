@@ -3,14 +3,14 @@
 
     python tool/ai/check/run_checks.py
 
-src/main/java を build/ai-check/classes へ javac で直にコンパイルし、tool/ai/check の合成データの試験
+common と neoforge の src/main/java を build/ai-check/classes へ javac で直にコンパイルし、tool/ai/check の合成データの試験
 （方針・拠点の点数・脅威マップ・高さ地図の射線・版と既定値・統計・可視化パケット・特徴量）を回す。
 Gradle を通さないので、開発クライアントが起動していても走る（記憶ノート gradle-blocked-while-game-runs）。
 失敗が1つでもあれば終了コード 1。
 
 要る物: JDK 21 と、一度 Gradle を通した作業ツリー。クラスパスは Gradle が解決した物をそのまま借りる——
-build/moddev/artifacts/neoforge-*.jar（Minecraft と NeoForge）、build/moddev/clientLegacyClasspath.txt
-（ModDevGradle が起動用に書く、ライブラリ1つにつき1版の一覧）、build.gradle の implementation / compileOnly が
+neoforge/build/moddev/artifacts/neoforge-*.jar（Minecraft と NeoForge）、neoforge/build/moddev/clientLegacyClasspath.txt
+（ModDevGradle が起動用に書く、ライブラリ1つにつき1版の一覧）、neoforge/build.gradle の implementation / compileOnly が
 名指しする MOD（GeckoLib・JEI の API・Distant Horizons）を Gradle のキャッシュから。
 
 Gradle のキャッシュを丸ごと載せてはいけない。同じライブラリの古い版（DataFixerUpper 6 など）が同居していて、
@@ -74,7 +74,7 @@ def properties():
 
 def classpath():
     """Minecraft と NeoForge の jar、Gradle が解決したライブラリ、build.gradle が名指しする MOD。"""
-    moddev = os.path.join(REPO, "build", "moddev")
+    moddev = os.path.join(REPO, "neoforge", "build", "moddev")
     artifacts = [path for path in glob.glob(os.path.join(moddev, "artifacts", "neoforge-*.jar"))
                  if not re.search(r"-(sources|merged|client-extra.*)\.jar$", os.path.basename(path))]
     legacy = os.path.join(moddev, "clientLegacyClasspath.txt")
@@ -86,12 +86,12 @@ def classpath():
     artifacts = wanted or sorted(artifacts, key=lambda path: [int(n) for n in re.findall(r"\d+", os.path.basename(path))])[-1:]
 
     if len(artifacts) != 1 or not os.path.exists(legacy):
-        sys.exit("build/moddev has no single NeoForge jar and client classpath: run a Gradle build once")
+        sys.exit("neoforge/build/moddev has no single NeoForge jar and client classpath: run a Gradle build once")
 
     with open(legacy, encoding="utf-8") as f:
         path = [artifacts[0]] + [line.strip() for line in f if line.strip()]
 
-    with open(os.path.join(REPO, "build.gradle"), encoding="utf-8") as f:
+    with open(os.path.join(REPO, "neoforge", "build.gradle"), encoding="utf-8") as f:
         for line in f:
             found = DEPENDENCY.match(line)
             if not found:
@@ -119,11 +119,11 @@ def argfile(name, lines):
     return "@" + slash(path)
 
 
-def compile_into(javac, name, destination, path, root):
+def compile_into(javac, name, destination, path, *roots):
     shutil.rmtree(destination, ignore_errors=True)
     os.makedirs(destination)
-    sources = glob.glob(os.path.join(root, "**", "*.java"), recursive=True)
-    print("compiling %d files under %s ..." % (len(sources), os.path.relpath(root, REPO)))
+    sources = [s for root in roots for s in glob.glob(os.path.join(root, "**", "*.java"), recursive=True)]
+    print("compiling %d files under %s ..." % (len(sources), " + ".join(os.path.relpath(root, REPO) for root in roots)))
     arguments = argfile(name + ".args", ["-d", quoted(destination), "-encoding", "UTF-8", "-proc:none", "-nowarn",
                                           "-Xlint:none", "-cp", quoted(os.pathsep.join(path))]
                         + [quoted(source) for source in sources])
@@ -140,7 +140,8 @@ def main():
     if not os.path.isdir(OUT):
         os.makedirs(OUT)
 
-    if not compile_into(javac, "main", classes, path, os.path.join(REPO, "src", "main", "java")):
+    if not compile_into(javac, "main", classes, path, os.path.join(REPO, "common", "src", "main", "java"),
+                        os.path.join(REPO, "neoforge", "src", "main", "java")):
         sys.exit("the mod does not compile")
 
     if not compile_into(javac, "checks", checks, [classes] + path, HERE):

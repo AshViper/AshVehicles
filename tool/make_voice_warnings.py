@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "ashvehicles", "sounds")
+OUT = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles", "sounds")
 
 # ファイル名 -> 読み上げる文
 LINES = {

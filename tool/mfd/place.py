@@ -672,7 +672,7 @@ def as_committed(text, head):
 
 
 def committed(aid):
-    rel = 'src/main/resources/data/ashvehicles/ashvehicles/aircraft/' + aid + '.json'
+    rel = 'common/src/main/resources/data/ashvehicles/ashvehicles/aircraft/' + aid + '.json'
     r = subprocess.run(['git', '-C', REPO, 'show', 'HEAD:' + rel], capture_output=True)
     return r.stdout.decode('utf-8') if r.returncode == 0 else None
 

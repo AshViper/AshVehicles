@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ASSETS = ROOT / "src/main/resources/assets/ashvehicles"
+DEFAULT_ASSETS = ROOT / "common/src/main/resources/assets/ashvehicles"
 FACES = ("north", "east", "south", "west", "up", "down")
 
 

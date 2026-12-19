@@ -16,8 +16,8 @@ import json, math, os
 import numpy as np
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
-DEFS = os.path.join(REPO, 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
-BBMODELS = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
+DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
+BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 
 
 def rot_zyx(rx, ry, rz):
@@ -143,7 +143,7 @@ def hitbox_cubes(d):
 
 
 def obj_path(aid):
-    return os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'ashvehicles', 'obj', 'entity', aid + '.obj')
+    return os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'obj', 'entity', aid + '.obj')
 
 
 def load_obj(aid, scale=None):

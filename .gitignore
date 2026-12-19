@@ -45,3 +45,8 @@ __pycache__/
 *.pyc
 *.stackdump
 tool/ai/check/logs/
+
+### Build and crash leftovers ###
+*.class
+logs/
+hs_err_pid*.log

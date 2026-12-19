@@ -47,6 +47,7 @@ SPEC = {
     'f_15': [dict(role=P)],
     'f_16': [dict(role=P)],
     'f_2': [dict(role=P)],
+    'adfx_02': [dict(role=P)],
     'f_22': [dict(role=P)],
     'f_35b': [dict(role=P)],
     'fa_18e': [dict(role=P)],

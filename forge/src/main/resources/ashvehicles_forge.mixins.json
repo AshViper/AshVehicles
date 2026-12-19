@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.ashvehicles_forge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "ashvehicles_forge.refmap.json",
+  "plugin": "com.ashvehicles_forge.forge.ForgeOnlyMixins",
+  "client": [
+    "CameraMixin",
+    "GhostOutlineMixin",
+    "HitboxMixin",
+    "MatchGlowColourMixin",
+    "MatchGlowMixin",
+    "MountHintMixin",
+    "MouseLookMixin",
+    "NarratorHotkeyMixin",
+    "ObjModelLoadMixin",
+    "PilotChunkGateMixin",
+    "PlayerDrawDistanceMixin",
+    "SectionCompileOrderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ChunkStallMixin",
+    "CorridorTicketMixin",
+    "EntityCollisionMixin",
+    "EntityTrackingMixin",
+    "FlightChunkCentreMixin",
+    "HitScanMixin",
+    "LateWorldChunkTickMixin",
+    "LateWorldMixin",
+    "LateWorldSpawnMixin",
+    "LateWorldTickMixin",
+    "PilotTickMixin",
+    "RoundChunkLoadMixin",
+    "SurfaceParallelMixin",
+    "VehicleMoveCheckMixin"
+  ]
+}

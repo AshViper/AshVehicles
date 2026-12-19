@@ -1,0 +1,23 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_rack",
+  "tab": "equipment",
+  "materials": [
+    {
+      "item": "ashvehicles:single_rail",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:mbd3"
+  }
+}

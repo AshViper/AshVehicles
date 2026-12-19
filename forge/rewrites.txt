@@ -1,0 +1,197 @@
+# NeoForge 1.21.1 -> Forge 1.20.1, applied line by line to the shared sources. <regex> => <replacement>
+# Registries, item data and recipes: our own classes in forge/src (compat/). Above the generic rules.
+net\.neoforged\.neoforge\.registries\.(DeferredRegister|DeferredHolder|DeferredItem|DeferredBlock) => com.ashvehicles.compat.registry.$1
+\bRegistries\.ARMOR_MATERIAL\b => com.ashvehicles.compat.item.ArmorMaterial.KEY
+net\.minecraft\.world\.item\.ArmorMaterial; => com.ashvehicles.compat.item.ArmorMaterial;
+\bsuper\(ModItems\.(\w+_MATERIAL), => super(ModItems.$1.get(),
+net\.minecraft\.core\.component\.DataComponents => com.ashvehicles.compat.item.DataComponents
+net\.minecraft\.world\.item\.component\.(CustomData|CustomModelData) => com.ashvehicles.compat.item.$1
+(\b\w+)\.get\(((?:com\.ashvehicles\.compat\.item\.)?DataComponents\.\w+)\) => com.ashvehicles.compat.item.ItemData.get($1, $2)
+(\b\w+)\.set\(((?:com\.ashvehicles\.compat\.item\.)?DataComponents\.\w+),\s* => com.ashvehicles.compat.item.ItemData.set($1, $2, 
+net\.neoforged\.neoforge\.common\.crafting\.SizedIngredient => com.ashvehicles.compat.crafting.SizedIngredient
+net\.minecraft\.world\.item\.crafting\.(RecipeInput|RecipeHolder) => com.ashvehicles.compat.crafting.$1
+(\.getAllRecipesFor\(ModRecipes\.VEHICLE_CRAFTING_TYPE\.get\(\)\)) => $1.stream().map(r -> new com.ashvehicles.compat.crafting.RecipeHolder<>(r.getId(), r)).toList()
+\bTooltipContext context\b => net.minecraft.world.level.Level context
+# Blocks: 1.20.1 has no block codecs, one use() for both hands, and these methods are public.
+^.*\bMapCodec<\w+> CODEC = simpleCodec\(.*\n => 
+^[ \t]*@Override\n[ \t]*public MapCodec<\? extends \w+> codec\(\) \{\n[ \t]*return CODEC;\n[ \t]*\}\n => 
+\bprotected InteractionResult useWithoutItem\(BlockState state, Level level, BlockPos pos, Player player, => public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
+\bprotected (MenuProvider getMenuProvider|void onRemove)\( => public $1(
+\bEntityType\.updateCustomEntityTag\(level, player, vehicle, saved\) => EntityType.updateCustomEntityTag(level, player, vehicle, held.getTag())
+\b(triggerRecipeCrafted)\(holder, => $1(holder.value(),
+\bplayer\.awardRecipes\(List\.of\(holder\)\) => player.awardRecipes(List.of(holder.value()))
+# Event routing, GUI layers, frame and ticket events: our own classes in forge/src (compat/).
+net\.neoforged\.fml\.common\.EventBusSubscriber => com.ashvehicles.compat.EventBusSubscriber
+net\.minecraft\.client\.DeltaTracker => com.ashvehicles.compat.client.DeltaTracker
+net\.minecraft\.client\.gui\.LayeredDraw => com.ashvehicles.compat.client.LayeredDraw
+net\.neoforged\.neoforge\.client\.event\.RegisterGuiLayersEvent => com.ashvehicles.compat.client.RegisterGuiLayersEvent
+net\.neoforged\.neoforge\.client\.gui\.VanillaGuiLayers => com.ashvehicles.compat.client.VanillaGuiLayers
+net\.neoforged\.neoforge\.client\.event\.RenderFrameEvent => com.ashvehicles.compat.event.RenderFrameEvent
+net\.neoforged\.neoforge\.common\.world\.chunk\.(TicketController|RegisterTicketControllersEvent) => com.ashvehicles.compat.chunk.$1
+net\.neoforged\.neoforge\.client\.event\.RenderGuiLayerEvent => net.minecraftforge.client.event.RenderGuiOverlayEvent
+\bRenderGuiLayerEvent\b => RenderGuiOverlayEvent
+# Partial ticks.
+\bevent\.getPartialTick\(\)\.getGameTimeDeltaPartialTick\(\w+\) => event.getPartialTick()
+(\bMinecraft\.getInstance\(\)|\bminecraft)\.getTimer\(\)\.getGameTimeDeltaPartialTick\(\w+\) => $1.getFrameTime()
+# Vertices: 1.20.1 ends each one itself, and has other names for the same elements.
+# CockpitDisplays adds the UV after the light: 1.20.1 takes elements only in format order.
+(VertexConsumer vertex = quads)\.addVertex\((matrix, x, y, -layer)\)\.setColor\(colour\)\.setLight\(LIGHT\);\s*if \(late\) \{\s*vertex\.setUv\(0\.5F, 0\.5F\);\s*\} => $1.vertex($2).color(colour);\n        if (late) {\n            vertex.uv(0.5F, 0.5F);\n        }\n        vertex.uv2(LIGHT).endVertex();
+(\.addVertex\([^;{}]*); => $1.endVertex();
+\.addVertex\((pose|poseStack\.last\(\)|m|matrix), => .vertex(com.ashvehicles.compat.Vertices.of($1), 
+\.addVertex\( => .vertex(
+\.setNormal\((pose|poseStack\.last\(\)), => .normal(com.ashvehicles.compat.Vertices.normal($1), 
+(?<=\))(\s*)\.setColor\( => $1.color(
+(?<=\))(\s*)\.setUv\( => $1.uv(
+(?<=\))(\s*)\.setLight\( => $1.uv2(
+(?<=\))(\s*)\.setOverlay\( => $1.overlayCoords(
+# Small differences.
+\bAttributes\.GRAVITY\b => net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get()
+\bgravity\.hasModifier\(CANOPY\) => gravity.getModifier(java.util.UUID.nameUUIDFromBytes(CANOPY.toString().getBytes())) != null
+\bnew AttributeModifier\(CANOPY, 0\.0, AttributeModifier\.Operation\.ADD_VALUE\) => new AttributeModifier(java.util.UUID.nameUUIDFromBytes(CANOPY.toString().getBytes()), CANOPY.toString(), 0.0, AttributeModifier.Operation.ADDITION)
+\bgravity\.removeModifier\(CANOPY\) => gravity.removeModifier(java.util.UUID.nameUUIDFromBytes(CANOPY.toString().getBytes()))
+\bConfig\.(\w+)\.getAs(?:Int|Boolean|Double)\(\) => Config.$1.get()
+(?<![\w.])Math\.clamp\( => net.minecraft.util.Mth.clamp(
+# GeckoLib 4.8 passes colour as four floats, and has no native scale.
+\bint packedOverlay,(\s*)int colour\) => int packedOverlay,$1float red, float green, float blue, float alpha)
+\bpackedOverlay,(\s*)colour\) => packedOverlay,$1red, green, blue, alpha)
+,\s*float nativeScale\) => )
+\bpartialTick, nativeScale\) => partialTick)
+(\b(?:renderer|INSTANCE)\.render\([^;]*?),\s*(?:(?:context\.)?partialTick(?:\(\))?|0\.0F)\); => $1);
+# Camera, damage, explosions.
+\bcamera\.setPosition\( => com.ashvehicles.compat.Access.setPosition(camera, 
+\bthis\.machine\.damageSources\(\)\.source\( => com.ashvehicles.compat.Access.damageSource(this.machine.level(), 
+\blevel\.damageSources\(\)\.source\( => com.ashvehicles.compat.Access.damageSource(level, 
+level\.explode\(source, Explosion\.getDefaultDamageSource\(level, source\), null,(\s*)at\.x, at\.y, at\.z, power, NO_FIRE, interaction,\s*fireball, fireball, SILENCE\); => com.ashvehicles.compat.Access.explodeSilently(level, source,$1at.x, at.y, at.z, power, NO_FIRE, interaction);
+\bliving\.getAttributeValue\(Attributes\.EXPLOSION_KNOCKBACK_RESISTANCE\) => (1.0 - net.minecraft.world.item.enchantment.ProtectionEnchantment.getExplosionKnockbackAfterDampener(living, 1.0))
+# Ray casts take the entity, not a collision context.
+\b(\w+) == null \? CollisionContext\.empty\(\) : CollisionContext\.of\(\1\) => $1
+\b(ClipContext\.Fluid\.\w+,\s*)CollisionContext\.empty\(\) => $1(net.minecraft.world.entity.Entity) null
+# Render state.
+\bMatrix4fStack modelView = => com.mojang.blaze3d.vertex.PoseStack modelView =
+\bmodelView\.pushMatrix\(\) => modelView.pushPose()
+\bmodelView\.popMatrix\(\) => modelView.popPose()
+\bmodelView\.identity\(\) => modelView.setIdentity()
+\bmulPose\(event\.getModelViewMatrix\(\)\) => mulPoseMatrix(event.getPoseStack().last().pose())
+\bevent\.getModelViewMatrix\(\) => event.getPoseStack().last().pose()
+\bevent\.getName\(\) => event.getOverlay().id()
+\bevent\.getScrollDeltaY\(\) => event.getScrollDelta()
+(\bmc|\bminecraft)\.getTimer\(\)\.getGameTimeDeltaPartialTick\(\w+\) => $1.getFrameTime()
+# Screens scroll on one axis.
+\bmouseScrolled\(double mouseX, double mouseY, double \w+, double (\w+)\) => mouseScrolled(double mouseX, double mouseY, double $1)
+\bsuper\.mouseScrolled\(mouseX, mouseY, \w+, (\w+)\) => super.mouseScrolled(mouseX, mouseY, $1)
+# Config, saved data, items.
+\b(?:modContainer|container)\.registerConfig\( => net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
+\(\) -> "",\s* => 
+\b([A-Z][A-Z0-9_]{2,})\.getAs(?:Int|Boolean|Double)\(\) => $1.get()
+new SavedData\.Factory<>\((\w+)::new, \1::load, null\), => saved -> $1.load(saved, null), $1::new,
+public CompoundTag save\(CompoundTag tag, HolderLookup\.Provider registries\) => public CompoundTag save(CompoundTag tag)
+ContainerHelper\.(saveAllItems|loadAllItems)\(([^;]*?), registries\) => ContainerHelper.$1($2)
+\bItemStack\.parse\(this\.registryAccess\(\), ([^;]*?)\)\.ifPresent\( => java.util.Optional.of(ItemStack.of($1)).filter(one -> !one.isEmpty()).ifPresent(
+\.getDefaultMaxStackSize\(\) => .getMaxStackSize()
+PlayerTeam team = player\.getTeam\(\); => PlayerTeam team = (PlayerTeam) player.getTeam();
+\baddOrUpdateTransientModifier\( => addTransientModifier(
+\brider\.getVehicleAttachmentPoint\(aircraft\) => aircraft.vehicleAttachmentPoint(rider)
+# Server: no tick rate manager or chunk tracking view; pause is not visible outside a dedicated server.
+[ \t]*TickRateManager rates = level\.tickRateManager\(\);\s*(?://[^\n]*\n\s*)*if \(!rates\.runsNormally\(\)\) \{\s*return;\s*\} => 
+int view = player\.getChunkTrackingView\(\)[\s\S]*?player\.requestedViewDistance\(\); => int view = player.server.getPlayerList().getViewDistance();
+\brunning\.isPaused\(\) => !running.isDedicatedServer()
+chest\.getItems\(\)\) => chest.items())
+(public final class Chest extends SimpleContainer \{) => $1\n        net.minecraft.core.NonNullList<ItemStack> items() {\n            // shortcut: SimpleContainer keeps its list private; this is a live view for save and load.\n            return new net.minecraft.core.NonNullList<ItemStack>(new java.util.AbstractList<ItemStack>() {\n                public ItemStack get(int at) {\n                    return getItem(at);\n                }\n\n                public ItemStack set(int at, ItemStack stack) {\n                    ItemStack old = getItem(at);\n                    setItem(at, stack);\n                    return old;\n                }\n\n                public int size() {\n                    return getContainerSize();\n                }\n            }, ItemStack.EMPTY) {\n            };\n        }\n
+# Java 17 has no pattern switches (HudPanel).
+\bheight \+= switch \(row\) \{[\s\S]*?\}; => height += row instanceof Title ? TITLE : row instanceof Divider ? RULE : ROW;
+\bswitch \(row\) \{\s*case Title title -> ([^;]+);\s*case Line line -> ([^;]+);\s*case Bar gauge -> ([^;]+);\s*case Divider ignored -> 0;\s*\} => row instanceof Title title ? $1\n                    : row instanceof Line line ? $2\n                    : row instanceof Bar gauge ? $3 : 0
+[ \t]*if \(rates\.isEntityFrozen\(shot\) \|\| => if (
+\brates\.isEntityFrozen\(shot\) \|\|\s* => 
+\bLivingDamageEvent\.Post\b => LivingDamageEvent
+\bevent\.getNewDamage\(\) => event.getAmount()
+# Particles: our base class lets them face as they like, as 1.21.1's do.
+net\.minecraft\.client\.particle\.TextureSheetParticle\b => com.ashvehicles.compat.client.TextureSheetParticle
+\bSingleQuadParticle\.FacingCameraMode\b => com.ashvehicles.compat.client.FacingCameraMode
+public BufferBuilder begin\(Tesselator tesselator, TextureManager textureManager\) => public void begin(BufferBuilder builder, TextureManager textureManager)
+return tesselator\.begin\(VertexFormat\.Mode\.QUADS, DefaultVertexFormat\.PARTICLE\);(\s*\}) => builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);$1\n\n        @Override\n        public void end(Tesselator tesselator) {\n            tesselator.end();\n        }
+# Screens: 1.20.1 does not draw the background for them.
+\bpublic void renderBackground\(GuiGraphics graphics, int mouseX, int mouseY, float partialTick\) => public void renderBackground(GuiGraphics graphics)
+\b(public void render\(GuiGraphics graphics, int mouseX, int mouseY, float partialTick\) \{)(?=[\s\S]*?super\.render\() => $1\n        this.renderBackground(graphics);
+# Renderer and world odds and ends.
+\b(chain|loaded)\.setUniform\( => com.ashvehicles.compat.Access.setUniform($1, 
+\.isSectionCompiled\( => .isChunkCompiled(
+\bsoftware\.bernie\.geckolib\.util\.RenderUtil\b => software.bernie.geckolib.util.RenderUtils
+\bRenderUtil\. => RenderUtils.
+\bKeyFramesAdapter\.GEO_GSON\b => software.bernie.geckolib.util.JsonUtil.GEO_GSON
+\bLighting\.setupLevel\(\) => Lighting.setupLevel(new org.joml.Matrix4f())
+\brenderer\.prepForRender\(wearer, stack, slot, original,[^;]*; => renderer.prepForRender(wearer, stack, slot, original);
+(\bbuffer\.vertex\(position\.x\(\), position\.y\(\), position\.z\(\),)\s*colour, => $1 red, green, blue, alpha,
+(\bthis\.applyRotations\([^;]*?partialTick), 1\.0F\) => $1)
+(class VehicleProjectile[\s\S]*?public void lerpTo\([^)]*int steps)\) => $1, boolean teleport)
+(class VehicleProjectile[\s\S]*?super\.lerpTo\([^;]*?steps)\); => $1, teleport);
+\bExplosion\.getDefaultDamageSource\(level, source\) => level.damageSources().explosion(source, source)
+net\.neoforged\.neoforge\.client\.event\.CalculateDetachedCameraDistanceEvent => com.ashvehicles.compat.event.CalculateDetachedCameraDistanceEvent
+(\bnormal\.z\(\))\)\.endVertex\(\); => $1);
+# The two @Mod classes are built by forge/AshVehiclesForge; Forge has no built-in config screen.
+^@Mod\((?:value = )?AshVehicles\.MODID(?:, dist = Dist\.CLIENT)?\)\n => 
+^[ \t]*container\.registerExtensionPoint\(IConfigScreenFactory\.class, ConfigurationScreen::new\);\n => 
+^import net\.neoforged\.neoforge\.client\.gui\.(?:ConfigurationScreen|IConfigScreenFactory);\n => 
+^import net\.minecraft\.(?:world\.TickRateManager|server\.level\.ChunkTrackingView);\n => 
+net\.neoforged\.neoforge\.client\.event\.RegisterMenuScreensEvent => com.ashvehicles.compat.client.RegisterMenuScreensEvent
+net\.neoforged\.neoforge\.client\.extensions\.common\.RegisterClientExtensionsEvent => com.ashvehicles.compat.client.RegisterClientExtensionsEvent
+# JEI 15.
+RecipeType\.createRecipeHolderType\(\s*([^;]+)\) => new RecipeType<>($1, (Class<RecipeHolder<VehicleWorkbenchRecipe>>) (Class<?>) RecipeHolder.class)
+^[ \t]*@Override\n[ \t]*public Codec<RecipeHolder<VehicleWorkbenchRecipe>> getCodec\([^)]*\) \{\n[^\n]*\n[ \t]*\}\n => 
+^import (?:com\.mojang\.serialization\.Codec|mezz\.jei\.api\.helpers\.ICodecHelper);\n(?=[\s\S]*VehicleWorkbenchRecipe) => 
+# Mixin targets that differ on 1.20.1.
+net/minecraft/world/level/chunk/status/ChunkStatus => net/minecraft/world/level/chunk/ChunkStatus
+\bturnPlayer\(D\)V => turnPlayer()V
+\b(ashvehicles\$turnTheHead)\(double partialTick, => $1(
+# Tick events keep their 1.21.1 shape (compat/event). Must stay above the generic event package rule.
+net\.neoforged\.neoforge\.(event\.tick|client\.event)\.(ServerTickEvent|LevelTickEvent|PlayerTickEvent|ClientTickEvent) => com.ashvehicles.compat.event.$2
+net\.neoforged\.neoforge\.event\.entity\.living\.LivingIncomingDamageEvent => net.minecraftforge.event.entity.living.LivingHurtEvent
+\bLivingIncomingDamageEvent\b => LivingHurtEvent
+net\.neoforged\.neoforge\.common\.NeoForgeMod => net.minecraftforge.common.ForgeMod
+\bNeoForgeMod\.WATER_TYPE\.value\(\) => ForgeMod.WATER_TYPE.get()
+net\.neoforged\.neoforge\.event\.EventHooks => net.minecraftforge.event.ForgeEventFactory
+\bEventHooks\.onProjectileImpact => ForgeEventFactory.onProjectileImpact
+net\.neoforged\.bus\.api\. => net.minecraftforge.eventbus.api.
+net\.neoforged\.api\.distmarker => net.minecraftforge.api.distmarker
+net\.neoforged\.fml\.common\.EventBusSubscriber => net.minecraftforge.fml.common.Mod.EventBusSubscriber
+net\.neoforged\.fml\. => net.minecraftforge.fml.
+net\.neoforged\.neoforgespi => net.minecraftforge.forgespi
+net\.neoforged\.neoforge\.common\.NeoForge; => net.minecraftforge.common.MinecraftForge;
+\bNeoForge\.EVENT_BUS => MinecraftForge.EVENT_BUS
+net\.neoforged\.neoforge\.common\.ModConfigSpec => net.minecraftforge.common.ForgeConfigSpec
+\bModConfigSpec\b => ForgeConfigSpec
+net\.neoforged\.neoforge\.(client\.event|client\.extensions|client\.settings|client\.model|event|entity\.PartEntity) => net.minecraftforge.$1
+software\.bernie\.geckolib\.animation\.state\.BoneSnapshot => software.bernie.geckolib.core.state.BoneSnapshot
+software\.bernie\.geckolib\.animation\.PlayState => software.bernie.geckolib.core.object.PlayState
+software\.bernie\.geckolib\.util\.Color => software.bernie.geckolib.core.object.Color
+software\.bernie\.geckolib\.(animation\.|animatable\.instance|animatable\.GeoAnimatable) => software.bernie.geckolib.core.$1
+net\.minecraft\.world\.level\.chunk\.status\.ChunkStatus => net.minecraft.world.level.chunk.ChunkStatus
+defineSynchedData\(SynchedEntityData\.Builder \w+\) => defineSynchedData()
+super\.defineSynchedData\(\w+\) => super.defineSynchedData()
+\bbuilder\.define\((?=[A-Z][A-Z0-9_]*,) => this.entityData.define(
+# Networking: same shapes, our own classes in forge/src (compat/net).
+net\.minecraft\.network\.codec\.(StreamCodec|ByteBufCodecs) => com.ashvehicles.compat.net.$1
+net\.minecraft\.network\.RegistryFriendlyByteBuf => com.ashvehicles.compat.net.RegistryFriendlyByteBuf
+net\.minecraft\.network\.protocol\.common\.custom\.CustomPacketPayload => com.ashvehicles.compat.net.CustomPacketPayload
+net\.neoforged\.neoforge\.network\.(handling|event|registration)\. => com.ashvehicles.compat.net.
+net\.neoforged\.neoforge\.network\.PacketDistributor => com.ashvehicles.compat.net.PacketDistributor
+net\.neoforged\.neoforge\.entity\.IEntityWithComplexSpawn => com.ashvehicles.compat.net.IEntityWithComplexSpawn
+\bUUIDUtil\.STREAM_CODEC => com.ashvehicles.compat.net.ByteBufCodecs.UUID
+(\w+)\.writeVec3\( => com.ashvehicles.compat.net.Buffers.writeVec3($1, 
+(\w+)\.readVec3\(\) => com.ashvehicles.compat.net.Buffers.readVec3($1)
+\bevent\.getRelevantPlayers\(\) => (event.getPlayer() != null ? java.util.stream.Stream.of(event.getPlayer()) : event.getPlayerList().getPlayers().stream())
+# Forge sends an entity's extra spawn data only through its own spawn packet.
+(\bclass \w+ extends \w+ implements IEntityWithComplexSpawn \{\n) => $1    @Override\n    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {\n        return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this);\n    }\n\n
+# 1.21.1 base class, recreated in compat/entity.
+net\.minecraft\.world\.entity\.vehicle\.VehicleEntity\b => com.ashvehicles.compat.entity.VehicleEntity
+# Same thing under another name, or a shape Java 17 will not accept.
+\bonAddedToLevel\(\) => onAddedToWorld()
+\bonRemovedFromLevel\(\) => onRemovedFromWorld()
+\.entityInteractionRange\(\) => .getEntityReach()
+\.blockInteractionRange\(\) => .getBlockReach()
+\bSoundEvents\.GENERIC_EXPLODE\.value\(\) => SoundEvents.GENERIC_EXPLODE
+\bdimensions\.(width|height)\(\) => dimensions.$1
+(\w+)\.igniteForSeconds\( => $1.setSecondsOnFire((int) 
+^(\s*)(\w+)\.consume\((.+), player\);$ => $1if (!player.getAbilities().instabuild) $2.shrink($3);
+(\w+)\.getVehicleAttachmentPoint\(this\) => vehicleAttachmentPoint($1)
+\bthis\.getControllingPassenger\(\) instanceof LivingEntity => (Object) this.getControllingPassenger() instanceof LivingEntity
+\bMinecraft\.getInstance\(\)\.player instanceof LocalPlayer => (Object) Minecraft.getInstance().player instanceof LocalPlayer

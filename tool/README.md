@@ -71,10 +71,10 @@ file is still in the history if you want it: `git show cf0ee44:tool/hitbox-edito
 ### Using it
 
 1. **Drop the folder in.** The two files a machine is made of live nowhere near each other — the
-   model in `src/main/resources/assets/ashvehicles/bbmodel/entity/` (a `.bbmodel`, which carries
+   model in `common/src/main/resources/assets/ashvehicles/bbmodel/entity/` (a `.bbmodel`, which carries
    its own texture; a `.geo.json` with a `.png` beside it is read too), and the machine's own file, the
    boxes included in its `hitbox` block, in `data/ashvehicles/ashvehicles/vehicle/` or
-   `data/ashvehicles/ashvehicles/aircraft/` — so hand the editor `src/main/resources` whole, by dropping it on
+   `data/ashvehicles/ashvehicles/aircraft/` — so hand the editor `common/src/main/resources` whole, by dropping it on
    the page or through **A folder…**. It is walked once, the pairs are matched up by name, and
    every machine in there comes up as a list you can click: pick one and both its files are read.
    Nothing is opened until it is picked, so handing over the whole repository costs a walk and not
@@ -101,7 +101,7 @@ file is still in the history if you want it: `git show cf0ee44:tool/hitbox-edito
    That much wants Chrome or Edge, which is where the folder picker is. Everywhere else the folder
    is still read exactly as it always was, and the file comes back out through **Save…**.
 
-   フォルダーごと渡せます。`src/main/resources` をドロップするか **フォルダー…** で選ぶと、中の機体を
+   フォルダーごと渡せます。`common/src/main/resources` をドロップするか **フォルダー…** で選ぶと、中の機体を
    すべて一覧にします。クリックしたものだけを読み込むので、リポジトリ全体を渡しても走査だけで済みます。
    個別のファイルをドロップする従来のやり方もそのままです。渡したフォルダーには**そのまま書き戻せます**
    （手順 8）。許可を訊くのは最初の一度だけで、書き込むのは選んだ機体のファイルだけです。書き込みには
@@ -152,7 +152,7 @@ file is still in the history if you want it: `git show cf0ee44:tool/hitbox-edito
    A machine the folder has no file for yet — *the model only* in the list — gets one made, in the
    folder the rest of the machines of its kind are kept in. Which folder that is, is read off the
    ones already there rather than assumed, so it lands correctly whether you handed over the
-   repository, `src/main/resources`, or a working folder with the two files side by side.
+   repository, `common/src/main/resources`, or a working folder with the two files side by side.
 
    <kbd>Ctrl</kbd>+<kbd>S</kbd> falls back to **Save…** — the old download — when no folder is open
    to write into, and so does everything else: **Save…** and **Copy** are still there, unchanged,

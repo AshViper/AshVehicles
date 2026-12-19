@@ -243,7 +243,7 @@ if __name__ == '__main__':
             # did; the hitbox is the same in both. Only each station's pos goes into the working
             # file, which also carries everything else done since the commit (seats, screens):
             # splicing into the committed text instead threw all of that away.
-            rel = 'src/main/resources/data/ashvehicles/ashvehicles/aircraft/' + aid + '.json'
+            rel = 'common/src/main/resources/data/ashvehicles/ashvehicles/aircraft/' + aid + '.json'
             head = subprocess.run(['git', '-C', REPO, 'show', 'HEAD:' + rel],
                                   capture_output=True, check=True).stdout.decode('utf-8')
             hps, notes = build(aid, json.loads(head))

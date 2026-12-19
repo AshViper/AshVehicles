@@ -25,9 +25,10 @@ AshVehicles（Minecraft 1.21.1 / NeoForge / GeckoLib 4.9.2 の車両・航空機
 
 | 対象 | 置き場所 | 形式 | 備考 |
 |---|---|---|---|
-| 機体・車両 | `src/main/resources/assets/ashvehicles/bbmodel/entity/<id>.bbmodel` | 埋め込み PNG | 同梱 69 模型。**これが唯一の源**（geo.json・png・animation.json は 2026-11-03 に削除済み） |
+| 機体・車両 | `common/src/main/resources/assets/ashvehicles/bbmodel/entity/<id>.bbmodel` | 埋め込み PNG | 同梱 69 模型。**これが唯一の源**（geo.json・png・animation.json は 2026-11-03 に削除済み） |
 | 兵装・ラック・装備 | `…/bbmodel/weapon/` `rack/` `equipment/` の `<id>.bbmodel` | 埋め込み PNG | 24 / 6 / 4 模型 |
 | OBJ 模型 | `…/textures/entity/<id>.png` | 単体 PNG | 同梱の OBJ 模型は今は無い（`p_51d` は 2026-11-05 に削除）。パックで足すときの形式。`.mtl` は読まない。1 枚にまとめる |
+| 航空機の塗装（リバリー） | `…/textures/entity/<機体id>/<塗装名>.png` | 単体 PNG | 手描き。標準の絵（bbmodel の埋め込み）と同じ大きさ・同じ UV。詳しくは 4.10 |
 | 素材アイテム | `…/textures/item/*.png` | 16×16（42 枚）・32×32（17 枚） | 手描き |
 | 兵装のアイテム | 不要 | — | インベントリでは模型そのものを立体で描く。`<id>_item.png` を置いても生成パックに上書きされる |
 | 機体のアイテム | 不要 | — | 模型をオフスクリーンで撮った写真を使う |
@@ -281,6 +282,19 @@ Su-30SM を塗り直したときの規則で、**この 6 機の内装は外板�
 Ju-87 は温室なので 9 単位おきの枠）。ドイツの機体コードは**両側とも左から右に読む**ので、部隊記号（S2）は左側では十字の前、右側では十字の後ろ。
 細い板を何枚も重ねた尾翼（P-51D）と角度の違う帯を並べた後部胴体には文字を置かない（重なって二重に見えた／崩れた）。
 
+
+### 4.10 別塗装（リバリー）
+
+航空機は標準の絵とは別に、塗装の絵を何枚でも持てる。プレイヤーは染料を持って機体を右クリックし、一覧から選ぶ。
+
+- 置き場所は `assets/<名前空間>/textures/entity/<機体id>/<塗装名>.png`（例: `textures/entity/su_30sm/dark.png`）。名前空間は機体の物で、リソースパックからも足せる。塗装名は小文字・数字・下線だけ、32 文字まで
+- **標準の絵と同じ大きさ・同じ UV の並び**で描く。模型はそのままで貼る絵だけが入れ替わる。Blockbench で標準のテクスチャを png に書き出し、それを塗り直すのが早い
+- **塗り直すのは外装だけ**。操縦室の内装（計器盤・座席・操縦桿の画素）は標準のまま残す。キャノピーの抜き（透明の画素）も同じ位置に残す
+- 画風は 4.1〜4.4 と同じ（ドット絵のパネル、1 画素の線）。塗装の種類の例: 全面単色（暗灰の Su-30SM）、2〜3 色の迷彩（青灰の破片迷彩）、地色＋差し色（翼端・尾翼の先・カナードだけ橙）。レドームは白・明灰のまま、国籍標識と機番は残すのが基本
+- 画面に出す名前は言語ファイルの `livery.<名前空間>.<機体id>.<塗装名>`、無ければ機体を問わない `livery.ashvehicles.<塗装名>`、それも無ければファイル名
+- 絵を持っていないクライアントには標準の絵で見える（選んだ塗装の名前だけが同期される）
+- 同梱の 3 種（`dark` `splinter` `ace`）は `tool/livery/build.py` が模型から書いた物。手で描き直した png で置き換えてよいが、build.py を回し直すと上書きされるので、手描きは別の塗装名にする
+
 ---
 
 ## 5. 作業手順
@@ -358,7 +372,7 @@ r は 4.4 のとおり `u × n` にする。左右両側に置くなら側ごと
 2. **確認画像を出す**: 上・下・左右・斜めの 6 方向（`bb.sheet`）と、コックピットの寄り。テクセルを点で描く正投影でよい
    - 確認用レンダラは「視線が +z を向くと +x が画面の左」。これを逆にすると機番が鏡文字に見える（レンダラの間違いを塗りの間違いと取り違えない）
 3. 7 章の数字を測る
-4. `src/main/resources/assets/ashvehicles/bbmodel/<種類>/<id>.bbmodel` に置く
+4. `common/src/main/resources/assets/ashvehicles/bbmodel/<種類>/<id>.bbmodel` に置く
 5. ゲーム内で確かめる（`gradlew runClient`。**ゲーム起動中は Gradle が動かない**）。新しい機体なら先に `gradlew runData` が通ること
 
 ---
@@ -422,7 +436,7 @@ print('半透明の画素', int(((a[..., 3] > 0) & (a[..., 3] < 255)).sum()))
 
 ## 8. 参考
 
-- コード: `src/main/java/com/ashvehicles/client/model/bbmodel/BbModelFile.java`（UV 寸法・box UV・面の向き）、`BbModels.java`（テクスチャの登録）、`client/renderer/AircraftRenderer.java`（描画型）
+- コード: `common/src/main/java/com/ashvehicles/client/model/bbmodel/BbModelFile.java`（UV 寸法・box UV・面の向き）、`BbModels.java`（テクスチャの登録）、`client/renderer/AircraftRenderer.java`（描画型）
 - ブラウザのエディタ `tool/vehicle-editor.html` で bbmodel をテクスチャ付きで見られる
 - 詳しい経緯（ユーザーの記憶ノート。リポジトリの外 `C:\Users\nagis\.claude\projects\F--Java-AshVehicles\memory\`）:
   `textures-are-pixel-art-panels`（画風の決定と経緯）、`mipmaps-must-stay-cutout`、`geckolib-mirror-is-two-separate-things`、

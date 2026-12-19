@@ -27,7 +27,7 @@ from PIL import Image, ImageDraw
 from geo_to_bbmodel import geometry, sheet
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "ashvehicles")
+ASSETS = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles")
 MODELS = os.path.join(ASSETS, "bbmodel", "weapon")
 ICON = os.path.join(ASSETS, "textures", "item")
 

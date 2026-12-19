@@ -1,0 +1,37 @@
+# Forge 1.20.1: loading the GAU-8 by hand, firing it, taking off.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 0
+/summon ashvehicles:a_10 0 -60 10
+/give @s ashvehicles:autocannon_apfsds 64
+wait 100
+/tp @s 0 -60 3 0 -8
+wait 20
+shot aim_load
+key key.use 2
+wait 20
+shot after_load
+/data get entity @e[type=ashvehicles:a_10,limit=1] Weapons.Mounts[11]
+/ride @s mount @e[type=ashvehicles:a_10,limit=1]
+wait 40
+camera back
+key key.attack 30
+shot gun_fired
+/data get entity @e[type=ashvehicles:a_10,limit=1] Weapons.Mounts[11]
+down key.ashvehicles.throttle_up
+wait 400
+shot fast_roll
+/data get entity @s RootVehicle.Entity.Pos
+down key.ashvehicles.pitch_up
+wait 60
+up key.ashvehicles.pitch_up
+wait 60
+shot climb
+/data get entity @s RootVehicle.Entity.Pos
+down key.ashvehicles.roll_left
+wait 30
+up key.ashvehicles.roll_left
+shot roll
+up key.ashvehicles.throttle_up

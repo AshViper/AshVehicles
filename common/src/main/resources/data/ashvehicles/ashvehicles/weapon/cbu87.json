@@ -1,0 +1,35 @@
+{
+  "type": "bomb",
+  "nation": "us",
+  "item": true,
+  "ammo": 1,
+  "mass": 430,
+  "firing": {
+    "rounds_per_second": 2.0,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 0.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 0.000063,
+    "range": 4000.0,
+    "explosion": 0.0,
+    "tracer": "8F9482",
+    "trail": false
+  },
+  "cluster": {
+    "submunition": "ashvehicles:blu97",
+    "count": 28,
+    "spread": 0.4,
+    "inherit": 0.15,
+    "open": 60.0,
+    "pattern": "gaussian",
+    "stretch": 2.2
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.8
+  }
+}

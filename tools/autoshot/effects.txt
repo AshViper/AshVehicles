@@ -1,0 +1,46 @@
+# Both loaders, same ticks: muzzle flash, smoke, explosions.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 0
+# blast 30 blocks ahead
+/item replace entity @s weapon.mainhand with ashvehicles:blast_wand
+/setblock 0 -59 30 minecraft:stone
+wait 20
+key key.use 2
+wait 3
+shot blast_start
+wait 20
+shot blast_smoke
+wait 60
+shot blast_column
+# parked A-10 seen from the side, gun firing
+/item replace entity @s weapon.mainhand with minecraft:air
+/summon ashvehicles:a_10 40 -60 10 {Tags:["armed"]}
+wait 40
+/data merge entity @e[tag=armed,limit=1] {Weapons:{Mounts:[{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[{Weapon:"ashvehicles:gau8",Ammo:500}]}],Selected:"ashvehicles:gau8"}}
+/ride @s mount @e[tag=armed,limit=1]
+wait 40
+camera back
+down key.attack
+wait 8
+shot gun_8
+wait 12
+shot gun_20
+up key.attack
+wait 20
+shot gun_after
+/ride @s dismount
+camera first
+# tank shot
+/summon ashvehicles:2s1_gvozdika -40 -60 10 {Tags:["tank"]}
+wait 40
+/ride @s mount @e[tag=tank,limit=1]
+wait 40
+camera back
+key key.attack 2
+wait 1
+shot tank_flash
+wait 15
+shot tank_smoke

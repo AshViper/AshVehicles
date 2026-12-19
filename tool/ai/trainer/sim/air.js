@@ -46,6 +46,18 @@ function AVSim_air(AV) {
   const CLUSTER_VEHICLE = 120;
   const AAM_HIT = 0.55;
 
+  // ロール率の速度に対する形。AircraftEntity.rollShape の写し（最高速度に対する割合）。ジェットは 0.4〜0.7 で平らに
+  // 満、最高速度で 0.6。レシプロ機は 0.65 で山、最高速度で 0.4。低速側は呼び手が床を張る。
+  function rollShape(def, speed) {
+    const share = speed / Math.max(def.maxSpeed, 1e-4);
+    const full = def.propeller ? 0.65 : 0.4;
+    const fade = def.propeller ? 0.65 : 0.7;
+    const atTop = def.propeller ? 0.4 : 0.6;
+    if (share <= full) return share / full;
+    if (share <= fade) return 1;
+    return Math.max(1 + (atTop - 1) * (share - fade) / (1 - fade), atTop);
+  }
+
   function weights(params) {
     const g = (k) => params.get("air.target." + k);
 
@@ -427,7 +439,8 @@ function AVSim_air(AV) {
       }
 
       const want = Math.atan2(wantZ - this.z, wantX - this.x);
-      const rate = this.speed / this.turnRadius * clamp(this.def.rollRate / 1.2, 0.5, 1.5);
+      const rate = this.speed / this.turnRadius * clamp(this.def.rollRate / 1.2, 0.5, 1.5)
+        * Math.max(rollShape(this.def, this.speed), 0.5);
       const error = AV.wrap(want - this.heading);
 
       this.heading = AV.wrap(this.heading + clamp(error, -rate, rate));

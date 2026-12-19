@@ -1,0 +1,40 @@
+{
+  "type": "laser",
+  "item": true,
+  "ammo": 200,
+  "mass": 1100,
+  "drag": 0.000004,
+  "firing": {
+    "rounds_per_second": 20.0,
+    "spread": 0.0
+  },
+  "projectile": {
+    "damage": 14.0,
+    "speed": 6000.0,
+    "gravity": 0.0,
+    "drag": 0.0,
+    "range": 6000.0,
+    "penetration": 60.0,
+    "tracer": "4FC3FF"
+  },
+  "guidance": {
+    "seeker": "radar",
+    "lock_angle": 180.0,
+    "lock_range": 6000.0,
+    "lock_ticks": 30,
+    "track_angle": 180.0,
+    "turn_rate": 0.0,
+    "proximity": 0.0
+  },
+  "laser": {
+    "recharge": 10.0,
+    "delay": 60,
+    "width": 0.35,
+    "linger": 2
+  },
+  "sound": {
+    "volume": 2.0,
+    "pitch": 1.0,
+    "interval": 10
+  }
+}

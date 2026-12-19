@@ -1,0 +1,23 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_bomb",
+  "tab": "weapon",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 3
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:fuze",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:mk77"
+  }
+}

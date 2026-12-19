@@ -1,0 +1,31 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_laser",
+  "tab": "weapon",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:lasergun"
+  }
+}
