@@ -5,6 +5,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.minecraft.world.level.storage.ValueInput;
@@ -44,5 +48,14 @@ public abstract class TagPart<T extends Entity> extends PartEntity<T> {
     /** 1.21.1's {@code hurt}, which 26.1 made final. */
     public boolean hurtByDamage(DamageSource source, float amount) {
         return false;
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 at) {
+        return interactWith(player, hand);
+    }
+
+    public InteractionResult interactWith(Player player, InteractionHand hand) {
+        return super.interact(player, hand, Vec3.ZERO);
     }
 }

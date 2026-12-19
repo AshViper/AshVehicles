@@ -128,3 +128,17 @@ net\.minecraft\.world\.InteractionResultHolder; => net.minecraft.world.Interacti
 \bworld\.location\(\) => world.identifier()
 getDirection\(\)\.getNormal\(\) => getDirection().getUnitVec3i()
 \bResourceLocationArgument\b => IdentifierArgument
+# Vanilla's vehicle entity: compat/TagVehicle keeps hurt, destroy, interact and lerpMotion as they were.
+\b(class \w+ extends )VehicleEntity\b => $1com.ashvehicles.compat.TagVehicle
+\bpublic InteractionResult interact\((?=Player) => public InteractionResult interactWith(
+\bsuper\.interact\((?=player, hand\)) => super.interactWith(
+\.interact\((?=player, hand\)) => .interactWith(
+\bpublic void lerpMotion\((?=double) => public void lerpMotionXYZ(
+\bsuper\.lerpMotion\((?=x, y, z\)) => super.lerpMotionXYZ(
+# Saved data and reload listeners.
+new SavedData\.Factory<>\(MatchState::new, MatchState::load, null\), FILE => com.ashvehicles.compat.TagData.type(FILE, MatchState::new, tag -> MatchState.load(tag, null), state -> state.save(new CompoundTag(), null))
+@Override(?=\s+public CompoundTag save\(CompoundTag) => 
+\bAddReloadListenerEvent\b => AddServerReloadListenersEvent
+\bevent\.addListener\(registry\.reloadListener\(\)\) => event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "definitions/" + registry.directory()), registry.reloadListener())
+# Methods the game no longer has to override.
+@Override(?=\s+public AABB getBoundingBoxForCulling) => 
