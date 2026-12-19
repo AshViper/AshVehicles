@@ -1,13 +1,23 @@
 package com.ashvehicles.modern;
 
-import com.mojang.logging.LogUtils;
+import com.ashvehicles.AshVehicles;
+import com.ashvehicles.compat.RegionTickets;
+import com.ashvehicles.compat.Serializers;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 
-/** The 26.1 side. Nothing is ported yet: it only proves the jar loads. */
+/** The 26.1 side: what 26.1 needs on top, then the shared mod. The client side is not ported yet. */
 public final class AshVehicles26 {
-    public AshVehicles26(IEventBus modBus, ModContainer container) {
-        LogUtils.getLogger().warn("AshVehicles: the 26.1 port is not done yet, no content is registered");
+    public AshVehicles26(IEventBus modBus, ModContainer container) throws ReflectiveOperationException {
+        // Their ticket types have to exist before the registry event. Named by class so that the build's
+        // package move applies: these are the files that call RegionTickets.create.
+        for (Class<?> holder : new Class<?>[] {com.ashvehicles.ai.BotChunkLoader.class, com.ashvehicles.entity.AircraftChunkLoader.class, com.ashvehicles.entity.PlayerChunkAnchor.class, com.ashvehicles.entity.TargetDroneChunkLoader.class, com.ashvehicles.match.MatchAnchors.class, com.ashvehicles.weapon.BombChunkLoader.class, com.ashvehicles.weapon.ProjectileChunkLoader.class}) {
+            Class.forName(holder.getName(), true, holder.getClassLoader());
+        }
+
+        RegionTickets.TYPES.register(modBus);
+        Serializers.TYPES.register(modBus);
+        new AshVehicles(modBus, container);
     }
 }

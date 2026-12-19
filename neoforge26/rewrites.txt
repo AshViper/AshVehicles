@@ -168,3 +168,53 @@ import net\.minecraft\.world\.item\.(ArmorItem|equipment\.ArmorMaterial|ArmorMat
 DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer> => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
 DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer>(?=\s) => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
 \(\) -> new VehicleWorkbenchRecipe\.Serializer\(\) => () -> VehicleWorkbenchRecipe.Serializer.INSTANCE
+# Commands, teleports and packets.
+\b(\w+)\.hasPermission\((\d)\) => net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check($1.permissions())
+\.moveTo\((?=[^;]*,[^;]*,[^;]*,) => .snapTo(
+\.serverLevel\(\) => .level()
+\.readResourceLocation\(\) => .readIdentifier()
+\.writeResourceLocation\( => .writeIdentifier(
+\bInteractionResult\.sidedSuccess\([^;()]*(?:\([^()]*\))?\) => InteractionResult.SUCCESS
+\bBlocks\.CHAIN\b => Blocks.IRON_CHAIN
+\b(player|viewer|serverPlayer|sender|shooter|driver)\.getServer\(\) => $1.level().getServer()
+\b(\w+)\.playNotifySound\( => com.ashvehicles.compat.Sounds.notify($1, 
+# Server-side renames found by neoforge26/check_server.py.
+\bFMLEnvironment\.dist\b => FMLEnvironment.getDist()
+\.build\(("\w+")\)\) => .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("ashvehicles", $1))))
+\.build\(id\.getPath\(\)\) => .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, id))
+(register(?:Simple)?Item\([^;]*?,\s*)new Item\.Properties\(\) => $1() -> new Item.Properties()
+(registerBlock\([^;]*?,\s*)BlockBehaviour\.Properties\. => $1() -> BlockBehaviour.Properties.
+\b(type\.get\(\)|EJECTED_SEAT\.get\(\)|aircraft|ground)\.create\(level\) => $1.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)
+\bnew ChunkPos\((at|pos)\) => ChunkPos.containing($1)
+\binventory\.items\b => inventory.getNonEquipmentItems()
+\b(\w+)\.teleportTo\((home|level), x, y, z, (?:Set\.of\(\), )?([\w.()]+), ([\w.()]+)\) => $1.teleportTo($2, x, y, z, java.util.Set.of(), $3, $4, true)
+\bCustomModelData\(serial\+\+\) => CustomModelData(java.util.List.of((float) serial++), java.util.List.of(), java.util.List.of(), java.util.List.of())
+\.addCooldown\(this, => .addCooldown(new ItemStack(this),
+\.onCraftedBy\(player\.level\(\), player, => .onCraftedBy(player,
+\bCustomData saved = held\.get\( => var saved = held.get(
+\.getInt\((type\.toString\(\))\) => .getIntOr($1, 0)
+\.sendParticles\(player, particle, true, => .sendParticles(player, particle, true, false,
+\bClientboundLevelParticlesPacket\(particle, true, => ClientboundLevelParticlesPacket(particle, true, false,
+# IModFile.findResource is gone.
+mod\.getFile\(\)\.findResource\((.*?)\.split\("/"\)\); => com.ashvehicles.compat.ModFiles.find(mod.getFile(), $1);
+\.getAllRecipesFor\((ModRecipes\.VEHICLE_CRAFTING_TYPE\.get\(\))\)\s*\.stream\(\) => .recipeMap().byType($1).stream()
+# shortcut: only the server has recipes in 26.1; the workbench screen needs them synced before it can open.
+\breturn level\.getRecipeManager\(\) => return ((net.minecraft.server.level.ServerLevel) level).recipeAccess()
+# shortcut: GeckoLib 5 animation controllers are not ported, so no gear animation on 26.1 yet.
+controllers\.add\(new AnimationController<>\([\s\S]*?\);\n => 
+import com\.ashvehicles\.client\.model\.AircraftAnimations; => 
+# The rest of the server side.
+\bchunk([XZ]) - at\.([xz])\b => chunk$1 - at.$2()
+\b(operator|target|fallen)\.getServer\(\) => $1.level().getServer()
+\bfallen\.server\b => fallen.level().getServer()
+\bItems\.CHAIN\b => Items.IRON_CHAIN
+\b(puller|load)\.spawnAtLocation\( => $1.spawnAtLocation((net.minecraft.server.level.ServerLevel) $1.level(), 
+\bFriendlyByteBuf::(write|read)ResourceLocation\b => FriendlyByteBuf::$1Identifier
+\bChunkPos chunk = ChunkPos\.containing\(pos\); => ChunkPos chunk = ChunkPos.unpack(pos);
+(?:net\.minecraft\.world\.item\.component\.)?CustomData data =(?=\s+stack\.get\((?:net\.minecraft\.core\.component\.)?DataComponents\.ENTITY_DATA) => var data =
+\bdata\.copyTag\(\)(?=;\s+if \(tag\.getBooleanOr\("Belly") => data.copyTagWithoutId()
+(ENTITY_DATA,\s*)(?:net\.minecraft\.world\.item\.component\.)?CustomData\.of\((tag)\) => $1net.minecraft.world.item.component.TypedEntityData.of(this.getType(), $2)
+\bfireball, fireball, SILENCE\) => fireball, fireball, net.minecraft.util.random.WeightedList.of(), SILENCE)
+# Tooltips are handed to a consumer now; a list that forwards keeps the bodies as they are.
+\bpublic void appendHoverText\(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag\) \{ => public void appendHoverText(ItemStack stack, TooltipContext context,\n            net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> out,\n            TooltipFlag flag) {\n        List<Component> lines = new java.util.ArrayList<Component>() {\n            @Override\n            public boolean add(Component line) {\n                out.accept(line);\n                return true;\n            }\n        };
+\bsuper\.appendHoverText\(stack, context, lines, flag\) => super.appendHoverText(stack, context, display, out, flag)
