@@ -42,8 +42,12 @@ public final class ModernOnly implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
+        if (!Game.MODERN) {
+            return null;
+        }
+
         // A dedicated server has no camera to mix into.
-        return Game.MODERN && client() ? List.of("CameraMixin26") : null;
+        return client() ? List.of("EntityTrackingMixin", "CameraMixin26") : List.of("EntityTrackingMixin");
     }
 
     @Override
