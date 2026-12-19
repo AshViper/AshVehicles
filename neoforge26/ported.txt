@@ -123,12 +123,14 @@ com/ashvehicles/client/GunCrewHandler.java
 com/ashvehicles/client/GunCrewHud.java
 com/ashvehicles/client/GunReach.java
 com/ashvehicles/client/GunSight.java
+com/ashvehicles/client/GunSmoke.java
 com/ashvehicles/client/GunnerDisplay.java
 com/ashvehicles/client/HitCallout.java
 com/ashvehicles/client/HitReadout.java
 com/ashvehicles/client/HudPanel.java
 com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/HudTape.java
+com/ashvehicles/client/ImpactEffects.java
 com/ashvehicles/client/LaserBeams.java
 com/ashvehicles/client/LaunchPoint.java
 com/ashvehicles/client/Liveries.java
@@ -188,8 +190,11 @@ com/ashvehicles/client/renderer/AfterburnerPlume.java
 com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
+com/ashvehicles/client/renderer/Litter.java
 com/ashvehicles/client/renderer/NavLights.java
+com/ashvehicles/client/renderer/SmokeCloud.java
 com/ashvehicles/client/renderer/Tracer.java
+com/ashvehicles/client/renderer/TrackMarks.java
 com/ashvehicles/client/screen/BlastWandScreen.java
 com/ashvehicles/client/screen/DeployScreen.java
 com/ashvehicles/client/screen/DroneTerminalScreen.java

@@ -1,5 +1,7 @@
 package com.ashvehicles.modern;
 
+import com.ashvehicles.client.ImpactEffects;
+import com.ashvehicles.client.renderer.SmokeCloud;
 import com.ashvehicles.client.ModKeyMappings;
 import com.ashvehicles.client.item.GeneratedItemModels;
 import com.ashvehicles.client.renderer.BbModelItemRenderer;
@@ -92,15 +94,14 @@ final class AshVehicles26Client {
     }
 
     private static void particles(RegisterParticleProvidersEvent event) {
-        // The smoke, blast and fire that SmokeCloud draws on 1.21.1 are plain particles here.
         event.registerSpriteSet(ModParticles.MOTOR_SMOKE.get(),
-                sprites -> SmokeParticle.provider(sprites, SmokeParticle.MOTOR));
+                sprites -> SmokeCloud.smokeProvider(SmokeParticle.MOTOR));
         event.registerSpriteSet(ModParticles.CONTRAIL.get(),
-                sprites -> SmokeParticle.provider(sprites, SmokeParticle.CONTRAIL));
+                sprites -> SmokeCloud.smokeProvider(SmokeParticle.CONTRAIL));
         event.registerSpriteSet(ModParticles.BLAST_SMOKE.get(),
-                sprites -> SmokeParticle.provider(sprites, SmokeParticle.BLAST));
+                sprites -> SmokeCloud.smokeProvider(SmokeParticle.BLAST));
         event.registerSpriteSet(ModParticles.CLOUD.get(),
-                sprites -> SmokeParticle.provider(sprites, SmokeParticle.CLOUD));
+                sprites -> SmokeCloud.smokeProvider(SmokeParticle.CLOUD));
         event.registerSpriteSet(ModParticles.MOTOR_FLAME.get(), MotorFlameParticle::provider);
         event.registerSpriteSet(ModParticles.NUCLEAR_CLOUD.get(),
                 sprites -> SmokeParticle.provider(sprites, SmokeParticle.NUCLEAR));
@@ -112,6 +113,9 @@ final class AshVehicles26Client {
                 sprites -> CloudLayerParticle.provider(sprites, CloudLayerParticle.DRIFT));
         event.registerSpriteSet(ModParticles.NUCLEAR_LAYER.get(),
                 sprites -> CloudLayerParticle.provider(sprites, CloudLayerParticle.BURNING));
+        event.registerSpriteSet(ModParticles.BLAST.get(), sprites -> SmokeCloud.blastProvider());
+        event.registerSpriteSet(ModParticles.FIRE.get(), sprites -> SmokeCloud.flameProvider());
+        event.registerSpriteSet(ModParticles.DEBRIS.get(), ImpactEffects::debrisProvider);
         event.registerSpriteSet(ModParticles.BLAST_STAGE.get(), BlastStageParticle::provider);
         event.registerSpriteSet(ModParticles.CINDER.get(),
                 sprites -> CinderParticle.provider(sprites, CinderParticle.EMBER));
