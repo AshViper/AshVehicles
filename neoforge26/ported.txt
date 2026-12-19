@@ -96,8 +96,11 @@ com/ashvehicles/block/VehicleWorkbenchBlock.java
 com/ashvehicles/client/AmmoHint.java
 com/ashvehicles/client/BlastShake.java
 com/ashvehicles/client/BombSight.java
+com/ashvehicles/client/ChaseCamera.java
 com/ashvehicles/client/CockpitView.java
 com/ashvehicles/client/CountermeasureMode.java
+com/ashvehicles/client/FireShake.java
+com/ashvehicles/client/FlightShake.java
 com/ashvehicles/client/GenericCockpit.java
 com/ashvehicles/client/GunCamera.java
 com/ashvehicles/client/GunCrewHandler.java
@@ -105,6 +108,9 @@ com/ashvehicles/client/GunReach.java
 com/ashvehicles/client/GunSight.java
 com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/LodTerrain.java
+com/ashvehicles/client/MotorLight.java
+com/ashvehicles/client/PodCamera.java
+com/ashvehicles/client/PodDisplay.java
 com/ashvehicles/client/SeenTerrain.java
 com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/Terrain.java
@@ -113,6 +119,7 @@ com/ashvehicles/client/WeaponCam.java
 com/ashvehicles/client/WeaponScroll.java
 com/ashvehicles/client/ghost/GhostConfig.java
 com/ashvehicles/client/ghost/GhostLOD.java
+com/ashvehicles/client/ghost/GhostRenderContext.java
 com/ashvehicles/client/ghost/GhostSnapshot.java
 com/ashvehicles/client/ghost/GhostVerdict.java
 com/ashvehicles/client/ghost/dh/DHFog.java

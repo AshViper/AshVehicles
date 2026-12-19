@@ -235,3 +235,24 @@ import com\.ashvehicles\.client\.model\.AircraftAnimations; =>
 \bsuper\.render\((graphics|guiGraphics), mouseX, => super.extractRenderState($1, mouseX,
 \bLayeredDraw\.Layer\b => net.neoforged.neoforge.client.gui.GuiLayer
 import net\.minecraft\.client\.gui\.LayeredDraw; => 
+# World rendering events: a subclass per stage.
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\) \{\s*return;\s*\} => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2{
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_TRANSLUCENT_BLOCKS\) \{\s*return;\s*\} => (RenderLevelStageEvent.AfterTranslucentBlocks $1)$2{
+\bevent\.getCamera\(\)\.getPosition\(\) => net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position()
+\bevent\.getCamera\(\) => net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera()
+\bevent\.getPartialTick\(\)(?=\.getGameTime) => net.minecraft.client.Minecraft.getInstance().getDeltaTracker()
+\.getTimer\(\)(?=\.getGameTime) => .getDeltaTracker()
+# Camera and light.
+\b(camera|getMainCamera\(\))\.getPosition\(\) => $1.position()
+\b(camera|getMainCamera\(\))\.getXRot\(\) => $1.xRot()
+\b(camera|getMainCamera\(\))\.getYRot\(\) => $1.yRot()
+\bcamera\.getUpVector\(\) => camera.upVector()
+\bcamera\.getLeftVector\(\) => camera.leftVector()
+\bVec3 toVec3\(Vector3f\b => Vec3 toVec3(org.joml.Vector3fc
+import net\.minecraft\.client\.renderer\.LightTexture; => import net.minecraft.util.LightCoordsUtil;
+\bLightTexture\b => LightCoordsUtil
+import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.client.renderer.rendertype.RenderType;
+\bRenderType\.(lines|lightning|debugQuads|debugFilledBox)\(\) => net.minecraft.client.renderer.rendertype.RenderTypes.$1()
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_LEVEL \|\| => (RenderLevelStageEvent.AfterLevel $1)$2{\n        if (
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_TRANSLUCENT_BLOCKS \|\| => (RenderLevelStageEvent.AfterTranslucentBlocks $1)$2{\n        if (
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\| => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2{\n        if (
