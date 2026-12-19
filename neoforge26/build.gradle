@@ -11,6 +11,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = neo26_version
+    // The one AT file the jar ships, so the compile sees what the game will.
+    accessTransformers.from(rootProject.file('neoforge/src/main/resources/META-INF/accesstransformer.cfg'))
 }
 
 repositories {

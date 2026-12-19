@@ -66,3 +66,19 @@ software\.bernie\.geckolib\. => com.geckolib.
 \.toLong\(\)(?<=[cC]hunk\.toLong\(\)) => .pack()
 # ServerPlayer.server is private now.
 \b([pP]layer)\.server\b => $1.level().getServer()
+# Region tickets: compat/RegionTickets.
+\bTicketType<ChunkPos> => com.ashvehicles.compat.RegionTickets<ChunkPos>
+\bTicketType\.create\( => com.ashvehicles.compat.RegionTickets.create(
+([\w.]+(?:\(\))?)\.addRegionTicket\((\w+), ([^,;]+), ([^,;]+), [^,;]+\); => $2.add($1, $3, $4);
+([\w.]+(?:\(\))?)\.removeRegionTicket\((\w+), ([^,;]+), ([^,;]+), [^,;]+\); => $2.remove($1, $3, $4);
+# Game rules live on the server level; spawning an item needs it too.
+([\w.]*[lL]evel(?:\(\))?)\.getGameRules\(\)\.getBoolean\(GameRules\.RULE_DOENTITYDROPS\) => ((net.minecraft.server.level.ServerLevel) $1).getGameRules().get(GameRules.ENTITY_DROPS)
+(?<![\w.])spawnAtLocation\( => spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), 
+# Smaller renames.
+\.registryOrThrow\( => .lookupOrThrow(
+\.getHolderOrThrow\( => .getOrThrow(
+(?<![\w.])checkInsideBlocks\(\) => applyEffectsFromBlocks()
+(?<![\w.])isInvulnerableTo\((?=source\)) => isInvulnerableToBase(
+\.getNewDamage\(\) => .getHealthDamage()
+\b(\w*[bB]uf(?:fer)?)\.readVec3\(\) => net.minecraft.world.phys.Vec3.STREAM_CODEC.decode($1)
+\b(\w*[bB]uf(?:fer)?)\.writeVec3\(([^;]+)\); => net.minecraft.world.phys.Vec3.STREAM_CODEC.encode($1, $2);
