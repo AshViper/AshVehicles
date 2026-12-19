@@ -278,3 +278,20 @@ private static final String CATEGORY = "key\.categories\.ashvehicles"; => privat
 \b(super|this)\.getLightColor\( => $1.getLightCoords(
 public ParticleRenderType getRenderType\(\) \{\s*return ParticleRenderType\.NO_RENDER; => public ParticleRenderType getGroup() {\n        return ParticleRenderType.NO_RENDER;
 \bevent\.getInput\(\)\.shiftKeyDown = ([^;]+); => event.getInput().keyPresses = com.ashvehicles.compat.Keys.shift(event.getInput().keyPresses, $1);
+# Small client renames that hold many files back.
+\bVanillaGuiLayers\.EXPERIENCE_BAR\b => VanillaGuiLayers.CONTEXTUAL_INFO_BAR
+\bVanillaGuiLayers\.JUMP_METER\b => VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND
+\.getDayTime\(\) => .getOverworldClockTime()
+\bRenderType\.(text|textBackground|entityTranslucent)\( => net.minecraft.client.renderer.rendertype.RenderTypes.$1(
+\bnew DynamicTexture\((?=\w+, \w+, (?:false|true)\)) => new DynamicTexture(() -> "ashvehicles", 
+\bsetPixelRGBA\( => setPixelABGR(
+\.matches\(key, scan\) => .matches(event.getKeyEvent())
+# A living render event carries a render state, not the entity; players' states carry the id.
+if \(event\.getEntity\(\) == Minecraft\.getInstance\(\)\.player && isShowing\(\)\) => if (event.getRenderState() instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState rider\n                && Minecraft.getInstance().player != null && rider.id == Minecraft.getInstance().player.getId() && isShowing())
+onRenderRider\(RenderLivingEvent\.Pre<\?, \?> event\) => onRenderRider(RenderLivingEvent.Pre<?, ?, ?> event)
+\(VertexConsumer buffer, PoseStack\.Pose pose,(?=\s*float x0) => (com.ashvehicles.compat.GuiQuads buffer, org.joml.Matrix3x2f pose,
+(public final class PlainVertices implements VertexConsumer \{) => $1\n    @Override\n    public VertexConsumer setColor(int colour) {\n        return this.setColor((colour >> 16) & 0xFF, (colour >> 8) & 0xFF, colour & 0xFF, colour >>> 24);\n    }\n\n    @Override\n    public VertexConsumer setLineWidth(float width) {\n        this.target.setLineWidth(width);\n        return this;\n    }\n
+new DynamicTexture\(pixel\) => new DynamicTexture(() -> "ashvehicles", pixel)
+# A particle provider is handed a random source as well.
+return \(options, level, x, y, z, xd, yd, zd\) -> => return (options, level, x, y, z, xd, yd, zd, random) ->
+\bplain\.createParticle\(options, level, x, y, z, xd, yd, zd\) => plain.createParticle(options, level, x, y, z, xd, yd, zd, random)
