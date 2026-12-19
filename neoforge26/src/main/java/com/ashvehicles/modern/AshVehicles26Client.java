@@ -1,6 +1,9 @@
 package com.ashvehicles.modern;
 
 import com.ashvehicles.client.ModKeyMappings;
+import com.ashvehicles.client.item.GeneratedItemModels;
+import com.ashvehicles.client.renderer.BbModelItemRenderer;
+import com.ashvehicles.client.renderer.BbModelPip;
 import com.ashvehicles.client.ghost.GhostConfig;
 import com.ashvehicles.client.particle.BlastStageParticle;
 import com.ashvehicles.client.particle.CinderParticle;
@@ -22,6 +25,7 @@ import com.ashvehicles.registry.ModMenus;
 import com.ashvehicles.registry.ModParticles;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -31,6 +35,8 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -51,6 +57,11 @@ final class AshVehicles26Client {
         modBus.addListener(AshVehicles26Client::particles);
         modBus.addListener(AshVehicles26Client::keys);
         modBus.addListener(AshVehicles26Client::screens);
+        modBus.addListener(GeneratedItemModels::addTo);
+        modBus.addListener((RegisterPictureInPictureRenderersEvent event) ->
+                event.register(BbModelPip.State.class, BbModelPip::new));
+        modBus.addListener((RegisterSpecialModelRendererEvent event) -> event.register(
+                Identifier.fromNamespaceAndPath("ashvehicles", "bbmodel"), BbModelItemRenderer.Unbaked.CODEC));
         NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> SyncedRecipes.receive(event.getRecipeMap()));
     }
 

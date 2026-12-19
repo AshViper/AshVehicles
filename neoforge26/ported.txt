@@ -130,6 +130,7 @@ com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/HudTape.java
 com/ashvehicles/client/LaserBeams.java
 com/ashvehicles/client/LaunchPoint.java
+com/ashvehicles/client/Liveries.java
 com/ashvehicles/client/LodTerrain.java
 com/ashvehicles/client/MatchMarks.java
 com/ashvehicles/client/MatchView.java
@@ -167,6 +168,7 @@ com/ashvehicles/client/ghost/dh/DHFog.java
 com/ashvehicles/client/ghost/dh/DHIntegration.java
 com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/ghost/geo/PlainVertices.java
+com/ashvehicles/client/item/GeneratedItemModels.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
 com/ashvehicles/client/particle/BlastStageParticle.java
 com/ashvehicles/client/particle/CinderParticle.java
@@ -181,7 +183,11 @@ com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/screen/BlastWandScreen.java
+com/ashvehicles/client/screen/DeployScreen.java
+com/ashvehicles/client/screen/DroneTerminalScreen.java
+com/ashvehicles/client/screen/LaunchConsoleScreen.java
 com/ashvehicles/client/screen/LaunchMap.java
+com/ashvehicles/client/screen/LiveryScreen.java
 com/ashvehicles/client/screen/VehicleWorkbenchScreen.java
 com/ashvehicles/client/sound/AfterburnerLoops.java
 com/ashvehicles/client/sound/AfterburnerSounds.java

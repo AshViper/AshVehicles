@@ -192,7 +192,7 @@ public class BbModelRenderer<T extends Entity>
         this.read.read(entity, state, partialTick);
     }
 
-    private static Model model(String folder, Identifier id) {
+    static Model model(String folder, Identifier id) {
         return MODELS.computeIfAbsent(Identifier.fromNamespaceAndPath(id.getNamespace(),
                 "bbmodel/" + folder + "/" + id.getPath() + ".bbmodel"), BbModelRenderer::load);
     }
@@ -257,7 +257,7 @@ public class BbModelRenderer<T extends Entity>
     }
 
     /** A store's model, or the plain stand-in of its kind when it has no bbmodel. */
-    private static Model weaponModel(String folder, Identifier id) {
+    static Model weaponModel(String folder, Identifier id) {
         Model model = model(folder, id);
 
         return model.bones().isEmpty()
@@ -305,7 +305,7 @@ public class BbModelRenderer<T extends Entity>
         poseStack.popPose();
     }
 
-    private static void draw(Model model, Matrix4f[] posed, PoseStack.Pose pose, VertexConsumer consumer,
+    static void draw(Model model, Matrix4f[] posed, PoseStack.Pose pose, VertexConsumer consumer,
             int light) {
         Vector3f at = new Vector3f();
         Vector3f normal = new Vector3f();

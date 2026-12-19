@@ -319,3 +319,4 @@ material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toAr
 \bsuper\.mouseDragged\(mouseX, mouseY, button, dragX, dragY\) => super.mouseDragged(event, dragX, dragY)
 \bpublic boolean mouseReleased\(double mouseX, double mouseY, int button\) \{ => public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
 \bsuper\.mouseReleased\(mouseX, mouseY, button\) => super.mouseReleased(event)
+\bpublic void renderBackground\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, float partialTick\) => public void extractBackground(GuiGraphicsExtractor $1, int mouseX, int mouseY, float partialTick)
