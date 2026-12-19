@@ -93,6 +93,7 @@ com/ashvehicles/aircraft/AircraftDefinition.java
 com/ashvehicles/block/CapturePointBlock.java
 com/ashvehicles/block/TeamSpawnBlock.java
 com/ashvehicles/block/VehicleWorkbenchBlock.java
+com/ashvehicles/client/AiDebugView.java
 com/ashvehicles/client/AmmoHint.java
 com/ashvehicles/client/BlastShake.java
 com/ashvehicles/client/BombSight.java
@@ -107,11 +108,16 @@ com/ashvehicles/client/GunCrewHandler.java
 com/ashvehicles/client/GunReach.java
 com/ashvehicles/client/GunSight.java
 com/ashvehicles/client/HudScale.java
+com/ashvehicles/client/LaserBeams.java
 com/ashvehicles/client/LodTerrain.java
+com/ashvehicles/client/MatchMarks.java
+com/ashvehicles/client/MatchView.java
+com/ashvehicles/client/MissileTrack.java
 com/ashvehicles/client/MotorLight.java
 com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/PodCamera.java
 com/ashvehicles/client/PodDisplay.java
+com/ashvehicles/client/RadarReadout.java
 com/ashvehicles/client/SeenTerrain.java
 com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/Terrain.java
@@ -129,6 +135,7 @@ com/ashvehicles/client/ghost/dh/DHIntegration.java
 com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
 com/ashvehicles/client/renderer/Tracer.java
+com/ashvehicles/client/screen/LaunchMap.java
 com/ashvehicles/client/sound/Air.java
 com/ashvehicles/client/sound/Arrivals.java
 com/ashvehicles/client/sound/BulletSounds.java
@@ -144,6 +151,7 @@ com/ashvehicles/client/sound/ProjectileSounds.java
 com/ashvehicles/client/sound/ReloadSounds.java
 com/ashvehicles/client/sound/TurretSoundInstance.java
 com/ashvehicles/client/sound/TurretSounds.java
+com/ashvehicles/client/sound/WarningSoundInstance.java
 com/ashvehicles/command/AiCommand.java
 com/ashvehicles/command/MatchCommand.java
 com/ashvehicles/compat/EventBusSubscriber.java

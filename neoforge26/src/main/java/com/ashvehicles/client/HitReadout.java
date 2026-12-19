@@ -9,4 +9,11 @@ public final class HitReadout {
             float damage, boolean bounced, boolean held, boolean killed) {
         
     }
+
+    public static void draw(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font) {
+    }
+
+    public static String nameOf(Identifier id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription().getString();
+    }
 }

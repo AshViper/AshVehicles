@@ -262,3 +262,9 @@ import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.cli
 \(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_PARTICLES \|\| => (RenderLevelStageEvent.AfterTranslucentParticles $1)$2{\n        if (
 !minecraft\.getEntityRenderDispatcher\(\)\.shouldRenderHitBoxes\(\) => !minecraft.debugEntries.isCurrentlyEnabled(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES)
 \.getValue\(\)\.get\(\)\.getDescription\(\) => .getValue().get().getName(new ItemStack(entry.getValue().get()))
+# Coloured quads in the GUI (compat.GuiQuads).
+\bVertexConsumer (\w+) = graphics\.bufferSource\(\)\.getBuffer\(RenderType\.gui\(\)\)\s*; => com.ashvehicles.compat.GuiQuads $1 = new com.ashvehicles.compat.GuiQuads(graphics);
+\bPoseStack\.Pose (\w+) = graphics\.pose\(\)\.last\(\); => org.joml.Matrix3x2f $1 = new org.joml.Matrix3x2f(graphics.pose());
+\(RenderLevelStageEvent (\w+)\)((?:\s*\{)(?:(?!getStage)[^{}])*?)if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\|\s* => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2if (
+\bBuiltInRegistries\.ITEM\.getValue\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
+\bBuiltInRegistries\.ITEM\.get\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
