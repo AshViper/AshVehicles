@@ -12,6 +12,7 @@ import com.ashvehicles.client.particle.SparkParticle;
 import com.ashvehicles.client.renderer.CountermeasureRenderer;
 import com.ashvehicles.client.renderer.DesignationRenderer;
 import com.ashvehicles.client.renderer.EjectedSeatRenderer;
+import com.ashvehicles.client.renderer.StaticModelRenderer;
 import com.ashvehicles.registry.ModEntities;
 import com.ashvehicles.registry.ModParticles;
 
@@ -30,8 +31,8 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 /**
  * 1.21.1's AshVehiclesClient, as far as 26.1 has got.
  *
- * <p>shortcut: machines, rounds and the drone are not drawn (their models are GeckoLib, not ported), there are no
- * far-off ghosts and no workbench screen. Each comes back as its class is ported.
+ * <p>shortcut: machines are drawn as still models (StaticModelRenderer), rounds and the drone not at all, there are
+ * no far-off ghosts and no workbench screen. Each comes back as its class is ported.
  */
 final class AshVehicles26Client {
     static void init(IEventBus modBus, ModContainer container) {
@@ -51,8 +52,12 @@ final class AshVehicles26Client {
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        ModEntities.aircraft().values().forEach(type -> event.registerEntityRenderer(type.get(), NoopRenderer::new));
-        ModEntities.vehicles().values().forEach(type -> event.registerEntityRenderer(type.get(), NoopRenderer::new));
+        ModEntities.aircraft().values().forEach(type -> event.registerEntityRenderer(type.get(),
+                context -> new StaticModelRenderer<>(context, aircraft -> aircraft.getStats().model().scale(),
+                        aircraft -> aircraft.stanceSink(1.0F))));
+        ModEntities.vehicles().values().forEach(type -> event.registerEntityRenderer(type.get(),
+                context -> new StaticModelRenderer<>(context, vehicle -> vehicle.getStats().model().scale(),
+                        vehicle -> 0.0F)));
         event.registerEntityRenderer(ModEntities.BULLET.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.ROCKET.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.TARGET_DRONE.get(), NoopRenderer::new);
