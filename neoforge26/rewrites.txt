@@ -33,3 +33,24 @@ software\.bernie\.geckolib\. => com.geckolib.
 \b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getByte\((\w+|"[^"\n]*")\) => $1.getByteOr($2, (byte) 0)
 \b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getShort\((\w+|"[^"\n]*")\) => $1.getShortOr($2, (short) 0)
 \b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getString\((\w+|"[^"\n]*")\) => $1.getStringOr($2, "")
+# Renamed methods (checked against the 26.1 jar with javap).
+\bChunkPos\.asLong\b => ChunkPos.pack
+\.isControlledByLocalInstance\(\) => .isLocalInstanceAuthoritative()
+\.getMinBuildHeight\(\) => .getMinY()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getPosition\(\) => $1.position()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getEntity\(\) => $1.entity()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getLookVector\(\) => $1.forwardVector()
+\.dimension\(\)\.location\(\) => .dimension().identifier()
+(?<![\w.])getServer\(\)(?!\s*\{) => level().getServer()
+\b(vehicle|entity|aircraft|machine)\.getServer\(\) => $1.level().getServer()
+\.displayClientMessage\((.*), true\); => .sendOverlayMessage($1);
+\.displayClientMessage\((.*), false\); => .sendSystemMessage($1);
+\bPacketDistributor\.sendToServer\b => net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer
+# Saving: UUIDs through codecs, Optional getters, and entities read and write through ValueInput / ValueOutput.
+\.putUUID\(([^,;]+), => .store($1, net.minecraft.core.UUIDUtil.CODEC,
+\.hasUUID\(([^()]+)\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).isPresent()
+\.getUUID\(("[^"]*"|[A-Z_]{3,})\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).orElse(null)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getCompound\( => $1.getCompoundOrEmpty(
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getList\(([^,()]+), [^()]+\) => $1.getListOrEmpty($2)
+\breadAdditionalSaveData\((?:net\.minecraft\.nbt\.)?CompoundTag\b => readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput
+\baddAdditionalSaveData\((?:net\.minecraft\.nbt\.)?CompoundTag\b => addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput

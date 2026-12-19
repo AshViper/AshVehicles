@@ -18,10 +18,21 @@ repositories {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content { includeGroup('com.geckolib') }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup('maven.modrinth') }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup('mezz.jei') }
+    }
 }
 
 dependencies {
     implementation "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
+    compileOnly "maven.modrinth:distanthorizons:${distant_horizons26_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei26_version}"
+    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei26_version}"
 }
 
 // The NeoForge 1.21.1 sources are the master copy, as for forge/: common/ plus the files in ported.txt (kept by

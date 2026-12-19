@@ -1,9 +1,11 @@
 com/ashvehicles/ai/air/Delivery.java
 com/ashvehicles/ai/air/FlightControl.java
 com/ashvehicles/ai/air/Ground.java
+com/ashvehicles/ai/battlefield/BuildingAnalysis.java
 com/ashvehicles/ai/battlefield/HeightField.java
 com/ashvehicles/ai/battlefield/HeightfieldSight.java
 com/ashvehicles/ai/battlefield/TerrainKind.java
+com/ashvehicles/ai/battlefield/ThreatMap.java
 com/ashvehicles/ai/battlefield/ThreatSource.java
 com/ashvehicles/ai/combat/Ballistics.java
 com/ashvehicles/ai/combat/DamageLedger.java
@@ -36,9 +38,12 @@ com/ashvehicles/client/ghost/GhostLOD.java
 com/ashvehicles/client/ghost/GhostSnapshot.java
 com/ashvehicles/client/ghost/GhostVerdict.java
 com/ashvehicles/client/ghost/dh/DHFog.java
+com/ashvehicles/client/ghost/dh/DHIntegration.java
+com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/sound/Air.java
+com/ashvehicles/client/sound/EntitySoundInstance.java
 com/ashvehicles/client/sound/LiveSounds.java
 com/ashvehicles/compat/EventBusSubscriber.java
 com/ashvehicles/crafting/WorkbenchTab.java
