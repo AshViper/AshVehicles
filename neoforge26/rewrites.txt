@@ -295,3 +295,8 @@ new DynamicTexture\(pixel\) => new DynamicTexture(() -> "ashvehicles", pixel)
 # A particle provider is handed a random source as well.
 return \(options, level, x, y, z, xd, yd, zd\) -> => return (options, level, x, y, z, xd, yd, zd, random) ->
 \bplain\.createParticle\(options, level, x, y, z, xd, yd, zd\) => plain.createParticle(options, level, x, y, z, xd, yd, zd, random)
+# Hand-drawn entity renderers keep their render method (compat.LegacyRenderer).
+\bextends EntityRenderer<(\w+)> => extends com.ashvehicles.compat.LegacyRenderer<$1>
+@Override\s+public (?:ResourceLocation|Identifier) getTextureLocation\(\w+Entity \w+\) \{[^{}]*\} => 
+\bRenderType\.(lightning|entityCutout|entityCutoutNoCull)\( => net.minecraft.client.renderer.rendertype.RenderTypes.$1(
+\bRenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(
