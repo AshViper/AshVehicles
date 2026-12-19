@@ -81,6 +81,7 @@ Gradle は3フォルダ。**`common/`** は 1.20.1 と 1.21.1 の両方でコン
 
 ## 作業上の約束
 
+- イベント登録は `com.ashvehicles.compat.EventBusSubscriber` を使う。NeoForge の注釈は使わない（26.1 と単一 jar にすると 26.1 が 1.21.1 のクラスを読む）
 - 新規 Java ファイルや `'` を含む本文は **Write/Edit で書く**。Bash heredoc は壊れる（`bash-heredoc-breaks-on-apostrophes`）
 - 記憶ノートを 1 件足したら **`MEMORY.md` と `01 分野別マップ` の両方**に行を足す
 - 既存の記憶と矛盾する事実を見つけたら、新規に書くのではなく**該当ノートを直す**

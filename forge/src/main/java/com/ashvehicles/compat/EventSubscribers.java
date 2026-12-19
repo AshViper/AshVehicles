@@ -25,6 +25,7 @@ public final class EventSubscribers {
 
     public static void register(String modid, IEventBus modBus) {
         Type wanted = Type.getType(EventBusSubscriber.class);
+        int classes = 0;
 
         for (ModFileScanData.AnnotationData found : ModList.get().getModFileById(modid).getFile().getScanResult()
                 .getAnnotations()) {
@@ -36,6 +37,8 @@ public final class EventSubscribers {
                 Class<?> type = Class.forName(found.clazz().getClassName(), true,
                         EventSubscribers.class.getClassLoader());
 
+                classes++;
+
                 for (Method method : type.getDeclaredMethods()) {
                     add(method, modBus);
                 }
@@ -43,6 +46,8 @@ public final class EventSubscribers {
                 throw new IllegalStateException("Cannot subscribe " + found.clazz().getClassName(), e);
             }
         }
+
+        com.mojang.logging.LogUtils.getLogger().info("{} subscribed {} classes", modid, classes);
     }
 
     /** Read from the scan data, so a client-only class is never loaded on a server. */

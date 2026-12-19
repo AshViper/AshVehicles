@@ -3,7 +3,7 @@ package com.ashvehicles.entity;
 import com.ashvehicles.AshVehicles;
 
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import com.ashvehicles.compat.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**

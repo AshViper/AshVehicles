@@ -56,6 +56,8 @@ public class AshVehicles {
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
 
+        com.ashvehicles.compat.EventSubscribers.register(MODID, modEventBus);
+
         // サーバーイベント等を受け取るために自身を登録する。必要なのは *このクラス* が直接イベントに
         // 応じる場合だけ（下の onServerStarting のような @SubscribeEvent メソッドが無いなら不要）。
         NeoForge.EVENT_BUS.register(this);
