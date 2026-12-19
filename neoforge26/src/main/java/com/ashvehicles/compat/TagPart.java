@@ -3,6 +3,8 @@ package com.ashvehicles.compat;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.minecraft.world.level.storage.ValueInput;
@@ -32,5 +34,15 @@ public abstract class TagPart<T extends Entity> extends PartEntity<T> {
     }
 
     protected void addTagData(CompoundTag tag) {
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return hurtByDamage(source, amount);
+    }
+
+    /** 1.21.1's {@code hurt}, which 26.1 made final. */
+    public boolean hurtByDamage(DamageSource source, float amount) {
+        return false;
     }
 }

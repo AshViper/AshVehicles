@@ -82,3 +82,29 @@ software\.bernie\.geckolib\. => com.geckolib.
 \.getNewDamage\(\) => .getHealthDamage()
 \b(\w*[bB]uf(?:fer)?)\.readVec3\(\) => net.minecraft.world.phys.Vec3.STREAM_CODEC.decode($1)
 \b(\w*[bB]uf(?:fer)?)\.writeVec3\(([^;]+)\); => net.minecraft.world.phys.Vec3.STREAM_CODEC.encode($1, $2);
+# hurt is final: ours is hurtByDamage (compat/Tag*), and callers that want the answer use hurtOrSimulate.
+\bpublic boolean hurt\((?=DamageSource) => public boolean hurtByDamage(
+\bsuper\.hurt\( => super.hurtByDamage(
+\.hurt\((?![\s)]) => .hurtOrSimulate(
+# Any NBT getter whose key is a literal, a constant or an index.
+\.getInt\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getIntOr($1, 0)
+\.getFloat\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getFloatOr($1, 0.0F)
+\.getDouble\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getDoubleOr($1, 0.0D)
+\.getBoolean\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getBooleanOr($1, false)
+\.getLong\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getLongOr($1, 0L)
+\.getByte\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getByteOr($1, (byte) 0)
+\.getShort\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getShortOr($1, (short) 0)
+\.getString\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getStringOr($1, "")
+# Item use returns a plain InteractionResult.
+\bInteractionResultHolder<ItemStack> => net.minecraft.world.InteractionResult
+\bInteractionResultHolder\.(success|consume|pass|fail)\([^;]*\); => net.minecraft.world.InteractionResult.$1;
+\bInteractionResultHolder\.sidedSuccess\([^;]*\); => net.minecraft.world.InteractionResult.success;
+InteractionResult\.success; => InteractionResult.SUCCESS;
+InteractionResult\.consume; => InteractionResult.CONSUME;
+InteractionResult\.pass; => InteractionResult.PASS;
+InteractionResult\.fail; => InteractionResult.FAIL;
+net\.minecraft\.world\.InteractionResultHolder; => net.minecraft.world.InteractionResult;
+# Registry.get returns an Optional holder now.
+\b(BuiltInRegistries\.\w+)\.get\((?!ResourceKey) => $1.getValue(
+\.getMaxBuildHeight\(\) => .getMaxY() + 1
+\.getNormal\(\)(?=\.get[XYZ]\(\)) => .getUnitVec3i()

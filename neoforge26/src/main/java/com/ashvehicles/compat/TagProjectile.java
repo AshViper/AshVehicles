@@ -3,6 +3,8 @@ package com.ashvehicles.compat;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -35,5 +37,15 @@ public abstract class TagProjectile extends Projectile {
     }
 
     protected void addTagData(CompoundTag tag) {
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return hurtByDamage(source, amount);
+    }
+
+    /** 1.21.1's {@code hurt}, which 26.1 made final. */
+    public boolean hurtByDamage(DamageSource source, float amount) {
+        return false;
     }
 }
