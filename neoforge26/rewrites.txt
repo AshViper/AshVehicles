@@ -273,3 +273,8 @@ import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.cli
 # Key categories are registered objects.
 private static final String CATEGORY = "key\.categories\.ashvehicles"; => private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "controls"));
 (\bvoid \w+\(RegisterKeyMappingsEvent (\w+)\) \{) => $1\n        $2.registerCategory(CATEGORY);
+# Particles: light and layer renamed (WeaponParticle itself is in overrides/).
+\bgetLightColor\(float\b => getLightCoords(float
+\b(super|this)\.getLightColor\( => $1.getLightCoords(
+public ParticleRenderType getRenderType\(\) \{\s*return ParticleRenderType\.NO_RENDER; => public ParticleRenderType getGroup() {\n        return ParticleRenderType.NO_RENDER;
+\bevent\.getInput\(\)\.shiftKeyDown = ([^;]+); => event.getInput().keyPresses = com.ashvehicles.compat.Keys.shift(event.getInput().keyPresses, $1);

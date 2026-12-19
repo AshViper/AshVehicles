@@ -127,6 +127,7 @@ com/ashvehicles/client/SeatSwitchHandler.java
 com/ashvehicles/client/SeenTerrain.java
 com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/Terrain.java
+com/ashvehicles/client/VehicleDismountHandler.java
 com/ashvehicles/client/VehicleShapeRenderer.java
 com/ashvehicles/client/Waypoints.java
 com/ashvehicles/client/WeaponCam.java
@@ -140,6 +141,7 @@ com/ashvehicles/client/ghost/dh/DHFog.java
 com/ashvehicles/client/ghost/dh/DHIntegration.java
 com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
+com/ashvehicles/client/particle/WeaponParticle.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/screen/LaunchMap.java
 com/ashvehicles/client/sound/Air.java
