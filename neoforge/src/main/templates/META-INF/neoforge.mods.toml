@@ -54,6 +54,10 @@ AshVehicles.
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+# The camera again, for 26.1; empty on 1.21.1.
+[[mixins]]
+config="${mod_id}26.mixins.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 #[[accessTransformers]]
