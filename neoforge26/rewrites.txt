@@ -300,3 +300,8 @@ return \(options, level, x, y, z, xd, yd, zd\) -> => return (options, level, x, 
 @Override\s+public (?:ResourceLocation|Identifier) getTextureLocation\(\w+Entity \w+\) \{[^{}]*\} => 
 \bRenderType\.(lightning|entityCutout|entityCutoutNoCull)\( => net.minecraft.client.renderer.rendertype.RenderTypes.$1(
 \bRenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(
+# Sound events are records now.
+(SoundEvents\.[\w.]+(?:\(\))?|\boutside|\brecording)\.getLocation\(\) => $1.location()
+\bsound\.getLocation\(\) => sound.getIdentifier()
+import com\.ashvehicles\.client\.ghost\.GhostRenderDispatcher;(?=[\s\S]*?class CockpitDisplays) => 
+\bGhostRenderDispatcher\.shadersInUse\(\) && !late => false && !late

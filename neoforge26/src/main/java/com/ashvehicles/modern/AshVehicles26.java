@@ -11,9 +11,10 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
-/** The 26.1 side: what 26.1 needs on top, then the shared mod. The client side is not ported yet. */
+/** The 26.1 side: what 26.1 needs on top, then the shared mod. The client side is AshVehicles26Client. */
 public final class AshVehicles26 {
     public AshVehicles26(IEventBus modBus, ModContainer container) throws ReflectiveOperationException {
         // Their ticket types have to exist before the registry event. Named by class so that the build's
@@ -25,6 +26,10 @@ public final class AshVehicles26 {
         RegionTickets.TYPES.register(modBus);
         Serializers.TYPES.register(modBus);
         new AshVehicles(modBus, container);
+        if (FMLEnvironment.getDist().isClient()) {
+            AshVehicles26Client.init(modBus, container);
+        }
+
         // The recipes rewritten for 26.1 (build.gradle, recipes261), above the ones 1.21.1 reads.
         modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
                 Identifier.fromNamespaceAndPath("ashvehicles", "data_261"), PackType.SERVER_DATA,
