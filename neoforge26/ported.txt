@@ -228,6 +228,8 @@ com/ashvehicles/command/AiCommand.java
 com/ashvehicles/command/MatchCommand.java
 com/ashvehicles/compat/EventBusSubscriber.java
 com/ashvehicles/compat/EventSubscribers.java
+com/ashvehicles/compat/jei/AshVehiclesJeiPlugin.java
+com/ashvehicles/compat/jei/VehicleWorkbenchCategory.java
 com/ashvehicles/crafting/MaterialPool.java
 com/ashvehicles/crafting/VehicleWorkbenchRecipe.java
 com/ashvehicles/crafting/WorkbenchTab.java
