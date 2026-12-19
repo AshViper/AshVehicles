@@ -175,6 +175,7 @@
   "item.ashvehicles.m3a3_bradley": "M3A3 ブラッドレー",
   "entity.ashvehicles.grim_2": "グリム2",
   "item.ashvehicles.grim_2": "グリム2",
+  "key.category.ashvehicles.controls": "AshVehicles",
   "key.categories.ashvehicles": "AshVehicles",
   "key.ashvehicles.pitch_up": "機首上げ",
   "key.ashvehicles.pitch_down": "機首下げ",

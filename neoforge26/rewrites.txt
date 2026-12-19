@@ -248,7 +248,7 @@ import net\.minecraft\.client\.gui\.LayeredDraw; =>
 \b(camera|getMainCamera\(\))\.getYRot\(\) => $1.yRot()
 \bcamera\.getUpVector\(\) => camera.upVector()
 \bcamera\.getLeftVector\(\) => camera.leftVector()
-\bVec3 toVec3\(Vector3f\b => Vec3 toVec3(org.joml.Vector3fc
+\bVec3 toVec3\((?:org\.joml\.)?Vector3f\b => Vec3 toVec3(org.joml.Vector3fc
 import net\.minecraft\.client\.renderer\.LightTexture; => import net.minecraft.util.LightCoordsUtil;
 \bLightTexture\b => LightCoordsUtil
 import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.client.renderer.rendertype.RenderType;
@@ -268,3 +268,8 @@ import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.cli
 \(RenderLevelStageEvent (\w+)\)((?:\s*\{)(?:(?!getStage)[^{}])*?)if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\|\s* => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2if (
 \bBuiltInRegistries\.ITEM\.getValue\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
 \bBuiltInRegistries\.ITEM\.get\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
+# A HUD's pose stack (compat.GuiPose).
+\bPoseStack (\w+) = graphics\.pose\(\); => com.ashvehicles.compat.GuiPose $1 = new com.ashvehicles.compat.GuiPose(graphics.pose());
+# Key categories are registered objects.
+private static final String CATEGORY = "key\.categories\.ashvehicles"; => private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "controls"));
+(\bvoid \w+\(RegisterKeyMappingsEvent (\w+)\) \{) => $1\n        $2.registerCategory(CATEGORY);

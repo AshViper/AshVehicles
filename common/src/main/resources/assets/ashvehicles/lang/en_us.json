@@ -175,6 +175,7 @@
   "item.ashvehicles.m3a3_bradley": "M3A3 Bradley",
   "entity.ashvehicles.grim_2": "Grim-2",
   "item.ashvehicles.grim_2": "Grim-2",
+  "key.category.ashvehicles.controls": "AshVehicles",
   "key.categories.ashvehicles": "AshVehicles",
   "key.ashvehicles.pitch_up": "Pitch Up",
   "key.ashvehicles.pitch_down": "Pitch Down",
