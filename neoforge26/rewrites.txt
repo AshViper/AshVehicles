@@ -155,9 +155,10 @@ new SavedData\.Factory<>\(MatchState::new, MatchState::load, null\), FILE => com
 \bthis\.getParent\(\)\.interactWith\(player, hand\) => this.getParent().interact(player, hand, net.minecraft.world.phys.Vec3.ZERO)
 \bprotected void onRemove\(BlockState state, Level level, BlockPos pos, BlockState replacement,\s+boolean movedByPiston\) \{ => protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,\n            boolean movedByPiston) {\n        BlockState replacement = level.getBlockState(pos);
 \bsuper\.onRemove\(state, level, pos, replacement, movedByPiston\) => super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston)
-# shortcut: interpolation is an InterpolationHandler in 26.1, so lerpTo / lerpTarget* compile but nothing calls
-# them there. Port them when vehicles run on 26.1, or remote vehicles will not move smoothly.
+# 26.1 hands a moved entity to its InterpolationHandler instead of calling lerpTo: hand it on to lerpTo, which
+# keeps the machines' own dead reckoning.
 @Override(?=\s+public (?:void lerpTo\(|(?:double|float) lerpTarget)) => 
+public void lerpTo\(double x, double y, double z, float yRot, float xRot, int steps\) \{ => private final net.minecraft.world.entity.InterpolationHandler handed = new net.minecraft.world.entity.InterpolationHandler(this) {\n        @Override\n        public void interpolateTo(net.minecraft.world.phys.Vec3 at, float yRot, float xRot) {\n            lerpTo(at.x, at.y, at.z, yRot, xRot, net.minecraft.world.entity.InterpolationHandler.DEFAULT_INTERPOLATION_STEPS);\n        }\n    };\n\n    @Override\n    public net.minecraft.world.entity.InterpolationHandler getInterpolation() {\n        return this.handed;\n    }\n\n    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
 # Armour materials are gone: the two items carry an equippable component instead (overrides/item).
 public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =[^;]*; => 
 public static final DeferredHolder<ArmorMaterial, ArmorMaterial> \w+ =[\s\S]*?0f, 0f\)\); => 
@@ -320,3 +321,8 @@ material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toAr
 \bpublic boolean mouseReleased\(double mouseX, double mouseY, int button\) \{ => public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
 \bsuper\.mouseReleased\(mouseX, mouseY, button\) => super.mouseReleased(event)
 \bpublic void renderBackground\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, float partialTick\) => public void extractBackground(GuiGraphicsExtractor $1, int mouseX, int mouseY, float partialTick)
+
+# Exhaust plumes and navigation lights: drawn straight away, with the game's additive type (no late pass here).
+LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> draw\((.*), ps, bufs\)\); => draw($1, poseStack, buffers);
+\b(PlumeRenderType\.PLUME|LightRenderType\.LIGHT|LightRenderType\.GLOW)\b => net.minecraft.client.renderer.rendertype.RenderTypes.lightning()
+private static final class (PlumeRenderType|LightRenderType) extends RenderType \{[\s\S]*\n    \}(?=\s*\n\}) => 

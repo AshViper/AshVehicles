@@ -181,9 +181,11 @@ com/ashvehicles/client/particle/ShockwaveParticle.java
 com/ashvehicles/client/particle/SmokeParticle.java
 com/ashvehicles/client/particle/SparkParticle.java
 com/ashvehicles/client/particle/WeaponParticle.java
+com/ashvehicles/client/renderer/AfterburnerPlume.java
 com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
+com/ashvehicles/client/renderer/NavLights.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/screen/BlastWandScreen.java
 com/ashvehicles/client/screen/DeployScreen.java

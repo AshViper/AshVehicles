@@ -284,6 +284,8 @@ public class BbModelRenderer<T extends Entity>
 
         if (aircraft != null) {
             LegacyRenderer.draw(collector, buffers -> {
+                AfterburnerPlume.draw(aircraft, state.partialTick, poseStack, buffers);
+                NavLights.draw(aircraft, state.partialTick, poseStack, buffers);
                 CockpitDisplays.draw(aircraft, state.partialTick, poseStack, buffers);
                 CockpitDisplays.drawHud(aircraft, state.partialTick, poseStack, buffers);
             });
