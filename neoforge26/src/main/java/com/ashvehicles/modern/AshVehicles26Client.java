@@ -14,11 +14,11 @@ import com.ashvehicles.client.renderer.DesignationRenderer;
 import com.ashvehicles.client.renderer.EjectedSeatRenderer;
 import com.ashvehicles.client.renderer.BbModelRenderer;
 import com.ashvehicles.client.renderer.BonePoser;
+import com.ashvehicles.client.renderer.BulletRenderer;
 import com.ashvehicles.registry.ModEntities;
 import com.ashvehicles.registry.ModParticles;
 
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -54,15 +54,15 @@ final class AshVehicles26Client {
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         ModEntities.aircraft().values().forEach(type -> event.registerEntityRenderer(type.get(),
-                context -> new BbModelRenderer<>(context, aircraft -> aircraft.getStats().model().scale(),
+                context -> BbModelRenderer.machine(context, aircraft -> aircraft.getStats().model().scale(),
                         (aircraft, partialTick) -> aircraft.stanceSink(partialTick),
                         BonePoser::aircraft)));
         ModEntities.vehicles().values().forEach(type -> event.registerEntityRenderer(type.get(),
-                context -> new BbModelRenderer<>(context, vehicle -> vehicle.getStats().model().scale(),
+                context -> BbModelRenderer.machine(context, vehicle -> vehicle.getStats().model().scale(),
                         (vehicle, partialTick) -> 0.0F, BonePoser::vehicle)));
-        event.registerEntityRenderer(ModEntities.BULLET.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.ROCKET.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.TARGET_DRONE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
+        event.registerEntityRenderer(ModEntities.ROCKET.get(), BbModelRenderer::rocket);
+        event.registerEntityRenderer(ModEntities.TARGET_DRONE.get(), BbModelRenderer::drone);
         event.registerEntityRenderer(ModEntities.COUNTERMEASURE.get(), CountermeasureRenderer::new);
         event.registerEntityRenderer(ModEntities.EJECTED_SEAT.get(), EjectedSeatRenderer::new);
         event.registerEntityRenderer(ModEntities.DESIGNATION.get(), DesignationRenderer::new);

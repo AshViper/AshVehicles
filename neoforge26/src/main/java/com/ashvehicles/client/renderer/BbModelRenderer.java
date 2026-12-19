@@ -14,6 +14,10 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import com.ashvehicles.entity.TargetDroneEntity;
+import com.ashvehicles.entity.RocketEntity;
 import com.ashvehicles.data.Definitions;
 import com.ashvehicles.weapon.GunStations;
 import com.ashvehicles.weapon.WeaponMounts;
@@ -52,7 +56,7 @@ import org.joml.Vector3f;
  *
  * <p>Blockbench's own coordinates are what GeckoLib ends up drawing, so the quads are taken straight from the file.
  */
-public class BbModelRenderer<T extends VehicleEntityBase>
+public class BbModelRenderer<T extends Entity>
         extends EntityRenderer<T, BbModelRenderer.State> {
     public static class State extends EntityRenderState {
         Model model;
@@ -101,16 +105,73 @@ public class BbModelRenderer<T extends VehicleEntityBase>
     }
 
     private static final Map<Identifier, Model> MODELS = new HashMap<>();
-    private final Function<T, Float> scale;
-    private final BiFunction<T, Float, Float> sink;
-    private final BonePoser.Posing<T> posing;
+    /** What one kind of entity puts in the state: model, texture, pose, attitude, scale and sink. */
+    private interface Read<T> {
+        void read(T entity, State state, float partialTick);
+    }
 
-    public BbModelRenderer(EntityRendererProvider.Context context, Function<T, Float> scale,
-            BiFunction<T, Float, Float> sink, BonePoser.Posing<T> posing) {
+    private final Read<T> read;
+
+    private BbModelRenderer(EntityRendererProvider.Context context, Read<T> read) {
         super(context);
-        this.scale = scale;
-        this.sink = sink;
-        this.posing = posing;
+        this.read = read;
+    }
+
+    public static <T extends VehicleEntityBase> BbModelRenderer<T> machine(EntityRendererProvider.Context context,
+            Function<T, Float> scale, BiFunction<T, Float, Float> sink, BonePoser.Posing<T> posing) {
+        return new BbModelRenderer<>(context, (machine, state, partialTick) -> {
+            state.model = model("entity", state.entityType.builtInRegistryHolder().key().identifier());
+            state.texture = state.model.texture();
+            state.attitude = machine.getAttitude(partialTick);
+            state.scale = scale.apply(machine);
+            state.sink = sink.apply(machine, partialTick);
+
+            BonePoser poser = new BonePoser(state.model);
+            posing.pose(poser, machine, partialTick);
+            state.posed = poser.matrices();
+
+            if (machine instanceof AircraftEntity aircraft) {
+                livery(aircraft, state);
+                stores(aircraft, state);
+            }
+        });
+    }
+
+    /** A rocket, missile or bomb: the weapon's own model, nose along its path. */
+    public static BbModelRenderer<RocketEntity> rocket(EntityRendererProvider.Context context) {
+        return new BbModelRenderer<>(context, (rocket, state, partialTick) -> {
+            loose(state, rocket.getWeaponId(), rocket.travel(partialTick));
+
+            if (rocket.isDud()) {
+                state.attitude.rotateZ(rocket.spin(partialTick));
+            }
+
+            BonePoser poser = new BonePoser(state.model);
+            BonePoser.wings(poser, rocket.flightTime(partialTick));
+            state.posed = poser.matrices();
+        });
+    }
+
+    public static BbModelRenderer<TargetDroneEntity> drone(EntityRendererProvider.Context context) {
+        return new BbModelRenderer<>(context, (drone, state, partialTick) -> {
+            loose(state, Identifier.fromNamespaceAndPath(AshVehicles.MODID, "target_drone"),
+                    drone.travel(partialTick));
+            state.attitude.rotateZ(drone.roll(partialTick) * Mth.DEG_TO_RAD);
+            state.posed = new BonePoser(state.model).matrices();
+        });
+    }
+
+    private static void loose(State state, Identifier weapon, Vec3 travel) {
+        state.model = weaponModel("weapon", weapon);
+        state.texture = state.model.texture();
+        state.scale = 1.0F;
+        state.sink = 0.0F;
+        state.attitude = new Quaternionf();
+
+        if (travel.lengthSqr() > 1.0E-8) {
+            state.attitude.rotateY((float) Math.atan2(travel.x, travel.z))
+                    .rotateX((float) -Math.atan2(travel.y, Math.sqrt(travel.x * travel.x + travel.z * travel.z)));
+        }
     }
 
     @Override
@@ -125,23 +186,10 @@ public class BbModelRenderer<T extends VehicleEntityBase>
     }
 
     @Override
-    public void extractRenderState(T machine, State state, float partialTick) {
-        super.extractRenderState(machine, state, partialTick);
-        state.model = model("entity", state.entityType.builtInRegistryHolder().key().identifier());
-        state.texture = state.model.texture();
+    public void extractRenderState(T entity, State state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
         state.stores.clear();
-        state.attitude = machine.getAttitude(partialTick);
-        state.scale = this.scale.apply(machine);
-        state.sink = this.sink.apply(machine, partialTick);
-
-        BonePoser poser = new BonePoser(state.model);
-        this.posing.pose(poser, machine, partialTick);
-        state.posed = poser.matrices();
-
-        if (machine instanceof AircraftEntity aircraft) {
-            livery(aircraft, state);
-            stores(aircraft, state);
-        }
+        this.read.read(entity, state, partialTick);
     }
 
     private static Model model(String folder, Identifier id) {
@@ -208,12 +256,16 @@ public class BbModelRenderer<T extends VehicleEntityBase>
         }
     }
 
-    private static Store store(String folder, Identifier id, Vec3 at, float yaw, float pitch) {
+    /** A store's model, or the plain stand-in of its kind when it has no bbmodel. */
+    private static Model weaponModel(String folder, Identifier id) {
         Model model = model(folder, id);
 
-        if (model.bones().isEmpty()) {
-            model = model(folder, Identifier.fromNamespaceAndPath(AshVehicles.MODID, "default"));
-        }
+        return model.bones().isEmpty()
+                ? model(folder, Identifier.fromNamespaceAndPath(AshVehicles.MODID, "default")) : model;
+    }
+
+    private static Store store(String folder, Identifier id, Vec3 at, float yaw, float pitch) {
+        Model model = weaponModel(folder, id);
 
         return new Store(model, new BonePoser(model).matrices(), at, yaw, pitch);
     }

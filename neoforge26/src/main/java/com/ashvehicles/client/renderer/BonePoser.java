@@ -209,6 +209,13 @@ public final class BonePoser {
         }
     }
 
+    /** A cruise missile's folded wings open a few ticks after it leaves the rack (FoldingWings on 1.21.1). */
+    static void wings(BonePoser poser, float flightTime) {
+        float open = 50.0F * Mth.clamp((flightTime - 4.0F) / 6.0F, 0.0F, 1.0F);
+        poser.y("wing_fold_right", open);
+        poser.y("wing_fold_left", -open);
+    }
+
     private Change change(BbModelRenderer.Bone bone) {
         return this.changes.computeIfAbsent(bone, any -> new Change());
     }
