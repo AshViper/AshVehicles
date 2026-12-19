@@ -14,6 +14,13 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.data.Definitions;
+import com.ashvehicles.weapon.GunStations;
+import com.ashvehicles.weapon.WeaponMounts;
+import com.ashvehicles.weapon.WeaponDefinition;
+import com.ashvehicles.aircraft.AircraftDefinition;
+import net.minecraft.world.phys.Vec3;
+import com.ashvehicles.entity.AircraftEntity;
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -40,8 +47,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * shortcut: draws a machine's bbmodel without GeckoLib, moving its bones by {@link BonePoser}: no weapons on the
- * pylons, no liveries. Replace it once the GeckoLib 5 models are ported.
+ * shortcut: draws a machine's bbmodel without GeckoLib, moving its bones by {@link BonePoser}, with the
+ * stores on the pylons. Replace it once the GeckoLib 5 models are ported.
  *
  * <p>Blockbench's own coordinates are what GeckoLib ends up drawing, so the quads are taken straight from the file.
  */
@@ -50,6 +57,8 @@ public class BbModelRenderer<T extends VehicleEntityBase>
     public static class State extends EntityRenderState {
         Model model;
         Matrix4f[] posed;
+        Identifier texture;
+        final List<Store> stores = new ArrayList<>();
         Quaternionf attitude;
         float sink;
         float scale;
@@ -58,6 +67,12 @@ public class BbModelRenderer<T extends VehicleEntityBase>
     /** Position, normal and texture coordinate of four corners. */
     record Quad(Vector3f[] at, float[][] uv, Vector3f normal) {
     }
+
+    /** A rack, weapon or pod hanging on the machine; {@code at} is the definition's machine coordinate. */
+    private record Store(Model model, Matrix4f[] posed, Vec3 at, float yaw, float pitch) {
+    }
+
+    private static final Map<Identifier, Boolean> LIVERIES = new HashMap<>();
 
     /** A group of the file, in Blockbench's units: its own cubes, turning about {@code pivot}. */
     static final class Bone {
@@ -112,8 +127,9 @@ public class BbModelRenderer<T extends VehicleEntityBase>
     @Override
     public void extractRenderState(T machine, State state, float partialTick) {
         super.extractRenderState(machine, state, partialTick);
-        state.model = MODELS.computeIfAbsent(state.entityType.builtInRegistryHolder().key().identifier(),
-                BbModelRenderer::load);
+        state.model = model("entity", state.entityType.builtInRegistryHolder().key().identifier());
+        state.texture = state.model.texture();
+        state.stores.clear();
         state.attitude = machine.getAttitude(partialTick);
         state.scale = this.scale.apply(machine);
         state.sink = this.sink.apply(machine, partialTick);
@@ -121,6 +137,85 @@ public class BbModelRenderer<T extends VehicleEntityBase>
         BonePoser poser = new BonePoser(state.model);
         this.posing.pose(poser, machine, partialTick);
         state.posed = poser.matrices();
+
+        if (machine instanceof AircraftEntity aircraft) {
+            livery(aircraft, state);
+            stores(aircraft, state);
+        }
+    }
+
+    private static Model model(String folder, Identifier id) {
+        return MODELS.computeIfAbsent(Identifier.fromNamespaceAndPath(id.getNamespace(),
+                "bbmodel/" + folder + "/" + id.getPath() + ".bbmodel"), BbModelRenderer::load);
+    }
+
+    /** A hand-drawn sheet at textures/entity/&lt;machine&gt;/&lt;livery&gt;.png stands in for the model's own. */
+    private static void livery(AircraftEntity aircraft, State state) {
+        if (aircraft.getLivery().isEmpty()) {
+            return;
+        }
+
+        Identifier id = state.entityType.builtInRegistryHolder().key().identifier();
+        Identifier painted = Identifier.fromNamespaceAndPath(id.getNamespace(),
+                "textures/entity/" + id.getPath() + "/" + aircraft.getLivery() + ".png");
+
+        if (LIVERIES.computeIfAbsent(painted,
+                file -> Minecraft.getInstance().getResourceManager().getResource(file).isPresent())) {
+            state.texture = painted;
+        }
+    }
+
+    private static void stores(AircraftEntity aircraft, State state) {
+        List<AircraftDefinition.Hardpoint> hardpoints = aircraft.getStats().hardpoints();
+        WeaponMounts weapons = aircraft.getWeapons();
+        GunStations stations = aircraft.getStations();
+
+        for (int slot = 0; slot < Math.min(hardpoints.size(), weapons.mounts().size()); slot++) {
+            AircraftDefinition.Hardpoint hardpoint = hardpoints.get(slot);
+            WeaponMounts.Mount mount = weapons.mounts().get(slot);
+
+            if (hardpoint.isFixed()) {
+                continue;
+            }
+
+            if (mount.equipment() != null) {
+                state.stores.add(store("equipment", mount.equipment(), hardpoint.pos(), 0.0F, 0.0F));
+                continue;
+            }
+
+            // A shut bay hides what is inside it.
+            if (mount.rack() == null || hardpoint.internal() && aircraft.hasBay() && !aircraft.isBayOpen()
+                    && aircraft.isBaySettled()) {
+                continue;
+            }
+
+            state.stores.add(store("rack", mount.rack(), hardpoint.pos(), 0.0F, 0.0F));
+
+            for (int place = 0; place < mount.loads().size(); place++) {
+                WeaponMounts.Load load = mount.loads().get(place);
+
+                if (load.isEmpty() || load.ammo() <= 0 && Definitions.weapon(load.weapon()).leavesRail()) {
+                    continue;
+                }
+
+                int station = stations.stationForSlot(slot);
+                boolean laid = station != GunStations.NONE
+                        && Definitions.weapon(load.weapon()).type() == WeaponDefinition.Type.GUN;
+
+                state.stores.add(store("weapon", load.weapon(), weapons.placeOf(slot, place),
+                        laid ? stations.yawOf(station) : 0.0F, laid ? stations.pitchOf(station) : 0.0F));
+            }
+        }
+    }
+
+    private static Store store(String folder, Identifier id, Vec3 at, float yaw, float pitch) {
+        Model model = model(folder, id);
+
+        if (model.bones().isEmpty()) {
+            model = model(folder, Identifier.fromNamespaceAndPath(AshVehicles.MODID, "default"));
+        }
+
+        return new Store(model, new BonePoser(model).matrices(), at, yaw, pitch);
     }
 
     @Override
@@ -134,12 +229,26 @@ public class BbModelRenderer<T extends VehicleEntityBase>
 
         int light = state.lightCoords;
         Matrix4f[] posed = state.posed;
+
+        for (Store store : state.stores) {
+            Model hung = store.model();
+
+            poseStack.pushPose();
+            poseStack.mulPose(state.attitude);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.translate(store.at().x, store.at().y, -store.at().z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-store.yaw()));
+            poseStack.mulPose(Axis.XP.rotationDegrees(store.pitch()));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(hung.texture()),
+                    (pose, consumer) -> draw(hung, store.posed(), pose, consumer, light));
+            poseStack.popPose();
+        }
         poseStack.pushPose();
         poseStack.translate(0.0F, -state.sink, 0.0F);
         poseStack.mulPose(state.attitude);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(state.scale, state.scale, state.scale);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(model.texture()),
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture),
                 (pose, consumer) -> draw(model, posed, pose, consumer, light));
         poseStack.popPose();
     }
@@ -163,11 +272,9 @@ public class BbModelRenderer<T extends VehicleEntityBase>
         }
     }
 
-    private static Model load(Identifier machine) {
-        Identifier file = Identifier.fromNamespaceAndPath(machine.getNamespace(),
-                "bbmodel/entity/" + machine.getPath() + ".bbmodel");
-        Identifier texture = Identifier.fromNamespaceAndPath(machine.getNamespace(),
-                "textures/bbmodel_static/" + machine.getPath() + ".png");
+    private static Model load(Identifier file) {
+        Identifier texture = Identifier.fromNamespaceAndPath(file.getNamespace(),
+                "textures/bbmodel_static/" + file.getPath().replace(".bbmodel", ".png"));
         List<Bone> bones = new ArrayList<>();
         Map<String, Bone> named = new HashMap<>();
         Map<String, JsonObject> animations = new HashMap<>();
