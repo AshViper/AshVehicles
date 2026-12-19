@@ -17,7 +17,7 @@ gradlew runData      # データ生成（定義の検証はこれで通す）
 
 ## 構造
 
-Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（移植中、中身はまだ入口だけ。パッケージは `com.ashvehicles26`）。NeoForge の `@Mod` は `neoforge/…/loader/` の2つだけで、版を見て振り分ける。**`common/`** は 1.20.1 と 1.21.1 の両方でコンパイルが通るコードと全アセット・定義、**`neoforge/`** は 1.21.1 版の本体、**`forge/`** は 1.20.1 版（描画・サーバ起動・キー操作と射撃まで確認、マウス・GUI・音は未確認。Forge に適用するミキシンは `ashvehicles_forge.mixins.json`）。Forge は NeoForge 版のソースを正として `forge/rewrites.txt` の置換を当て、通るファイル（`forge/ported.txt`、`python tool/forge_port.py` が書く）だけをビルドする。同じパスの丸ごと差し替えは `forge/overrides`、1.20.1 専用の互換クラスは `forge/src`（置換を当てない）。置換はファイル全体に当たる（複数行の規則可）。common は各ローダーが自分でコンパイルし、Forge 側は `com.ashvehicles_forge` へ移してから結合する。common に置けるのは `gradlew build` が両方で通るものだけ。下の表の `src/main/java/com/ashvehicles/` 配下は `common/` か `neoforge/` のどちらかにある。
+Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（移植中、中身はまだ入口だけ。パッケージは `com.ashvehicles26`。Forge と同じく `neoforge26/rewrites.txt` を当て、`ported.txt`（`python tool/port.py neoforge26`）のファイルだけをビルドする。`common/` も一覧で絞る）。NeoForge の `@Mod` は `neoforge/…/loader/` の2つだけで、版を見て振り分ける。**`common/`** は 1.20.1 と 1.21.1 の両方でコンパイルが通るコードと全アセット・定義、**`neoforge/`** は 1.21.1 版の本体、**`forge/`** は 1.20.1 版（描画・サーバ起動・キー操作と射撃まで確認、マウス・GUI・音は未確認。Forge に適用するミキシンは `ashvehicles_forge.mixins.json`）。Forge は NeoForge 版のソースを正として `forge/rewrites.txt` の置換を当て、通るファイル（`forge/ported.txt`、`python tool/port.py` が書く）だけをビルドする。同じパスの丸ごと差し替えは `forge/overrides`、1.20.1 専用の互換クラスは `forge/src`（置換を当てない）。置換はファイル全体に当たる（複数行の規則可）。common は各ローダーが自分でコンパイルし、Forge 側は `com.ashvehicles_forge` へ移してから結合する。common に置けるのは `gradlew build` が両方で通るものだけ。下の表の `src/main/java/com/ashvehicles/` 配下は `common/` か `neoforge/` のどちらかにある。
 
 | 場所 | 中身 |
 |---|---|

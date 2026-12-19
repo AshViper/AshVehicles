@@ -54,7 +54,7 @@ dependencies {
 }
 
 // The NeoForge sources are the master copy. Forge compiles common/, plus the NeoForge files listed in
-// ported.txt (kept by tool/forge_port.py) with rewrites.txt applied; a file in forge/overrides wins.
+// ported.txt (kept by tool/port.py) with rewrites.txt applied; a file in forge/overrides wins.
 // Everything moves to com.ashvehicles_forge so both versions can sit in one jar.
 def rewrites = file('rewrites.txt').readLines('UTF-8')
         .findAll { it.contains(' => ') && !it.startsWith('#') }

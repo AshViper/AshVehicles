@@ -11,7 +11,7 @@ import net.neoforged.fml.common.Mod;
 public final class Entry {
     public Entry(IEventBus modBus, ModContainer container) throws ReflectiveOperationException {
         if (Game.MODERN) {
-            Class.forName("com.ashvehicles26.AshVehicles26").getConstructor(IEventBus.class, ModContainer.class)
+            Class.forName("com.ashvehicles26.modern.AshVehicles26").getConstructor(IEventBus.class, ModContainer.class)
                     .newInstance(modBus, container);
         } else {
             new AshVehicles(modBus, container);

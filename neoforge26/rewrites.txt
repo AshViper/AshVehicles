@@ -1,0 +1,35 @@
+# NeoForge 1.21.1 -> NeoForge 26.1, applied to the shared sources. <regex> => <replacement>
+\bResourceLocation\b => Identifier
+# Moved or renamed classes (found by simple name in the 26.1 jars).
+net\.minecraft\.client\.renderer\.RenderType(?![\w]) => net.minecraft.client.renderer.rendertype.RenderType
+software\.bernie\.geckolib\.cache\.object\.GeoBone(?![\w]) => com.geckolib.cache.model.GeoBone
+software\.bernie\.geckolib\.cache\.object\.BakedGeoModel(?![\w]) => com.geckolib.cache.model.BakedGeoModel
+software\.bernie\.geckolib\.cache\.object\.GeoCube(?![\w]) => com.geckolib.cache.model.cuboid.GeoCube
+software\.bernie\.geckolib\.cache\.object\.GeoQuad(?![\w]) => com.geckolib.cache.model.GeoQuad
+software\.bernie\.geckolib\.cache\.object\.GeoVertex(?![\w]) => com.geckolib.cache.model.GeoVertex
+software\.bernie\.geckolib\.animation\.AnimatableManager(?![\w]) => com.geckolib.animatable.manager.AnimatableManager
+software\.bernie\.geckolib\.animation\.PlayState(?![\w]) => com.geckolib.animation.object.PlayState
+software\.bernie\.geckolib\.loading\.object\.BakedAnimations(?![\w]) => com.geckolib.cache.animation.BakedAnimations
+software\.bernie\.geckolib\.animation\.Animation(?![\w]) => com.geckolib.cache.animation.Animation
+software\.bernie\.geckolib\.loading\.json\.raw\.ModelProperties(?![\w]) => com.geckolib.cache.model.ModelProperties
+net\.minecraft\.world\.level\.GameRules(?![\w]) => net.minecraft.world.level.gamerules.GameRules
+net\.minecraft\.Util(?![\w]) => net.minecraft.util.Util
+net\.minecraft\.world\.item\.ArmorMaterial(?![\w]) => net.minecraft.world.item.equipment.ArmorMaterial
+net\.minecraft\.client\.RecipeBookCategories(?![\w]) => net.minecraft.world.item.crafting.RecipeBookCategories
+net\.minecraft\.client\.renderer\.FogRenderer(?![\w]) => net.minecraft.client.renderer.fog.FogRenderer
+net\.neoforged\.neoforge\.client\.model\.data\.ModelData(?![\w]) => net.neoforged.neoforge.model.data.ModelData
+# Every other GeckoLib class kept its place under the new root.
+software\.bernie\.geckolib\. => com.geckolib.
+# Fields that became accessors.
+\.isClientSide\b(?!\s*\() => .isClientSide()
+\b(\w*[cC]hunk\w*(?:\(\))?)\.([xz])\b(?!\s*\() => $1.$2()
+\b(level(?:\(\))?)\.random\b => $1.getRandom()
+# NBT getters return Optional now; the Or forms keep the old defaults.
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getInt\((\w+|"[^"\n]*")\) => $1.getIntOr($2, 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getFloat\((\w+|"[^"\n]*")\) => $1.getFloatOr($2, 0.0F)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getDouble\((\w+|"[^"\n]*")\) => $1.getDoubleOr($2, 0.0D)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getBoolean\((\w+|"[^"\n]*")\) => $1.getBooleanOr($2, false)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getLong\((\w+|"[^"\n]*")\) => $1.getLongOr($2, 0L)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getByte\((\w+|"[^"\n]*")\) => $1.getByteOr($2, (byte) 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getShort\((\w+|"[^"\n]*")\) => $1.getShortOr($2, (short) 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getString\((\w+|"[^"\n]*")\) => $1.getStringOr($2, "")

@@ -1,4 +1,4 @@
-package com.ashvehicles26;
+package com.ashvehicles.modern;
 
 import com.mojang.logging.LogUtils;
 

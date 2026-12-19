@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-"""Which NeoForge sources already compile for Forge 1.20.1, and what still stops the rest.
+"""Which NeoForge 1.21.1 sources already compile for another version, and what still stops the rest.
 
-    gradlew :forge:writeClasspath :forge:createMinecraftArtifacts
-    python tool/forge_port.py          # rewrites forge/ported.txt, prints the error summary
+    gradlew :<forge|neoforge26>:writeClasspath :<forge|neoforge26>:createMinecraftArtifacts
+    python tool/port.py <forge|neoforge26>     # rewrites <target>/ported.txt, prints the error summary
 
-Applies forge/rewrites.txt to common/ and neoforge/, lets forge/overrides replace whole files, and
-drops files with errors until javac 17 accepts the rest (forge/src is always compiled). The full error list is left in build/forge-port/errors.txt.
+Applies <target>/rewrites.txt to common/ and neoforge/, lets <target>/overrides replace whole files, and
+drops files with errors until javac accepts the rest (<target>/src is always compiled). The full error list is
+left in build/<target>-port/errors.txt.
 """
 import collections, glob, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "build", "forge-port")
+TARGET = sys.argv[1] if len(sys.argv) > 1 else "forge"
+# 26.1 cannot take all of common/ either, so its list names those files too.
+PORTED = ("neoforge", "override") + (("common",) if TARGET == "neoforge26" else ())
+JDK = {"forge": "17", "neoforge26": "25"}[TARGET]
+OUT = os.path.join(ROOT, "build", TARGET + "-port")
 
 
 def javac():
-    for base in (os.environ.get("JAVA17_HOME"), *glob.glob("C:/Program Files/Eclipse Adoptium/jdk-17*"),
-                 *glob.glob(os.path.expanduser("~/.jdks/*17*")), *glob.glob("/usr/lib/jvm/*17*")):
+    for base in (os.environ.get("JAVA%s_HOME" % JDK), *glob.glob("C:/Program Files/Eclipse Adoptium/jdk-%s*" % JDK),
+                 *glob.glob(os.path.expanduser("~/.gradle/jdks/*-%s-*" % JDK)),
+                 *glob.glob(os.path.expanduser("~/.jdks/*%s*" % JDK)), *glob.glob("/usr/lib/jvm/*%s*" % JDK)):
         if base and os.path.isdir(os.path.join(base, "bin")):
             return os.path.join(base, "bin", "javac")
-    sys.exit("no JDK 17 found (set JAVA17_HOME)")
+    sys.exit("no JDK %s found (set JAVA%s_HOME)" % (JDK, JDK))
 
 
 def rules():
-    with open(os.path.join(ROOT, "forge", "rewrites.txt"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, TARGET, "rewrites.txt"), encoding="utf-8") as f:
         for line in f.read().splitlines():
             if " => " in line and not line.startswith("#"):
                 pattern, to = line.split(" => ", 1)
@@ -36,14 +42,14 @@ def stage():
     staged = {}
     for module, path_parts in (("neoforge", ("neoforge", "src", "main", "java")),  # later wins
                                ("common", ("common", "src", "main", "java")),
-                               ("override", ("forge", "overrides")),
-                               ("forge", ("forge", "src", "main", "java"))):
+                               ("override", (TARGET, "overrides")),
+                               ("own", (TARGET, "src", "main", "java"))):
         root = os.path.join(ROOT, *path_parts)
         for path in glob.glob(os.path.join(root, "**", "*.java"), recursive=True):
             rel = os.path.relpath(path, root).replace(os.sep, "/")
             with open(path, encoding="utf-8") as f:
                 text = f.read()
-            for pattern, to in (applied if module != "forge" else []):  # forge/src is 1.20.1 already
+            for pattern, to in (applied if module != "own" else []):  # <target>/src is written for it already
                 text = pattern.sub(to, text)
             target = os.path.join(OUT, "src", rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -65,12 +71,13 @@ def compile_files(files, classpath):
 
 
 def main():
-    listing = os.path.join(ROOT, "forge", "build", "compile-classpath.txt")
+    listing = os.path.join(ROOT, TARGET, "build", "compile-classpath.txt")
     if not os.path.exists(listing):
-        sys.exit("run: gradlew :forge:writeClasspath :forge:createMinecraftArtifacts")
+        sys.exit("run: gradlew :%s:writeClasspath :%s:createMinecraftArtifacts" % (TARGET, TARGET))
     with open(listing, encoding="utf-8") as f:
         classpath = f.read().splitlines()
-    classpath += glob.glob(os.path.join(ROOT, "forge", "build", "moddev", "artifacts", "forge-*.jar"))
+    classpath += [p for p in glob.glob(os.path.join(ROOT, TARGET, "build", "moddev", "artifacts", "*.jar"))
+                  if "sources" not in p and "client-extra" not in p]
 
     staged = stage()
     wanted = {rel: path for rel, (path, _) in staged.items() if "/mixin/" not in rel and "/loader/" not in rel}
@@ -84,20 +91,20 @@ def main():
         kept = {rel: p for rel, p in wanted.items() if os.path.normcase(os.path.abspath(p)) not in bad}
         if len(kept) == len(wanted):
             sys.exit(errors[:3000])
-        # Gradle always compiles forge/src, so an error there breaks the build rather than skipping a file.
-        own = [rel for rel in wanted if rel not in kept and staged[rel][1] == "forge"]
+        # Gradle always compiles <target>/src, so an error there breaks the build rather than skipping a file.
+        own = [rel for rel in wanted if rel not in kept and staged[rel][1] == "own"]
         if own:
-            sys.exit("errors in forge/src: %s\n%s" % (", ".join(own),
+            sys.exit("errors in the target's own src: %s\n%s" % (", ".join(own),
                      "\n".join(l for l in errors.splitlines() if "error:" in l and own[0].split("/")[-1] in l)))
         wanted = kept
 
-    ported = sorted(rel for rel in wanted if staged[rel][1] in ("neoforge", "override"))
-    with open(os.path.join(ROOT, "forge", "ported.txt"), "w", encoding="utf-8", newline="\n") as f:
+    ported = sorted(rel for rel in wanted if staged[rel][1] in PORTED)
+    with open(os.path.join(ROOT, TARGET, "ported.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(rel + "\n" for rel in ported))
     with open(os.path.join(OUT, "errors.txt"), "w", encoding="utf-8") as f:
         f.write(first_errors)
 
-    total = sum(1 for _, module in staged.values() if module in ("neoforge", "override"))
+    total = sum(1 for _, module in staged.values() if module in PORTED)
     found = re.findall(r"error: (.*)(?:\n(?!\S+\.java:).*){0,3}?(?:\n\s+symbol:\s+(.*))?$", first_errors, re.M)
     print("ported %d / %d NeoForge files, %d errors" % (len(ported), total, len(found)))
     for (message, symbol), count in collections.Counter((m.strip(), s.strip()) for m, s in found).most_common(30):

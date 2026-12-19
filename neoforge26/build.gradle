@@ -24,4 +24,51 @@ dependencies {
     implementation "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
 }
 
+// The NeoForge 1.21.1 sources are the master copy, as for forge/: common/ plus the files in ported.txt (kept by
+// tool/port.py neoforge26) with rewrites.txt applied; a file in overrides/ wins. All of it moves to com.ashvehicles26.
+def rewrites = file('rewrites.txt').readLines('UTF-8')
+        .findAll { it.contains(' => ') && !it.startsWith('#') }
+        .collect { def (from, to) = it.split(' => ', 2); [java.util.regex.Pattern.compile(from, java.util.regex.Pattern.MULTILINE), to.replace('\\n', '\n')] }
+def relocate = tasks.register('relocateSources', Sync) {
+    inputs.files('rewrites.txt', 'ported.txt')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def ported = file('ported.txt').readLines('UTF-8').findAll { it }
+    from('src/main/java')
+    from(rootProject.file('common/src/main/java')) { include ported.isEmpty() ? 'none' : ported }
+    // overrides/ replaces a NeoForge file of the same path, and only once ported.txt says it compiles.
+    if (ported) {
+        from('overrides') { include ported }
+        from(rootProject.file('neoforge/src/main/java')) { include ported }
+    }
+    into(layout.buildDirectory.dir('relocated'))
+    filteringCharset = 'UTF-8'
+    eachFile { it.path = it.path.replaceFirst('^com/ashvehicles/', 'com/ashvehicles26/') }
+    includeEmptyDirs = false
+    // Whole files, not lines: some rules span several lines.
+    def out = layout.buildDirectory.dir('relocated')
+    def own = file('src/main/java')
+    doLast {
+        out.get().asFileTree.visit { entry ->
+            if (entry.directory) return
+            def source = entry.file
+            def text = source.getText('UTF-8').replace('\r\n', '\n')
+            // neoforge26/src is already 26.1 code.
+            if (!new File(own, entry.relativePath.pathString.replace('ashvehicles26', 'ashvehicles')).exists()) {
+                rewrites.each { text = it[0].matcher(text).replaceAll(it[1]) }
+            }
+            source.write(text.replace('com.ashvehicles', 'com.ashvehicles26'), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDirs = [relocate]
+sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+
+tasks.register('writeClasspath') {
+    def cp = configurations.compileClasspath
+    def out = layout.buildDirectory.file('compile-classpath.txt')
+    inputs.files(cp)
+    outputs.file(out)
+    doLast { out.get().asFile.text = cp.files.join('\n') }
+}
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
