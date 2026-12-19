@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -39,36 +40,62 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * shortcut: draws a machine's bbmodel as it was saved, without GeckoLib: nothing on it moves (gear, surfaces,
- * turret, wheels), no weapons on the pylons, no liveries. Replace it once the GeckoLib 5 models are ported.
+ * shortcut: draws a machine's bbmodel without GeckoLib, moving its bones by {@link BonePoser}: no weapons on the
+ * pylons, no liveries. Replace it once the GeckoLib 5 models are ported.
  *
  * <p>Blockbench's own coordinates are what GeckoLib ends up drawing, so the quads are taken straight from the file.
  */
-public class StaticModelRenderer<T extends VehicleEntityBase>
-        extends EntityRenderer<T, StaticModelRenderer.State> {
+public class BbModelRenderer<T extends VehicleEntityBase>
+        extends EntityRenderer<T, BbModelRenderer.State> {
     public static class State extends EntityRenderState {
         Model model;
+        Matrix4f[] posed;
         Quaternionf attitude;
         float sink;
         float scale;
     }
 
     /** Position, normal and texture coordinate of four corners. */
-    private record Quad(Vector3f[] at, float[][] uv, Vector3f normal) {
+    record Quad(Vector3f[] at, float[][] uv, Vector3f normal) {
     }
 
-    private record Model(Identifier texture, List<Quad> quads) {
+    /** A group of the file, in Blockbench's units: its own cubes, turning about {@code pivot}. */
+    static final class Bone {
+        final String name;
+        final Vector3f pivot;
+        final Vector3f rest;
+        @Nullable final Bone parent;
+        final List<Quad> quads = new ArrayList<>();
+        final List<Bone> children = new ArrayList<>();
+
+        Bone(String name, Vector3f pivot, Vector3f rest, @Nullable Bone parent) {
+            this.name = name;
+            this.pivot = pivot;
+            this.rest = rest;
+            this.parent = parent;
+
+            if (parent != null) {
+                parent.children.add(this);
+            }
+        }
+    }
+
+    /** {@code bones} lists every parent before its children. */
+    record Model(Identifier texture, List<Bone> bones, Map<String, Bone> named,
+            Map<String, JsonObject> animations) {
     }
 
     private static final Map<Identifier, Model> MODELS = new HashMap<>();
     private final Function<T, Float> scale;
-    private final Function<T, Float> sink;
+    private final BiFunction<T, Float, Float> sink;
+    private final BonePoser.Posing<T> posing;
 
-    public StaticModelRenderer(EntityRendererProvider.Context context, Function<T, Float> scale,
-            Function<T, Float> sink) {
+    public BbModelRenderer(EntityRendererProvider.Context context, Function<T, Float> scale,
+            BiFunction<T, Float, Float> sink, BonePoser.Posing<T> posing) {
         super(context);
         this.scale = scale;
         this.sink = sink;
+        this.posing = posing;
     }
 
     @Override
@@ -86,10 +113,14 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
     public void extractRenderState(T machine, State state, float partialTick) {
         super.extractRenderState(machine, state, partialTick);
         state.model = MODELS.computeIfAbsent(state.entityType.builtInRegistryHolder().key().identifier(),
-                StaticModelRenderer::load);
+                BbModelRenderer::load);
         state.attitude = machine.getAttitude(partialTick);
         state.scale = this.scale.apply(machine);
-        state.sink = this.sink.apply(machine);
+        state.sink = this.sink.apply(machine, partialTick);
+
+        BonePoser poser = new BonePoser(state.model);
+        this.posing.pose(poser, machine, partialTick);
+        state.posed = poser.matrices();
     }
 
     @Override
@@ -97,28 +128,37 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
         super.submit(state, poseStack, collector, camera);
         Model model = state.model;
 
-        if (model.quads().isEmpty()) {
+        if (model.bones().isEmpty()) {
             return;
         }
 
         int light = state.lightCoords;
+        Matrix4f[] posed = state.posed;
         poseStack.pushPose();
         poseStack.translate(0.0F, -state.sink, 0.0F);
         poseStack.mulPose(state.attitude);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(state.scale, state.scale, state.scale);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(model.texture()),
-                (pose, consumer) -> draw(model, pose, consumer, light));
+                (pose, consumer) -> draw(model, posed, pose, consumer, light));
         poseStack.popPose();
     }
 
-    private static void draw(Model model, PoseStack.Pose pose, VertexConsumer consumer, int light) {
-        for (Quad quad : model.quads()) {
-            for (int corner = 0; corner < 4; corner++) {
-                Vector3f at = quad.at()[corner];
-                consumer.addVertex(pose, at.x, at.y, at.z).setColor(-1)
-                        .setUv(quad.uv()[corner][0], quad.uv()[corner][1]).setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light).setNormal(pose, quad.normal().x, quad.normal().y, quad.normal().z);
+    private static void draw(Model model, Matrix4f[] posed, PoseStack.Pose pose, VertexConsumer consumer,
+            int light) {
+        Vector3f at = new Vector3f();
+        Vector3f normal = new Vector3f();
+
+        for (int index = 0; index < posed.length; index++) {
+            for (Quad quad : model.bones().get(index).quads) {
+                posed[index].transformDirection(quad.normal(), normal).normalize();
+
+                for (int corner = 0; corner < 4; corner++) {
+                    posed[index].transformPosition(quad.at()[corner], at);
+                    consumer.addVertex(pose, at.x, at.y, at.z).setColor(-1)
+                            .setUv(quad.uv()[corner][0], quad.uv()[corner][1]).setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
+                }
             }
         }
     }
@@ -128,7 +168,9 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
                 "bbmodel/entity/" + machine.getPath() + ".bbmodel");
         Identifier texture = Identifier.fromNamespaceAndPath(machine.getNamespace(),
                 "textures/bbmodel_static/" + machine.getPath() + ".png");
-        List<Quad> quads = new ArrayList<>();
+        List<Bone> bones = new ArrayList<>();
+        Map<String, Bone> named = new HashMap<>();
+        Map<String, JsonObject> animations = new HashMap<>();
 
         try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
@@ -157,14 +199,20 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
                         group.getAsJsonObject().get("uuid").getAsString(), group.getAsJsonObject()));
             }
 
-            walk(root.getAsJsonArray("outliner"), new Matrix4f().scaling(1.0F / 16.0F), elements, groups,
-                    skin, wide, tall, quads);
+            Bone loose = new Bone("", new Vector3f(), new Vector3f(), null);
+            bones.add(loose);
+            walk(root.getAsJsonArray("outliner"), loose, elements, groups, skin, wide, tall, bones, named);
+
+            if (root.has("animations")) {
+                root.getAsJsonArray("animations").forEach(animation -> animations.put(
+                        animation.getAsJsonObject().get("name").getAsString(), animation.getAsJsonObject()));
+            }
         } catch (Exception exception) {
             AshVehicles.LOGGER.error("Cannot draw {}", file, exception);
-            quads.clear();
+            bones.clear();
         }
 
-        return new Model(texture, quads);
+        return new Model(texture, bones, named, animations);
     }
 
     private static int skin(JsonObject root) {
@@ -187,16 +235,29 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
         return uses.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(0);
     }
 
-    private static void walk(JsonArray nodes, Matrix4f parent, Map<String, JsonObject> elements,
-            Map<String, JsonObject> groups, int skin, float wide, float tall, List<Quad> quads) {
+    private static void walk(JsonArray nodes, Bone parent, Map<String, JsonObject> elements,
+            Map<String, JsonObject> groups, int skin, float wide, float tall, List<Bone> bones,
+            Map<String, Bone> named) {
         for (JsonElement node : nodes) {
             if (node.isJsonObject()) {
                 JsonObject group = node.getAsJsonObject();
-                // Blockbench 5 keeps a group's pivot in "groups" and leaves only its id in the outliner.
+                // Blockbench 5 keeps a group's name and pivot in "groups" and leaves only its id in the outliner.
                 JsonObject kept = group.has("uuid") ? groups.get(group.get("uuid").getAsString()) : null;
-                JsonObject pivot = kept != null ? kept : group;
-                walk(group.getAsJsonArray("children"), turned(parent, pivot), elements, groups, skin, wide, tall,
-                        quads);
+                JsonObject own = kept != null ? kept : group;
+                String name = own.has("name") ? own.get("name").getAsString() : "bone";
+
+                // The same renaming as BbModelFile: later groups of one name get _2, _3.
+                String unique = name;
+
+                for (int next = 2; named.containsKey(unique); next++) {
+                    unique = name + "_" + next;
+                }
+
+                Bone bone = new Bone(unique, own.has("origin") ? vector(own, "origin") : new Vector3f(),
+                        own.has("rotation") ? vector(own, "rotation") : new Vector3f(), parent);
+                bones.add(bone);
+                named.put(unique, bone);
+                walk(group.getAsJsonArray("children"), bone, elements, groups, skin, wide, tall, bones, named);
                 continue;
             }
 
@@ -209,9 +270,9 @@ public class StaticModelRenderer<T extends VehicleEntityBase>
             String type = element.has("type") ? element.get("type").getAsString() : "cube";
 
             if (type.equals("cube")) {
-                cube(element, turned(parent, element), skin, wide, tall, quads);
+                cube(element, turned(new Matrix4f(), element), skin, wide, tall, parent.quads);
             } else if (type.equals("mesh")) {
-                mesh(element, parent, skin, wide, tall, quads);
+                mesh(element, new Matrix4f(), skin, wide, tall, parent.quads);
             }
         }
     }
