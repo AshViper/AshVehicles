@@ -142,3 +142,19 @@ new SavedData\.Factory<>\(MatchState::new, MatchState::load, null\), FILE => com
 \bevent\.addListener\(registry\.reloadListener\(\)\) => event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "definitions/" + registry.directory()), registry.reloadListener())
 # Methods the game no longer has to override.
 @Override(?=\s+public AABB getBoundingBoxForCulling) => 
+# NBT where 26.1 wants ValueInput / ValueOutput: compat/Tags.
+\bItemStack\.parse\((?=this\.registryAccess\(\)) => com.ashvehicles.compat.Tags.parseStack(
+\bthis\.saveWithoutId\(tag\) => com.ashvehicles.compat.Tags.saveEntity(this, tag)
+\bContainerHelper\.saveAllItems\( => com.ashvehicles.compat.Tags.saveItems(
+\bContainerHelper\.loadAllItems\( => com.ashvehicles.compat.Tags.loadItems(
+(DataComponents\.ENTITY_DATA,\s*)CustomData\.of\((\w+)\) => $1net.minecraft.world.item.component.TypedEntityData.of(this.getType(), $2)
+# Changed signatures.
+\bpublic boolean canBeCollidedWith\(\) => public boolean canBeCollidedWith(net.minecraft.world.entity.Entity other)
+\.canBeCollidedWith\(\) => .canBeCollidedWith(null)
+\bpublic void (startOpen|stopOpen)\(Player player\) \{ => public void $1(net.minecraft.world.entity.ContainerUser user) {\n        Player player = (Player) user.getLivingEntity();
+\bthis\.getParent\(\)\.interactWith\(player, hand\) => this.getParent().interact(player, hand, net.minecraft.world.phys.Vec3.ZERO)
+\bprotected void onRemove\(BlockState state, Level level, BlockPos pos, BlockState replacement,\s+boolean movedByPiston\) \{ => protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,\n            boolean movedByPiston) {\n        BlockState replacement = level.getBlockState(pos);
+\bsuper\.onRemove\(state, level, pos, replacement, movedByPiston\) => super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston)
+# shortcut: interpolation is an InterpolationHandler in 26.1, so lerpTo / lerpTarget* compile but nothing calls
+# them there. Port them when vehicles run on 26.1, or remote vehicles will not move smoothly.
+@Override(?=\s+public (?:void lerpTo\(|(?:double|float) lerpTarget)) => 
