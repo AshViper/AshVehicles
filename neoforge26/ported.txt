@@ -103,6 +103,7 @@ com/ashvehicles/client/GunCamera.java
 com/ashvehicles/client/GunCrewHandler.java
 com/ashvehicles/client/GunReach.java
 com/ashvehicles/client/GunSight.java
+com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/LodTerrain.java
 com/ashvehicles/client/SeenTerrain.java
 com/ashvehicles/client/Silhouette.java

@@ -218,3 +218,20 @@ import com\.ashvehicles\.client\.model\.AircraftAnimations; =>
 # Tooltips are handed to a consumer now; a list that forwards keeps the bodies as they are.
 \bpublic void appendHoverText\(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag\) \{ => public void appendHoverText(ItemStack stack, TooltipContext context,\n            net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> out,\n            TooltipFlag flag) {\n        List<Component> lines = new java.util.ArrayList<Component>() {\n            @Override\n            public boolean add(Component line) {\n                out.accept(line);\n                return true;\n            }\n        };
 \bsuper\.appendHoverText\(stack, context, lines, flag\) => super.appendHoverText(stack, context, display, out, flag)
+# GUI: GuiGraphics became an extractor with a 2D matrix stack. Text goes through compat.Gui for the alpha byte.
+\bGuiGraphics\b => GuiGraphicsExtractor
+\b(\w+)\.drawString\( => com.ashvehicles.compat.Gui.text($1, 
+\b(\w+)\.drawCenteredString\( => com.ashvehicles.compat.Gui.centeredText($1, 
+\b(graphics|guiGraphics)\.renderItem\( => $1.item(
+\b(graphics|guiGraphics)\.renderItemDecorations\( => $1.itemDecorations(
+\.renderOutline\( => .outline(
+\.drawWordWrap\( => .textWithWordWrap(
+\.pose\(\)\.pushPose\(\) => .pose().pushMatrix()
+\.pose\(\)\.popPose\(\) => .pose().popMatrix()
+\.pose\(\)\.translate\(([^,;]+?), ([^,;]+?), [^,;()]+\); => .pose().translate((float) ($1), (float) ($2));
+\.pose\(\)\.scale\(([^,;]+?), ([^,;]+?), [^,;()]+\); => .pose().scale((float) ($1), (float) ($2));
+\b(graphics|guiGraphics)\.flush\(\); => 
+\bpublic void render\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, => public void extractRenderState(GuiGraphicsExtractor $1, int mouseX, int mouseY,
+\bsuper\.render\((graphics|guiGraphics), mouseX, => super.extractRenderState($1, mouseX,
+\bLayeredDraw\.Layer\b => net.neoforged.neoforge.client.gui.GuiLayer
+import net\.minecraft\.client\.gui\.LayeredDraw; => 
