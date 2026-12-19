@@ -125,6 +125,7 @@ com/ashvehicles/client/GunReach.java
 com/ashvehicles/client/GunSight.java
 com/ashvehicles/client/GunnerDisplay.java
 com/ashvehicles/client/HitCallout.java
+com/ashvehicles/client/HitReadout.java
 com/ashvehicles/client/HudPanel.java
 com/ashvehicles/client/HudScale.java
 com/ashvehicles/client/HudTape.java
@@ -140,6 +141,7 @@ com/ashvehicles/client/MotorLight.java
 com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/MouseAim.java
 com/ashvehicles/client/PilotLoad.java
+com/ashvehicles/client/PlanView.java
 com/ashvehicles/client/PodCamera.java
 com/ashvehicles/client/PodDisplay.java
 com/ashvehicles/client/PodFeed.java
@@ -152,6 +154,7 @@ com/ashvehicles/client/Silhouette.java
 com/ashvehicles/client/SpotMarks.java
 com/ashvehicles/client/Terrain.java
 com/ashvehicles/client/ThermalTargets.java
+com/ashvehicles/client/ThermalView.java
 com/ashvehicles/client/TurretSight.java
 com/ashvehicles/client/VehicleDismountHandler.java
 com/ashvehicles/client/VehicleShapeRenderer.java

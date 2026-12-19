@@ -196,7 +196,7 @@ public class LiveryScreen extends Screen {
 
         float yaw = (float) (System.currentTimeMillis() % (long) TURN_MILLIS) / TURN_MILLIS * Mth.TWO_PI;
 
-        com.ashvehicles.client.renderer.BbModelPip.draw(graphics, this.id, Liveries.texture(this.id, this.chosen),
+        com.ashvehicles.client.renderer.BbModelPip.turntable(graphics, this.id, Liveries.texture(this.id, this.chosen),
                 view(yaw), this.fit, centreX - PREVIEW / 2, centreY - PREVIEW / 2, PREVIEW);
     }
 
