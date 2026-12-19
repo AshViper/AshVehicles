@@ -182,6 +182,7 @@ com/ashvehicles/client/renderer/EjectedSeatRenderer.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/screen/BlastWandScreen.java
 com/ashvehicles/client/screen/LaunchMap.java
+com/ashvehicles/client/screen/VehicleWorkbenchScreen.java
 com/ashvehicles/client/sound/AfterburnerLoops.java
 com/ashvehicles/client/sound/AfterburnerSounds.java
 com/ashvehicles/client/sound/Air.java

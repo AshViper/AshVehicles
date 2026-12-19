@@ -15,7 +15,10 @@ import com.ashvehicles.client.renderer.EjectedSeatRenderer;
 import com.ashvehicles.client.renderer.BbModelRenderer;
 import com.ashvehicles.client.renderer.BonePoser;
 import com.ashvehicles.client.renderer.BulletRenderer;
+import com.ashvehicles.client.screen.VehicleWorkbenchScreen;
+import com.ashvehicles.compat.SyncedRecipes;
 import com.ashvehicles.registry.ModEntities;
+import com.ashvehicles.registry.ModMenus;
 import com.ashvehicles.registry.ModParticles;
 
 import net.minecraft.client.KeyMapping;
@@ -24,16 +27,19 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * 1.21.1's AshVehiclesClient, as far as 26.1 has got.
  *
  * <p>shortcut: machines are drawn from their bbmodel (BbModelRenderer), rounds and the drone not at all, there are
- * no far-off ghosts and no workbench screen. Each comes back as its class is ported.
+ * no far-off ghosts. Each comes back as its class is ported.
  */
 final class AshVehicles26Client {
     static void init(IEventBus modBus, ModContainer container) {
@@ -44,12 +50,18 @@ final class AshVehicles26Client {
         modBus.addListener(AshVehicles26Client::renderers);
         modBus.addListener(AshVehicles26Client::particles);
         modBus.addListener(AshVehicles26Client::keys);
+        modBus.addListener(AshVehicles26Client::screens);
+        NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> SyncedRecipes.receive(event.getRecipeMap()));
     }
 
     private static void refresh(ModConfigEvent event) {
         if (event.getConfig().getSpec() == GhostConfig.SPEC) {
             GhostConfig.refresh();
         }
+    }
+
+    private static void screens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.VEHICLE_WORKBENCH.get(), VehicleWorkbenchScreen::new);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

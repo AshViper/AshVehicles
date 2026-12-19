@@ -197,9 +197,9 @@ DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer>(?=\s) =
 \bClientboundLevelParticlesPacket\(particle, true, => ClientboundLevelParticlesPacket(particle, true, false,
 # IModFile.findResource is gone.
 mod\.getFile\(\)\.findResource\((.*?)\.split\("/"\)\); => com.ashvehicles.compat.ModFiles.find(mod.getFile(), $1);
-\.getAllRecipesFor\((ModRecipes\.VEHICLE_CRAFTING_TYPE\.get\(\))\)\s*\.stream\(\) => .recipeMap().byType($1).stream()
-# shortcut: only the server has recipes in 26.1; the workbench screen needs them synced before it can open.
-\breturn level\.getRecipeManager\(\) => return ((net.minecraft.server.level.ServerLevel) level).recipeAccess()
+\.getAllRecipesFor\((ModRecipes\.VEHICLE_CRAFTING_TYPE\.get\(\))\)\s*\.stream\(\) => .byType($1).stream()
+# Only the server holds the recipes in 26.1; the client has the ones it was sent (compat.SyncedRecipes).
+\breturn level\.getRecipeManager\(\) => return com.ashvehicles.compat.SyncedRecipes.of(level)
 # shortcut: GeckoLib 5 animation controllers are not ported, so no gear animation on 26.1 yet.
 controllers\.add\(new AnimationController<>\([\s\S]*?\);\n => 
 import com\.ashvehicles\.client\.model\.AircraftAnimations; => 
@@ -305,3 +305,17 @@ return \(options, level, x, y, z, xd, yd, zd\) -> => return (options, level, x, 
 \bsound\.getLocation\(\) => sound.getIdentifier()
 import com\.ashvehicles\.client\.ghost\.GhostRenderDispatcher;(?=[\s\S]*?class CockpitDisplays) => 
 \bGhostRenderDispatcher\.shadersInUse\(\) && !late => false && !late
+
+# Screens: the size goes to the constructor, the background and labels are extracted, the mouse arrives as an event.
+super\(menu, inventory, title\);\s*this\.imageWidth = WIDTH;\s*this\.imageHeight = HEIGHT; => super(menu, inventory, title, WIDTH, HEIGHT);
+if \(!renderMaterialTooltip\(graphics, mouseX, mouseY\)\) \{\s*renderTooltip\(graphics, mouseX, mouseY\);\s*\} => renderMaterialTooltip(graphics, mouseX, mouseY);
+\bgraphics\.renderTooltip\(this\.font, => graphics.setTooltipForNextFrame(this.font, 
+\bprotected void renderBg\(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY\) \{ => public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {\n        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+\bprotected void renderLabels\(GuiGraphicsExtractor => protected void extractLabels(GuiGraphicsExtractor
+material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toArray(ItemStack[]::new)
+\bpublic boolean mouseClicked\(double mouseX, double mouseY, int button\) \{ => public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseClicked\(mouseX, mouseY, button\) => super.mouseClicked(event, doubleClick)
+\bpublic boolean mouseDragged\(double mouseX, double mouseY, int button, double dragX, double dragY\) \{ => public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseDragged\(mouseX, mouseY, button, dragX, dragY\) => super.mouseDragged(event, dragX, dragY)
+\bpublic boolean mouseReleased\(double mouseX, double mouseY, int button\) \{ => public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseReleased\(mouseX, mouseY, button\) => super.mouseReleased(event)

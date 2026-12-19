@@ -3,6 +3,7 @@ package com.ashvehicles.modern;
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.compat.RegionTickets;
 import com.ashvehicles.compat.Serializers;
+import com.ashvehicles.registry.ModRecipes;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -12,7 +13,9 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 
 /** The 26.1 side: what 26.1 needs on top, then the shared mod. The client side is AshVehicles26Client. */
 public final class AshVehicles26 {
@@ -29,6 +32,9 @@ public final class AshVehicles26 {
         if (FMLEnvironment.getDist().isClient()) {
             AshVehicles26Client.init(modBus, container);
         }
+
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) ->
+                event.sendRecipes(ModRecipes.VEHICLE_CRAFTING_TYPE.get()));
 
         // The recipes rewritten for 26.1 (build.gradle, recipes261), above the ones 1.21.1 reads.
         modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
