@@ -97,6 +97,12 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
         return true;
     }
 
+    /** Not for the recipe book; without this every one of them is warned about at load. */
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
     @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;

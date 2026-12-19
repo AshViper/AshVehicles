@@ -4,8 +4,14 @@ import com.ashvehicles.AshVehicles;
 import com.ashvehicles.compat.RegionTickets;
 import com.ashvehicles.compat.Serializers;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 /** The 26.1 side: what 26.1 needs on top, then the shared mod. The client side is not ported yet. */
 public final class AshVehicles26 {
@@ -19,5 +25,9 @@ public final class AshVehicles26 {
         RegionTickets.TYPES.register(modBus);
         Serializers.TYPES.register(modBus);
         new AshVehicles(modBus, container);
+        // The recipes rewritten for 26.1 (build.gradle, recipes261), above the ones 1.21.1 reads.
+        modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
+                Identifier.fromNamespaceAndPath("ashvehicles", "data_261"), PackType.SERVER_DATA,
+                Component.literal("AshVehicles 26.1"), PackSource.BUILT_IN, true, Pack.Position.TOP));
     }
 }

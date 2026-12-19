@@ -76,6 +76,33 @@ def relocate = tasks.register('relocateSources', Sync) {
 sourceSets.main.java.srcDirs = [relocate]
 sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
 
+// 26.1 writes ingredients as strings. The recipes are converted into a pack of their own that AshVehicles26 puts on
+// top, so the files in common/ stay the only ones anyone edits.
+def recipes = tasks.register('recipes261') {
+    def from = rootProject.file('common/src/main/resources/data/ashvehicles/recipe')
+    def out = layout.buildDirectory.dir('recipes261')
+    inputs.dir(from)
+    outputs.dir(out)
+    doLast {
+        def root = out.get().asFile
+        delete(root)
+        def folder = new File(root, 'data_261/data/ashvehicles/recipe')
+        folder.mkdirs()
+        new File(root, 'data_261/pack.mcmeta').text =
+                '{"pack": {"description": "AshVehicles 26.1 recipes", "min_format": 101, "max_format": 101}}'
+        def plain = { value -> value instanceof Map ? (value.item ?: '#' + value.tag) : value }
+        from.eachFileMatch(~/.*\.json/) { file ->
+            def json = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            json.key = json.key?.collectEntries { symbol, value -> [symbol, plain(value)] }
+            if (json.key == null) json.remove('key')
+            if (json.materials) json.materials = json.materials.collect { [ingredient: plain(it), count: it.count ?: 1] }
+            json['neoforge:conditions']?.each { if (it.type == 'neoforge:false') it.type = 'neoforge:never' }
+            new File(folder, file.name).setText(groovy.json.JsonOutput.toJson(json), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.resources.srcDir recipes
+
 tasks.register('writeClasspath') {
     def cp = configurations.compileClasspath
     def out = layout.buildDirectory.file('compile-classpath.txt')
