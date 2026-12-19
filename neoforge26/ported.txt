@@ -172,6 +172,9 @@ com/ashvehicles/client/ghost/dh/DHIntegration.java
 com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/ghost/geo/PlainVertices.java
 com/ashvehicles/client/item/GeneratedItemModels.java
+com/ashvehicles/client/model/BakedGeometry.java
+com/ashvehicles/client/model/TrackBelt.java
+com/ashvehicles/client/model/WheelGround.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
 com/ashvehicles/client/particle/BlastStageParticle.java
 com/ashvehicles/client/particle/CinderParticle.java

@@ -13,6 +13,8 @@ import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.client.model.TrackBelt;
+import com.ashvehicles.client.model.WheelGround;
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.client.CockpitDisplays;
 import com.ashvehicles.compat.LegacyRenderer;
@@ -70,10 +72,15 @@ public class BbModelRenderer<T extends Entity>
         float scale;
         @Nullable AircraftEntity aircraft;
         float partialTick;
+        /** A track link, drawn once at each of {@code links} instead of where it was built. */
+        @Nullable Bone link;
+        final List<Matrix4f> links = new ArrayList<>();
+        /** The hull riding its suspension. */
+        @Nullable com.ashvehicles.vehicle.Ride ride;
     }
 
     /** Position, normal and texture coordinate of four corners. */
-    record Quad(Vector3f[] at, float[][] uv, Vector3f normal) {
+    public record Quad(Vector3f[] at, float[][] uv, Vector3f normal) {
     }
 
     /** A rack, weapon or pod hanging on the machine; {@code at} is the definition's machine coordinate. */
@@ -83,12 +90,12 @@ public class BbModelRenderer<T extends Entity>
     private static final Map<Identifier, Boolean> LIVERIES = new HashMap<>();
 
     /** A group of the file, in Blockbench's units: its own cubes, turning about {@code pivot}. */
-    static final class Bone {
-        final String name;
-        final Vector3f pivot;
-        final Vector3f rest;
-        @Nullable final Bone parent;
-        final List<Quad> quads = new ArrayList<>();
+    public static final class Bone {
+        public final String name;
+        public final Vector3f pivot;
+        public final Vector3f rest;
+        @Nullable public final Bone parent;
+        public final List<Quad> quads = new ArrayList<>();
         final List<Bone> children = new ArrayList<>();
 
         Bone(String name, Vector3f pivot, Vector3f rest, @Nullable Bone parent) {
@@ -104,7 +111,7 @@ public class BbModelRenderer<T extends Entity>
     }
 
     /** {@code bones} lists every parent before its children. */
-    record Model(Identifier texture, List<Bone> bones, Map<String, Bone> named,
+    public record Model(Identifier texture, List<Bone> bones, Map<String, Bone> named,
             Map<String, JsonObject> animations) {
     }
 
@@ -139,6 +146,10 @@ public class BbModelRenderer<T extends Entity>
                 state.partialTick = partialTick;
                 livery(aircraft, state);
                 stores(aircraft, state);
+            }
+
+            if (machine instanceof com.ashvehicles.entity.GroundVehicleEntity vehicle) {
+                tracks(vehicle, state, partialTick);
             }
         });
     }
@@ -196,6 +207,9 @@ public class BbModelRenderer<T extends Entity>
         super.extractRenderState(entity, state, partialTick);
         state.stores.clear();
         state.aircraft = null;
+        state.link = null;
+        state.links.clear();
+        state.ride = null;
         this.read.read(entity, state, partialTick);
     }
 
@@ -316,28 +330,73 @@ public class BbModelRenderer<T extends Entity>
         poseStack.pushPose();
         poseStack.translate(0.0F, -state.sink, 0.0F);
         poseStack.mulPose(state.attitude);
+        if (state.ride != null) {
+            poseStack.translate(0.0F, state.ride.heave(), 0.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-state.ride.pitch()));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(state.ride.lean()));
+        }
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(state.scale, state.scale, state.scale);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture),
                 (pose, consumer) -> draw(model, posed, pose, consumer, light));
+        if (state.link != null) {
+            Bone link = state.link;
+            List<Matrix4f> links = List.copyOf(state.links);
+
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture), (pose, consumer) -> {
+                for (Matrix4f at : links) {
+                    emit(link, at, pose, consumer, light);
+                }
+            });
+        }
         poseStack.popPose();
+    }
+
+    private static void tracks(com.ashvehicles.entity.GroundVehicleEntity vehicle, State state, float partialTick) {
+        com.ashvehicles.vehicle.Ride ride = vehicle.getRide(partialTick);
+        state.ride = ride.isLevel() ? null : ride;
+        com.ashvehicles.vehicle.VehicleChassis.Model setup = vehicle.getStats().model();
+
+        for (int index = 0; index < state.model.bones().size(); index++) {
+            Bone bone = state.model.bones().get(index);
+
+            if (!TrackBelt.isLink(setup, bone)) {
+                continue;
+            }
+
+            Matrix4f parent = bone.parent == null ? new Matrix4f().scaling(1.0F / 16.0F)
+                    : new Matrix4f(state.posed[state.model.bones().indexOf(bone.parent)]);
+
+            if (TrackBelt.draw(state.model, setup, bone, vehicle.getWheelAngle(partialTick, false),
+                    vehicle.getWheelAngle(partialTick, true), ride,
+                    vehicle.getStats().suspension().travel(), WheelGround.of(vehicle), partialTick,
+                    local -> state.links.add(new Matrix4f(parent).mul(local)))) {
+                state.link = bone;
+                // Nothing left to draw where the one link was built.
+                state.posed[index] = new Matrix4f().scaling(0.0F);
+            }
+        }
     }
 
     static void draw(Model model, Matrix4f[] posed, PoseStack.Pose pose, VertexConsumer consumer,
             int light) {
+        for (int index = 0; index < posed.length; index++) {
+            emit(model.bones().get(index), posed[index], pose, consumer, light);
+        }
+    }
+
+    private static void emit(Bone bone, Matrix4f posed, PoseStack.Pose pose, VertexConsumer consumer, int light) {
         Vector3f at = new Vector3f();
         Vector3f normal = new Vector3f();
 
-        for (int index = 0; index < posed.length; index++) {
-            for (Quad quad : model.bones().get(index).quads) {
-                posed[index].transformDirection(quad.normal(), normal).normalize();
+        for (Quad quad : bone.quads) {
+            posed.transformDirection(quad.normal(), normal).normalize();
 
-                for (int corner = 0; corner < 4; corner++) {
-                    posed[index].transformPosition(quad.at()[corner], at);
-                    consumer.addVertex(pose, at.x, at.y, at.z).setColor(-1)
-                            .setUv(quad.uv()[corner][0], quad.uv()[corner][1]).setOverlay(OverlayTexture.NO_OVERLAY)
-                            .setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
-                }
+            for (int corner = 0; corner < 4; corner++) {
+                posed.transformPosition(quad.at()[corner], at);
+                consumer.addVertex(pose, at.x, at.y, at.z).setColor(-1)
+                        .setUv(quad.uv()[corner][0], quad.uv()[corner][1]).setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
             }
         }
     }

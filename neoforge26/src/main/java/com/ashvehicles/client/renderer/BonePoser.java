@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.ashvehicles.aircraft.AircraftDefinition;
+import com.ashvehicles.client.model.BakedGeometry;
+import com.ashvehicles.client.model.WheelGround;
+import com.ashvehicles.vehicle.Ride;
 import com.ashvehicles.entity.AircraftEntity;
 import com.ashvehicles.entity.GroundVehicleEntity;
 import com.ashvehicles.vehicle.GroundVehicleDefinition;
@@ -19,8 +22,7 @@ import org.joml.Vector3f;
  * One frame's pose of a {@link BbModelRenderer.Model}: the bone rules of 1.21.1's AircraftModel, GroundVehicleModel
  * and VehicleGeoModel. GeckoLib's baked bones are in Blockbench's own space, so the figures and signs carry over.
  *
- * <p>shortcut: no suspension or wheels following the ground, no track links, no folding wings, gear animations
- * sampled straight between keyframes. All of that returns with the GeckoLib 5 models.
+ * <p>shortcut: gear animations sampled straight between keyframes; that returns with the GeckoLib 5 models.
  */
 public final class BonePoser {
     public interface Posing<T> {
@@ -202,6 +204,32 @@ public final class BonePoser {
                 boolean right = sign(bone.pivot.x) * sign(intoMachine(bone, new Vector3f(1, 0, 0)).x) > 0.0F;
                 poser.turnAboutX(wheel, -vehicle.getWheelAngle(partialTick, right));
             }
+        }
+
+        // Each road wheel down to the ground under it (GroundVehicleModel.plant on 1.21.1).
+        WheelGround ground = WheelGround.update(poser.model, vehicle);
+        Ride ride = vehicle.getRide(partialTick);
+        float travel = stats.suspension().travel();
+        float scale = Math.max(setup.scale(), 0.01F);
+
+        for (String wheel : setup.roadWheels()) {
+            BbModelRenderer.Bone bone = poser.model.named().get(wheel);
+
+            if (bone == null) {
+                continue;
+            }
+
+            float lift = 0.0F;
+
+            if (travel > 0.0F && !ride.isLevel()) {
+                Vector3f centre = BakedGeometry.centreOf(bone);
+                float stop = travel / scale;
+                lift = Mth.clamp(ride.liftOf(centre.x(), centre.z(), setup.scale()), -stop, stop);
+            }
+
+            float reach = WheelGround.reachOf(travel) / scale;
+            float shift = Mth.clamp(ground.liftOf(wheel, partialTick) - lift, -reach, reach);
+            poser.change(bone).move.y = shift * BakedGeometry.UNITS;
         }
 
         for (String wheel : setup.steeredWheels()) {
