@@ -58,6 +58,8 @@ com/ashvehicles/entity/ParallelSurface.java
 com/ashvehicles/entity/PartHost.java
 com/ashvehicles/entity/SlingSwing.java
 com/ashvehicles/entity/VapourShape.java
+com/ashvehicles/item/GSuitItem.java
+com/ashvehicles/item/HmdItem.java
 com/ashvehicles/match/MatchPoint.java
 com/ashvehicles/particle/TintedParticleOption.java
 com/ashvehicles/particle/TintedParticleType.java

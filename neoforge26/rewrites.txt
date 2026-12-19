@@ -158,3 +158,13 @@ new SavedData\.Factory<>\(MatchState::new, MatchState::load, null\), FILE => com
 # shortcut: interpolation is an InterpolationHandler in 26.1, so lerpTo / lerpTarget* compile but nothing calls
 # them there. Port them when vehicles run on 26.1, or remote vehicles will not move smoothly.
 @Override(?=\s+public (?:void lerpTo\(|(?:double|float) lerpTarget)) => 
+# Armour materials are gone: the two items carry an equippable component instead (overrides/item).
+public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =[^;]*; => 
+public static final DeferredHolder<ArmorMaterial, ArmorMaterial> \w+ =[\s\S]*?0f, 0f\)\); => 
+ModItems\.ARMOR_MATERIALS\.register\(modEventBus\); => 
+\bArmorItem\.Type\b => net.minecraft.world.item.equipment.ArmorType
+import net\.minecraft\.world\.item\.(ArmorItem|equipment\.ArmorMaterial|ArmorMaterial); => 
+# A recipe serializer is a record now.
+DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer> => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
+DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer>(?=\s) => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
+\(\) -> new VehicleWorkbenchRecipe\.Serializer\(\) => () -> VehicleWorkbenchRecipe.Serializer.INSTANCE
