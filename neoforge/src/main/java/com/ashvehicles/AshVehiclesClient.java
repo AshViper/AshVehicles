@@ -51,7 +51,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import com.ashvehicles.compat.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -69,7 +68,6 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 // 専用サーバーでは読み込まれないクラス。ここからクライアント側のコードに触れて構わない。
-@Mod(value = AshVehicles.MODID, dist = Dist.CLIENT)
 // EventBusSubscriber を付けると @SubscribeEvent の付いた static メソッドが自動登録される
 @EventBusSubscriber(modid = AshVehicles.MODID, value = Dist.CLIENT)
 public class AshVehiclesClient {

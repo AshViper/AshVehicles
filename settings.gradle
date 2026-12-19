@@ -9,4 +9,4 @@ plugins {
 }
 
 rootProject.name = 'AshVehicles'
-include 'neoforge', 'forge'
+include 'neoforge', 'forge', 'neoforge26'

@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8.5",
   "package": "com.ashvehicles.mixin",
+  "plugin": "com.ashvehicles.loader.ModernOff",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ChunkStallMixin",

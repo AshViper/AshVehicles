@@ -1,0 +1,27 @@
+// Minecraft 26.1: its own package, merged into the one jar. Entered through neoforge's loader/Entry.
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-neoforge-26.1"
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo26_version
+}
+
+repositories {
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup('com.geckolib') }
+    }
+}
+
+dependencies {
+    implementation "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

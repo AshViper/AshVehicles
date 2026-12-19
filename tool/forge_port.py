@@ -73,7 +73,7 @@ def main():
     classpath += glob.glob(os.path.join(ROOT, "forge", "build", "moddev", "artifacts", "forge-*.jar"))
 
     staged = stage()
-    wanted = {rel: path for rel, (path, _) in staged.items() if "/mixin/" not in rel}
+    wanted = {rel: path for rel, (path, _) in staged.items() if "/mixin/" not in rel and "/loader/" not in rel}
     first_errors = None
     while True:
         code, errors = compile_files(sorted(wanted.values()), classpath)

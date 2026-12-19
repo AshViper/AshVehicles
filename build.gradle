@@ -6,7 +6,7 @@ plugins {
 
 // One jar for both loaders: NeoForge 1.21.1 reads neoforge.mods.toml, Forge 1.20.1 reads mods.toml.
 def merged = tasks.register('merged', Jar) {
-    dependsOn ':neoforge:jar', ':forge:build'
+    dependsOn ':neoforge:jar', ':forge:build', ':neoforge26:jar'
     archiveBaseName = mod_id
     archiveVersion = mod_version
     destinationDirectory = layout.buildDirectory.dir('libs')
@@ -14,6 +14,9 @@ def merged = tasks.register('merged', Jar) {
     // Forge reads this from the manifest; NeoForge does too, and the config's plugin turns it off there.
     manifest { attributes 'MixinConfigs': 'ashvehicles_forge.mixins.json' }
     from({ zipTree(file("neoforge/build/libs/${mod_id}-neoforge-${minecraft_version}-${mod_version}.jar")) })
+    from({ zipTree(file("neoforge26/build/libs/${mod_id}-neoforge-26.1-${mod_version}.jar")) }) {
+        exclude 'META-INF/**'
+    }
     from({ zipTree(file("forge/build/libs/${mod_id}-forge-1.20.1-${mod_version}.jar")) }) {
         exclude 'META-INF/MANIFEST.MF'
     }
