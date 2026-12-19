@@ -4,6 +4,9 @@
   "package": "com.ashvehicles26.mixin",
   "plugin": "com.ashvehicles.loader.ModernOnly",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityTrackingMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
