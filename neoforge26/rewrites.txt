@@ -50,7 +50,19 @@ software\.bernie\.geckolib\. => com.geckolib.
 \.putUUID\(([^,;]+), => .store($1, net.minecraft.core.UUIDUtil.CODEC,
 \.hasUUID\(([^()]+)\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).isPresent()
 \.getUUID\(("[^"]*"|[A-Z_]{3,})\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).orElse(null)
-\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getCompound\( => $1.getCompoundOrEmpty(
-\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getList\(([^,()]+), [^()]+\) => $1.getListOrEmpty($2)
-\breadAdditionalSaveData\((?:net\.minecraft\.nbt\.)?CompoundTag\b => readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput
-\baddAdditionalSaveData\((?:net\.minecraft\.nbt\.)?CompoundTag\b => addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput
+\.getCompound\( => .getCompoundOrEmpty(
+# Entity saving goes through compat/Tag*, which hand over the whole CompoundTag.
+\b(read|add)AdditionalSaveData\((?=(?:net\.minecraft\.nbt\.)?CompoundTag\b) => $1TagData(
+\bsuper\.(read|add)AdditionalSaveData\((?=tag\)) => super.$1TagData(
+\b(class \w+ extends )Entity\b => $1com.ashvehicles.compat.TagEntity
+\b(class \w+ extends )Projectile\b => $1com.ashvehicles.compat.TagProjectile
+\b(class \w+ extends )PartEntity< => $1com.ashvehicles.compat.TagPart<
+# NBT lost the tag type argument.
+\.getList\(([^(),]+(?:\(\))?), (?:net\.minecraft\.nbt\.)?(?:Tag|CompoundTag)\.TAG_\w+\) => .getListOrEmpty($1)
+\.contains\(([^(),]+), (?:net\.minecraft\.nbt\.)?(?:Tag|CompoundTag)\.TAG_\w+\) => .contains($1)
+# ChunkPos is a record; only the names the sources give one.
+(?<![\w.])(pos|own|chunk|centre)\.([xz])\b(?!\s*[(=]) => $1.$2()
+\bChunkPos::toLong\b => ChunkPos::pack
+\.toLong\(\)(?<=[cC]hunk\.toLong\(\)) => .pack()
+# ServerPlayer.server is private now.
+\b([pP]layer)\.server\b => $1.level().getServer()
