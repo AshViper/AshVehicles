@@ -90,6 +90,7 @@ com/ashvehicles/ai/team/Reinforcements.java
 com/ashvehicles/ai/team/SupportCalls.java
 com/ashvehicles/ai/team/TeamBrain.java
 com/ashvehicles/aircraft/AircraftDefinition.java
+com/ashvehicles/aircraft/Stance.java
 com/ashvehicles/block/CapturePointBlock.java
 com/ashvehicles/block/TeamSpawnBlock.java
 com/ashvehicles/block/VehicleWorkbenchBlock.java

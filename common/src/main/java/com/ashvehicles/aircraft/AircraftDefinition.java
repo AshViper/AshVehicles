@@ -1,5 +1,6 @@
 package com.ashvehicles.aircraft;
 
+import com.ashvehicles.client.model.bbmodel.BbModelFile;
 import com.ashvehicles.weapon.WeaponDefinition;
 import com.ashvehicles.vehicle.VehicleChassis;
 import com.ashvehicles.vehicle.VehicleType;
@@ -105,6 +106,26 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
     private static final MapCodec<Pair<Signature, Effects>> PRESENCE =
             Codec.mapPair(Signature.CODEC.optionalFieldOf("signature", Signature.DEFAULT),
                     Effects.CODEC.optionalFieldOf("effects", Effects.DEFAULT));
+
+    /**
+     * {@code ground_stance} を書いていなければ、尾輪式かを模型の車輪の位置から決めて書き足す。書いてあれば
+     * その値、{@code tail_wheel: false} なら何もしない。
+     */
+    public AircraftDefinition standingOn(BbModelFile project) {
+        if (this.landingGear.groundStance() != 0.0F || !this.landingGear.tailWheel().orElse(true)) {
+            return this;
+        }
+
+        Map<String, String> bones = this.model.bones();
+        Stance.Result stance = Stance.of(project, bones.getOrDefault("nose_gear", ""),
+                bones.getOrDefault("left_gear", ""), bones.getOrDefault("right_gear", ""), this.model.scale());
+
+        return stance == null ? this : new AircraftDefinition(this.hitbox, this.model, this.engine, this.wing,
+                this.handling, this.airframe, this.landingGear.withStance(stance), this.flaps,
+                this.camera, this.sound, this.radar, this.signature,
+                this.effects, this.countermeasures, this.type, this.vtol,
+                this.rotor, this.hardpoints, this.stations, this.sync);
+    }
 
     public static final Codec<AircraftDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             VehicleChassis.Hitbox.CODEC.optionalFieldOf("hitbox", VehicleChassis.Hitbox.DEFAULT).forGetter(AircraftDefinition::hitbox),
@@ -824,21 +845,18 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
      *                   投影した輪郭（胴体と主翼の付け根を包む横に潰れた殻）で、この値はその縮尺だけを
      *                   決める。0 なら箱の輪郭のまま（全機の既定。2026-11-03 から。形の作り方は
      *                   {@code entity.VapourShape}）
-     * @param coneSpeed コーンが出始める速度。その機体の最大速度に対する割合。実機の遷音速に相当するので、
-     *                  1 に近づけるほど「最高速度でだけ出る」になる
      * @param vortex 右翼端の渦の出る位置。機体座標系。左翼端は x を反転した鏡像で、翼が対称だから2点を
      *               別々に書く意味が無い。空なら当たり判定形状の最も外側の箱の縁、高さ 1.5
      * @param vortexLoad 翼端が蒸気を曳き始める荷重倍数。向きは問わない——背面で引いても渦は同じだけ巻く
      */
-    public record Effects(Optional<Vec3> cone, float coneRadius, float coneSpeed,
+    public record Effects(Optional<Vec3> cone, float coneRadius,
             Optional<Vec3> vortex, float vortexLoad) {
         public static final Effects DEFAULT =
-                new Effects(Optional.empty(), 0.0F, 0.88F, Optional.empty(), 2.5F);
+                new Effects(Optional.empty(), 0.0F, Optional.empty(), 2.5F);
 
         public static final Codec<Effects> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Vec3.CODEC.optionalFieldOf("cone").forGetter(Effects::cone),
                 Codec.FLOAT.optionalFieldOf("cone_radius", DEFAULT.coneRadius()).forGetter(Effects::coneRadius),
-                Codec.FLOAT.optionalFieldOf("cone_speed", DEFAULT.coneSpeed()).forGetter(Effects::coneSpeed),
                 Vec3.CODEC.optionalFieldOf("vortex").forGetter(Effects::vortex),
                 Codec.FLOAT.optionalFieldOf("vortex_load", DEFAULT.vortexLoad()).forGetter(Effects::vortexLoad)
         ).apply(instance, Effects::new));
@@ -1325,6 +1343,13 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
     public record Undercarriage(int cycleTicks, float dragPenalty, float rollingFriction, float brakeFriction,
             float lateralFriction, float steerRate, float steerFade, float climbHeight, boolean retractable,
             Optional<Float> landingSpeed, float groundStance, float stancePivot, Optional<Boolean> tailWheel) {
+
+        /** 模型から出した尾輪式の姿勢を入れた写し。 */
+        Undercarriage withStance(Stance.Result stance) {
+            return new Undercarriage(this.cycleTicks, this.dragPenalty, this.rollingFriction, this.brakeFriction,
+                    this.lateralFriction, this.steerRate, this.steerFade, this.climbHeight, this.retractable,
+                    this.landingSpeed, stance.degrees(), stance.pivot(), this.tailWheel);
+        }
 
         /** 操向輪が主脚より後ろにあるか。{@code tail_wheel} を書かなければ機首上げで立つ機体がそう。 */
         public boolean steersFromBehind() {

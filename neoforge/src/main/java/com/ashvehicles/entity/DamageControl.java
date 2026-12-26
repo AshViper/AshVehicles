@@ -162,7 +162,7 @@ public final class DamageControl {
     }
 
     /** エンジンの箱の中心の平均。エンジンと読める箱が無ければ機体の中心。 */
-    private Vec3 engineBay() {
+    Vec3 engineBay() {
         double x = 0.0;
         double y = 0.0;
         double z = 0.0;

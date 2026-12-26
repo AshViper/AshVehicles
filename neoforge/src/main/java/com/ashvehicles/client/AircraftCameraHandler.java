@@ -54,6 +54,11 @@ public final class AircraftCameraHandler {
         Camera camera = event.getCamera();
         AircraftEntity aircraft = riddenAircraft(camera);
 
+        // 残骸は箱に任せて転がるので、視界は追わせない。以下すべて降りている時と同じ扱いになる。
+        if (aircraft != null && aircraft.isWrecked()) {
+            aircraft = null;
+        }
+
         CockpitView.follow(aircraft);
         MouseAim.follow(aircraft);
 

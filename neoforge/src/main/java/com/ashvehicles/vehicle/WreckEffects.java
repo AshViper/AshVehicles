@@ -359,6 +359,18 @@ public final class WreckEffects {
         }
     }
 
+    /** 空中で全損した機体。爆発はまだで、燃えているのはエンジンだけ。 */
+    public static void engineFire(ServerLevel level, Vec3 at, Vec3 moved, double reach) {
+        float size = (float) Mth.clamp(reach * 0.15, 0.6, HULL_FLAME_CAP);
+
+        Effects.send(level, at, ModParticles.FIRE.get().of(FLAME, Math.min(size, FLAME_CAP)), 3, size * 0.25, 0.03);
+        // 後ろに残す黒煙。1tick に進んだ分の中ほどにも置いて、速い機体で帯が切れないようにする。
+        for (double back : new double[] {0.0, 0.5}) {
+            Effects.aimed(level, at.subtract(moved.scale(back)),
+                    ModParticles.CONTRAIL.get().of(OILY_SMOKE, size * 1.4F), moved.scale(0.1));
+        }
+    }
+
     // ------------------------------------------------------------------
     // 着地
     // ------------------------------------------------------------------

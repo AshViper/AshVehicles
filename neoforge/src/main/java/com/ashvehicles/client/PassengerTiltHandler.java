@@ -45,7 +45,7 @@ public final class PassengerTiltHandler {
 
         // このフレームで機体モデルが描かれている位置まで戻る。
         Vec3 correction = aircraft.getPosition(partialTick).subtract(rider.getPosition(partialTick));
-        poseStack.translate(correction.x, correction.y, correction.z);
+        poseStack.translate(correction.x, correction.y - aircraft.stanceSink(partialTick), correction.z);
 
         // 機体座標系へ回す。+Z が機首方向、+Y が上、したがって +X は左。
         Quaternionf attitude = aircraft.getAttitude(partialTick);
