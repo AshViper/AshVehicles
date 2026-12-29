@@ -130,9 +130,10 @@ public final class VehicleShapeRenderer {
 
         // パイロンは赤で、機体構造とは別種の物として読めるようにする。これらは機体の一部ではなく物を吊る場所
         // であり、ハードポイントを目視で配置している間はその正確な位置が非常に重要だ。
-        for (AircraftDefinition.Hardpoint hardpoint : hardpoints) {
+        for (int slot = 0; slot < hardpoints.size(); slot++) {
             poseStack.pushPose();
-            poseStack.translate(-hardpoint.pos().x, hardpoint.pos().y, hardpoint.pos().z);
+            Vec3 at = aircraft.hardpointAt(slot, partialTick);
+            poseStack.translate(-at.x, at.y, at.z);
 
             double half = AircraftEntity.PYLON_BOX / 2.0;
             LevelRenderer.renderLineBox(poseStack, lines,

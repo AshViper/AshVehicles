@@ -155,7 +155,7 @@ public final class AircraftGhostAdapter implements GhostAdapter<AircraftEntity> 
             }
 
             if (mount.equipment() != null) {
-                stores.add(new Store(hardpoint.pos(), WeaponModel.EQUIPMENT, mount.equipment()));
+                stores.add(new Store(aircraft.hardpointAt(slot, 1.0F), WeaponModel.EQUIPMENT, mount.equipment()));
 
                 continue;
             }
@@ -164,7 +164,7 @@ public final class AircraftGhostAdapter implements GhostAdapter<AircraftEntity> 
                 continue;
             }
 
-            stores.add(new Store(hardpoint.pos(), WeaponModel.RACKS, mount.rack()));
+            stores.add(new Store(aircraft.hardpointAt(slot, 1.0F), WeaponModel.RACKS, mount.rack()));
 
             List<WeaponMounts.Load> loads = mount.loads();
 

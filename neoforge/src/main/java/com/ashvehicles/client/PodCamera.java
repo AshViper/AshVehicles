@@ -409,7 +409,7 @@ public final class PodCamera {
             EquipmentDefinition fitted = Definitions.equipment(pod);
 
             if (fitted.kind() == EquipmentDefinition.Kind.TARGETING) {
-                return fitted.lensAt(hardpoints.get(slot).pos());
+                return fitted.lensAt(flying.hardpointAt(slot, 1.0F));
             }
         }
 

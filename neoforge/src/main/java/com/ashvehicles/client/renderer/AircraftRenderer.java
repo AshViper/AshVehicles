@@ -105,7 +105,7 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
 
             // 特殊ステーションのポッドだけで他は無い。そこにラックは無いし、吊り下がる物も無い。
             if (mount.equipment() != null) {
-                this.draw(MountedStore.equipment(mount.equipment()), hardpoint.pos(), aircraft,
+                this.draw(MountedStore.equipment(mount.equipment()), aircraft.hardpointAt(slot, partialTick), aircraft,
                         partialTick, poseStack, bufferSource, packedLight);
 
                 continue;
@@ -129,7 +129,7 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
 
             // まずパイロン位置にラック、続いて各兵装をラック上の自分の位置へ。ラックは空になっても描き続ける。
             // 固定されている物であり、空の投下ラックを4本ぶら下げた主翼こそ、帰投中の機体の姿だ。
-            this.draw(MountedStore.rack(mount.rack()), hardpoint.pos(), aircraft, partialTick,
+            this.draw(MountedStore.rack(mount.rack()), aircraft.hardpointAt(slot, partialTick), aircraft, partialTick,
                     poseStack, bufferSource, packedLight);
 
             List<WeaponMounts.Load> loads = mount.loads();
@@ -150,7 +150,7 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
                 boolean laid = station != GunStations.NONE
                         && Definitions.weapon(load.weapon()).type() == WeaponDefinition.Type.GUN;
 
-                this.draw(MountedStore.of(load.weapon()), weapons.placeOf(slot, place), aircraft,
+                this.draw(MountedStore.of(load.weapon()), weapons.placeOf(slot, place, partialTick), aircraft,
                         partialTick, poseStack, bufferSource, packedLight,
                         laid ? stations.yawOf(station) : 0.0F, laid ? stations.pitchOf(station) : 0.0F);
             }

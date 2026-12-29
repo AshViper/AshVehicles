@@ -357,6 +357,11 @@ public final class WeaponMounts {
      * 無いステーションはパイロン位置をそのまま返し、そこが fixed 兵装の弾の出所になる。
      */
     public Vec3 placeOf(int slot, int place) {
+        return this.placeOf(slot, place, 1.0F);
+    }
+
+    /** 描画用。可変翼の動きをフレームの間も追う。 */
+    public Vec3 placeOf(int slot, int place, float partialTick) {
         AircraftDefinition.Hardpoint hardpoint = this.hardpoint(slot);
 
         if (hardpoint == null) {
@@ -366,10 +371,10 @@ public final class WeaponMounts {
         Mount mount = slot < this.mounts.length ? this.mounts[slot] : null;
 
         if (mount == null || mount.rack == null) {
-            return hardpoint.pos();
+            return this.aircraft.hardpointAt(slot, partialTick);
         }
 
-        return hardpoint.pos().add(this.rackOf(mount).place(place));
+        return this.aircraft.hardpointAt(slot, partialTick).add(this.rackOf(mount).place(place));
     }
 
     /** 引き金が撃つ兵装。何も選択していなければ null。 */

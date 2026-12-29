@@ -1575,10 +1575,9 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
                     - model.nozzleRest(), 0.0, 0.0);
             // 可変翼。符号は名前ではなくヒンジの位置から出す——VehicleGeoModel.sweepAboutY と同じ理屈だ。
             //
-            // 向きは導出ではなく実測で決めた。B-1 の翼のキューブ 176 個の角は、この符号なら後退 40 度でも
-            // 全部が箱の中に留まり、逆符号では 76 個しか残らない。
+            // 正のヨーで左右とも翼端が後ろへ行く（2026-12-29 実機、トーネードの翼下の吊り物で確認）。
             case WING_LEFT, WING_RIGHT -> new Vec3(0.0,
-                    -Math.signum(box.hinge().x) * this.getWingSweep(partialTick), 0.0);
+                    Math.signum(box.hinge().x) * this.getWingSweep(partialTick), 0.0);
             default -> Vec3.ZERO;
         };
     }
@@ -1601,12 +1600,41 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
             return box.offset();
         }
 
-        Vec3 hinge = box.hinge();
-        Vector3f local = new Vector3f((float) -(box.offset().x - hinge.x),
-                (float) (box.offset().y - hinge.y), (float) (box.offset().z - hinge.z));
+        return swungPoint(box.offset(), box.hinge(), swing);
+    }
+
+    private static Vec3 swungPoint(Vec3 point, Vec3 hinge, Vec3 swing) {
+        Vector3f local = new Vector3f((float) -(point.x - hinge.x),
+                (float) (point.y - hinge.y), (float) (point.z - hinge.z));
         swingOf(swing).transform(local);
 
         return new Vec3(hinge.x - local.x(), hinge.y + local.y(), hinge.z + local.z());
+    }
+
+    /**
+     * ハードポイントの今の位置。可変翼の軸より外側のものは翼と一緒に回る。動くのは位置だけで、
+     * 吊り物は実機の旋回パイロンと同じく前を向いたまま。軸より内側（胴体とグローブ）は動かない。
+     */
+    public Vec3 hardpointAt(int slot, float partialTick) {
+        Vec3 pos = this.getStats().hardpoints().get(slot).pos();
+
+        if (!this.hasSweepWing()) {
+            return pos;
+        }
+
+        for (VehicleShape.Box box : this.getShape().boxes()) {
+            if (box.mount() != VehicleShape.Mount.WING_LEFT && box.mount() != VehicleShape.Mount.WING_RIGHT) {
+                continue;
+            }
+
+            Vec3 hinge = box.hinge();
+
+            if (pos.x * hinge.x > 0.0 && Math.abs(pos.x) > Math.abs(hinge.x)) {
+                return swungPoint(pos, hinge, this.swingOf(box, partialTick));
+            }
+        }
+
+        return pos;
     }
 
     /** その振れを回転として。箱自身の {@code rotation} を組むのとまったく同じ順で組む。 */
@@ -5904,7 +5932,7 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
             return;
         }
 
-        Vec3 where = hardpoints.get(slot).pos();
+        Vec3 where = this.hardpointAt(slot, 1.0F);
         Vec3 centre = this.position().subtract(0.0, this.stanceSink(1.0F), 0.0)
                 .add(Attitude.toWorld(this.attitude, where));
         part.place(centre, pylonBox(where, hardpoints, slot));
