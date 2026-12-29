@@ -1,11 +1,11 @@
 """The flight decks built with kit.py, one function per aircraft.
 
-    python tool/cockpit/specs.py [id ...] [--out DIR]     (default: rewrite the bundled .bbmodel)
+    python dev/tool/cockpit/specs.py [id ...] [--out DIR]     (default: rewrite the bundled .bbmodel)
 
 Each reads the bundled model as committed (git HEAD) when `--from-head` is given, so running a
 spec twice does not stack kits; otherwise it reads the working tree and replaces an earlier
 `flightdeck` bone. The eyes passed to write() only decide which faces get texels of their own;
-seats and eyes in the definition files are set afterwards by tool/seats/place.py, which measures
+seats and eyes in the definition files are set afterwards by dev/tool/seats/place.py, which measures
 the new seats.
 """
 import sys, os, json, subprocess, argparse

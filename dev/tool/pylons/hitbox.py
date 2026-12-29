@@ -5,7 +5,7 @@ Boxes are turned about their centre the way the game turns them for hits and dra
 whose +x is the left wing), which in the file's frame (x right) is Ry(ry) Rx(-rx) Rz(-rz).
 Until 2026-11-04 this copied VapourShape.Extent's rotationYXZ(ry, rx, rz) and so read every
 box with a pitch or a roll mirrored: dihedral as anhedral, 110 stations 3 cm or more off the
-skin, the B-52's wing racks 1.1 under the wing. tool/seats/check_pose.py proves the turn: with
+skin, the B-52's wing racks 1.1 under the wing. dev/tool/seats/check_pose.py proves the turn: with
 it every box lands on the model cube it came from.
 
 Surfaces are sampled as points so a swept, rotated wing is measured by its faces, not by its
@@ -14,7 +14,7 @@ bounding box (the trap written down in what-a-new-machine-needs).
 import json, math, os
 import numpy as np
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 ROOT = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 
 

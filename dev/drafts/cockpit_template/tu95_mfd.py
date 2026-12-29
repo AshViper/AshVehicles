@@ -1,5 +1,5 @@
-"""Tu-95: the pilots' screens as tool/mfd/place.py lays them, the four crew behind the bulkhead on
-the screen cubes tool/cockpit drew for them (place.py misses those: the navigators' upper screens
+"""Tu-95: the pilots' screens as dev/tool/mfd/place.py lays them, the four crew behind the bulkhead on
+the screen cubes dev/tool/cockpit drew for them (place.py misses those: the navigators' upper screens
 are above the eye and there is one per station, and laid on the hitbox they sank 0.05 into the
 board, three screens on one 0.46 cube).
 

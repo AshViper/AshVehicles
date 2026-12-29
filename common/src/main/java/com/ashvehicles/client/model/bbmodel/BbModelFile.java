@@ -155,6 +155,95 @@ public final class BbModelFile {
         return new Geometry(json, meshes);
     }
 
+    /**
+     * そのボーン以下の立方体とメッシュの頂点。Blockbench の画面の空間でブロック単位、静止姿勢。ボーンが
+     * 無ければ空。
+     */
+    public List<float[]> corners(String bone) {
+        List<float[]> found = this.corners(array(this.root, "outliner"), bone);
+
+        return found == null ? List.of() : found;
+    }
+
+    /** {@code nodes} の中からボーンを探し、頂点を {@code nodes} の置かれた空間で返す。{@code bone} が null なら全部。 */
+    @Nullable
+    private List<float[]> corners(JsonArray nodes, @Nullable String bone) {
+        List<float[]> points = null;
+
+        for (JsonElement node : nodes) {
+            if (node.isJsonPrimitive()) {
+                JsonObject element = this.elements.get(node.getAsString());
+
+                if (bone == null && element != null && bool(element, "export", true)) {
+                    points = points == null ? new ArrayList<>() : points;
+                    this.corners(element, points);
+                }
+
+                continue;
+            }
+
+            JsonObject entry = node.getAsJsonObject();
+            JsonObject group = new JsonObject();
+            JsonObject listed = this.groups.get(string(entry, "uuid", ""));
+
+            if (listed != null) {
+                listed.entrySet().forEach(field -> group.add(field.getKey(), field.getValue()));
+            }
+
+            entry.entrySet().forEach(field -> group.add(field.getKey(), field.getValue()));
+
+            boolean here = bone != null && bone.equals(this.names.get(string(group, "uuid", "")));
+            List<float[]> children = this.corners(array(group, "children"), here ? null : bone);
+
+            if (children != null) {
+                points = points == null ? new ArrayList<>() : points;
+                turn(children, floats(group, "origin", 0.0F), floats(group, "rotation", 0.0F), points);
+            }
+        }
+
+        return points;
+    }
+
+    private void corners(JsonObject element, List<float[]> into) {
+        String type = string(element, "type", "cube");
+
+        if ("mesh".equals(type)) {
+            this.faces(element).forEach(face -> {
+                for (float[] p : face.points()) {
+                    into.add(p.clone());
+                }
+            });
+        } else if ("cube".equals(type)) {
+            double[] from = doubles(element, "from");
+            double[] to = doubles(element, "to");
+            double inflate = element.has("inflate") ? element.get("inflate").getAsDouble() : 0.0;
+            List<float[]> box = new ArrayList<>(8);
+
+            for (int i = 0; i < 8; i++) {
+                float[] p = new float[3];
+
+                for (int axis = 0; axis < 3; axis++) {
+                    double side = (i >> axis & 1) == 0 ? Math.min(from[axis], to[axis]) - inflate
+                            : Math.max(from[axis], to[axis]) + inflate;
+                    p[axis] = (float) (side / 16.0);
+                }
+
+                box.add(p);
+            }
+
+            turn(box, floats(element, "origin", 0.0F), floats(element, "rotation", 0.0F), into);
+        }
+    }
+
+    /** ブロック単位の点を、モデル単位の原点の周りに回して足す。 */
+    private static void turn(List<float[]> points, float[] origin, float[] rotation, List<float[]> into) {
+        for (float[] p : points) {
+            float[] q = rotate(p[0] - origin[0] / 16.0F, p[1] - origin[1] / 16.0F, p[2] - origin[2] / 16.0F,
+                    rotation);
+            into.add(new float[] { q[0] + origin[0] / 16.0F, q[1] + origin[1] / 16.0F, q[2] + origin[2] / 16.0F });
+        }
+    }
+
     private void walk(JsonElement node, @Nullable String parent, Map<String, JsonObject> bones, List<Mesh> meshes,
             boolean boxUv) {
         if (node.isJsonPrimitive()) {

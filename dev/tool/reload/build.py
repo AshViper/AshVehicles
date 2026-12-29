@@ -10,7 +10,7 @@ this script makes one copy per gun, stretched in time with the pitch kept
 event is already in ReloadSounds' lookup chain, ahead of reload.default.
 
 What it reads:
-  * tool/reload/source.ogg -- the recording as it was handed over. Kept
+  * dev/tool/reload/source.ogg -- the recording as it was handed over. Kept
     untouched so every copy is made from the original, never from a copy.
   * the vehicle and weapon definitions, to find which guns reload (the same
     rule as ReloadSounds.loads: main gun, not hull.crewed, reload of at
@@ -30,7 +30,7 @@ sound: another tank's reload would play as if inside your own turret.
 Run it again whenever a main gun's rounds_per_second changes, or a new
 vehicle with a slow main gun is added.
 
-Usage: python tool/reload/build.py
+Usage: python dev/tool/reload/build.py
 """
 
 import glob
@@ -40,8 +40,8 @@ import os
 import re
 import subprocess
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SOURCE = os.path.join(ROOT, 'tool', 'reload', 'source.ogg')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+SOURCE = os.path.join(ROOT, 'dev', 'tool', 'reload', 'source.ogg')
 DEFS = os.path.join(ROOT, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles')
 ASSETS = os.path.join(ROOT, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles')
 SOUNDS = os.path.join(ASSETS, 'sounds')

@@ -2,7 +2,7 @@
 
 A cube is interior when its box lies inside the room round a seat, it is not glass, and either it sits in a
 group that is the cockpit (cockpit, cockpit2, Cockpit, cokpit, F-15's bone5) or its most common colour is one
-of the cockpit palettes the earlier repaints used (drafts/paint_lib/aircraft3.py and the 09c08cc rework,
+of the cockpit palettes the earlier repaints used (dev/drafts/paint_lib/aircraft3.py and the 09c08cc rework,
 with the x0.72/x0.8/x1.25 shades they draw panels with). The F-4's cokpit group also holds the canopy
 frame, which is the frame grey and stays.
 """
@@ -78,7 +78,7 @@ KEEP_GROUPS = {'av_8b': ('group7',)}
 EYE_BOXES = {'mig_19s': ((-0.34, 0.34), (-0.95, 0.06), (0.36, 1.27), ('bone', 'bone7', 'bone4', 'bone8'),
                          {26, 31})}     # 26 and 31 are bits of the sill, not of the panel
 
-# The interior the earlier repaints chose, by their own rules (drafts/paint_lib/aircraft3.py, drafts/f_104g/f104.py):
+# The interior the earlier repaints chose, by their own rules (dev/drafts/paint_lib/aircraft3.py, dev/drafts/f_104g/f104.py):
 # the group a cube sits in and its Blockbench placeholder colour.
 MATERIAL = {
     'mig_21mf': lambda e, i, last: last in ('bone29', 'bone30') or (last == 'main' and e.get('color') == 6),

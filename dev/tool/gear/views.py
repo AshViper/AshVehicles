@@ -1,6 +1,6 @@
 """Pictures of each stowed leg against the hitbox: from below, from the front and from the side.
 
-    python tool/gear/views.py OUTDIR id [proposal.json]      (needs matplotlib)
+    python dev/tool/gear/views.py OUTDIR id [proposal.json]      (needs matplotlib)
 
 Boxes are drawn as their outlines in each view, the leg's points green where inside the hull and red where
 they stand out. With a proposal (solve.py --json), a second row shows the proposed angles.

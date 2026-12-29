@@ -1,6 +1,6 @@
 """Top (from below) and front views of the hitbox with the pylon points, one PNG per aircraft.
 
-    python tool/pylons/views.py OUTDIR [id ...]      (needs matplotlib)
+    python dev/tool/pylons/views.py OUTDIR [id ...]      (needs matplotlib)
 """
 import sys, os, json, math
 import numpy as np

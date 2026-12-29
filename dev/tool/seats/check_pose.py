@@ -1,7 +1,7 @@
 """Every hitbox box against the model cube it came from: proves model.py poses the bbmodel the
 way the game does, and that rot_box reads the hitbox the way the game does.
 
-    python tool/seats/check_pose.py [id ...]
+    python dev/tool/seats/check_pose.py [id ...]
 """
 import sys, os, glob
 import numpy as np

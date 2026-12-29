@@ -343,3 +343,45 @@ SPEC['f_35b'] = dict(stations=[
     W(lr('outer'), 4.6),
     P('sensor', 0.0, 1.28),
 ])
+
+# Machines brought in by dev/tool/import: pairs of wing pylons spread over the real span.
+import json as _json, os as _os
+for _id, _s in _json.load(open(_os.path.join(_os.path.dirname(__file__), '..', 'import', 'spec.json'))).items():
+    if _s['update']:
+        continue
+    _half = _s['span'] / 2
+    _count = _s['pairs'] or 0
+    _st = [W(lr('pylon%d' % (i + 1)), round(_half * (0.32 + 0.45 * i / max(1, _count - 1)), 2)) for i in range(_count)]
+    if _s['centre']:
+        _st.append(B('centreline', 0.0, 0.0))
+    if _s['tips']:
+        _st.append(T(lr('tip')))
+    if _s['heli'] and not _count:
+        continue
+    if _st:
+        SPEC[_id] = dict(stations=_st)
+
+# MiG-23: nothing hangs on the swinging panels: fixed glove, under the intakes, centreline.
+SPEC['mig_23'] = dict(stations=[
+    W(lr('pylon1'), 1.6),
+    B(lr('pylon2'), 0.85, 0.0),
+    B('centreline', 0.0, 0.0),
+])
+
+# Me 262: the nacelles sit too low to hang anything under; the inner pair is the fuselage bomb racks.
+SPEC['me_262'] = dict(stations=[B(lr('pylon1'), 0.45, 0.0), W(lr('pylon2'), 4.85)])
+
+# The model swaps of dev/tool/import are drawn enlarged: their stations move out (and back) with the airframe.
+_sizes = _os.path.join(_os.path.dirname(__file__), '..', 'import', 'sizes.json')
+_sizes = _json.load(open(_sizes)) if _os.path.exists(_sizes) else {}
+for _id in ('adfx_02', 'ju_87d', 'p_51', 'yak_9'):
+    for _station in SPEC.get(_id, {}).get('stations', []):
+        for _k in ('x', 'z'):
+            if _k in _station:
+                _station[_k] = round(_station[_k] * _sizes.get(_id, 1.0), 3)
+
+# Ka-52: the stub wings reach about half the rotor's radius; the pairs go on them, not across the disc.
+SPEC['ka_52'] = dict(stations=[W(lr('pylon1'), 1.9), W(lr('pylon2'), 2.8)])
+
+# A-1: at 2.44 one side measures onto the folded-wing hinge fairing and the other does not; the inner pair sits outboard of it.
+SPEC['a_1']['stations'][0]['x'] = 2.8

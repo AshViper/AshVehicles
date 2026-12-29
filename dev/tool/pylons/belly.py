@@ -1,4 +1,4 @@
-"""python tool/pylons/belly.py <id> [step]
+"""python dev/tool/pylons/belly.py <id> [step]
 
 Print a belly map: lowest skin at (x, z) on a grid, x from 0 outwards. '.' = no skin."""
 import sys, os

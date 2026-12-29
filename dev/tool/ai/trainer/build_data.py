@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""ブラウザの学習器（tool/ai/trainer）が読む data.js を、ゲームのコードと定義ファイルから作る。
+"""ブラウザの学習器（dev/tool/ai/trainer）が読む data.js を、ゲームのコードと定義ファイルから作る。
 
-    python tool/ai/trainer/build_data.py
+    python dev/tool/ai/trainer/build_data.py
 
 書き出す物:
 
@@ -20,7 +20,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir))
+ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, os.pardir))
 JAVA = [os.path.join(ROOT, module, "src", "main", "java", "com", "ashvehicles", "ai")
         for module in ("common", "neoforge")]
 DATA = os.path.join(ROOT, "common", "src", "main", "resources", "data", "ashvehicles", "ashvehicles")

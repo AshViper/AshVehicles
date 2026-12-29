@@ -1,5 +1,5 @@
 """Lay the MFDs of machines whose committed screens sat on the old panel afresh on the template's screen cubes,
-with tool/mfd/place.py's own build and splice (the tool keeps a file's committed screens, so they go first).
+with dev/tool/mfd/place.py's own build and splice (the tool keeps a file's committed screens, so they go first).
 
     python remfd.py OUTDIR id ...     /     python remfd.py --apply id ...
 """

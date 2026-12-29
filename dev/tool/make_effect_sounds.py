@@ -6,7 +6,7 @@ a seeker lock just broke, the one that says a target is finished, the siren a
 dive bomber screams with, a powered turret going round, and the handwheel a
 towed gun is laid with.
 
-Read tool/make_engine_sounds.py first. The rate rule there applies here too and
+Read dev/tool/make_engine_sounds.py first. The rate rule there applies here too and
 for the same reason: 32000 Hz, whole seconds, so the Vorbis stage has nothing
 to round and nothing to pad. Four of these loop, but a one-shot that ends
 in encoder padding still ends in a small step, so the rule is kept throughout.
@@ -78,7 +78,7 @@ What the numbers are taken from, rather than chosen by ear:
     file holds one steady note and DiveSoundInstance moves it between 0.7 and
     1.8 of it, which is the same relationship the device itself had.
 
-Usage: python tool/make_effect_sounds.py <output directory>
+Usage: python dev/tool/make_effect_sounds.py <output directory>
 """
 
 import math

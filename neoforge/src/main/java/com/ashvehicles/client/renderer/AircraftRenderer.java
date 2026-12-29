@@ -220,7 +220,8 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
             float yawDegrees, float pitchDegrees) {
         poseStack.pushPose();
         // ハードポイントを測った機体座標系へ入る。半回転はモデル由来だ。ジオメトリは北を向き、機体は機首を +Z
-        // 方向として記述される。
+        // 方向として記述される。沈み込みは模型と同じく姿勢の前にワールドの鉛直で引く（applyRotations）。
+        poseStack.translate(0.0F, -aircraft.stanceSink(partialTick), 0.0F);
         poseStack.mulPose(aircraft.getAttitude(partialTick));
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.translate(at.x, at.y, -at.z);
@@ -298,10 +299,7 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
      * ない。姿勢の後（{@code applyBodyMotion}）に置くと機体軸で効いてしまい、傾いた分だけ描かれる模型と
      * 箱がずれる。
      *
-     * <p><b>脚の出方に比例させる。</b>「今この瞬間に接地しているか」を訊く必要は無い——脚を上げた機体には
-     * 車輪の高さを合わせるべき地面がそもそも無いし、空中で機体が 0.3 ブロック下にあることは誰にも見えない。
-     * 脚の作動量は描画のために既に同期・補間されているので、新しい状態を1つも増やさずに、格納と同じ時間を
-     * かけて滑らかに抜ける。
+     * <p>脚の格納では沈み込みを変えない（{@link AircraftEntity#stanceSink}）。
      *
      * <p>{@code ground_stance} を書かない機体（同梱の27機すべて）ではここは丸ごと素通りする。
      */

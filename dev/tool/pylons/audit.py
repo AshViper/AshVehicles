@@ -1,7 +1,7 @@
 """Check a set of definitions: rack top on the skin, pods under it, stores clear of the airframe,
 of each other and of the ground, pairs mirrored.
 
-    python tool/pylons/audit.py common/src/main/resources/data/ashvehicles/ashvehicles/aircraft [id ...]
+    python dev/tool/pylons/audit.py common/src/main/resources/data/ashvehicles/ashvehicles/aircraft [id ...]
 
 "ground" counts a 0.5-deep store, so a centreline that only ever carries a slim missile or
 sits on a low airframe (F-104G, Typhoon) shows up there without being wrong.

@@ -1,6 +1,6 @@
 """How much of each stowed gear leg and closed door sits outside the hitbox.
 
-    python tool/gear/audit.py [id ...]
+    python dev/tool/gear/audit.py [id ...]
 
 For every animated bone of `gear_up`, at its last frame: the share of its surface inside the union of the
 aircraft's hitbox boxes, and how far the worst points stand out (blocks). Boxes made from the gear's own cubes are

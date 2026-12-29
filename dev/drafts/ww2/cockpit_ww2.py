@@ -4,7 +4,7 @@ the twelve jets: the old interior (the shared seat group 'bone5') goes, one copy
 rectangles of the sheet and recoloured to a wartime interior, and every screen cube becomes round gauges.
 
 Differences from transplant.py:
-  * the eye is the working tree's (tool/seats moved these seats after HEAD), front seat only: the Ju-87's
+  * the eye is the working tree's (dev/tool/seats moved these seats after HEAD), front seat only: the Ju-87's
     rear gunner faces aft and gets no panel;
   * where the fuselage is narrower than the template (the Yak), the copy is squeezed across (x only) so its
     walls stay inside the skin, by `squeeze`;

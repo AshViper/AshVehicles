@@ -1,6 +1,6 @@
 """Cross-sections of the cockpit with the crew drawn in: one PNG per aircraft.
 
-    python tool/seats/views.py OUTDIR [id ...] [--file DIR]   (needs matplotlib)
+    python dev/tool/seats/views.py OUTDIR [id ...] [--file DIR]   (needs matplotlib)
 
 Left: a slice along the seat's x (side view). Right: a slice across at the head (front view).
 Model cubes are cut by the plane, so a curved canopy built of turned slabs shows as its outline,

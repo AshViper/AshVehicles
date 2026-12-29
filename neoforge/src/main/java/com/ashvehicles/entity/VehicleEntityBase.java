@@ -321,6 +321,10 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
      */
     private int wreckLifetime = WRECK_LIFETIME;
     private boolean wasFalling;
+    /** 空中で全損して、爆発を着地まで持ち越しているか。サーバーのみ。 */
+    private boolean burstPending;
+    private Vec3 wreckLastPos;
+    private int wreckStill;
     private double fallSpeed;
 
     /** 名前。変わることは無い。エンティティの型は生成時に決まるので。 */
@@ -459,6 +463,12 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
             return;
         }
 
+        if (this.burstPending) {
+            this.fallToBurst(level);
+
+            return;
+        }
+
         // getVelocity() ではなく deltaMovement を使う。これはこの tick に機体が動く前に走り、物理を回して
         // いる側の getVelocity() は「どこまで進んだか」から測るので、tick のこの時点では毎回ゼロになる。
         // ここで delta が持っているのは前 tick が残した値で、それがまさに残骸の落ち方。
@@ -489,6 +499,28 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
 
         WreckEffects.burn(level, this.position(), this.getAttitude(), this.wreckAge, velocity, reach,
                 this.getShape().boxes());
+    }
+
+    /** 着地するまではエンジンだけが燃え、着いた所で全体が爆発する。 */
+    private void fallToBurst(ServerLevel level) {
+        // 操縦者のいる残骸は deltaMovement がサーバーで古いので、動きは位置の差から読む。
+        Vec3 moved = this.wreckLastPos == null ? Vec3.ZERO : this.position().subtract(this.wreckLastPos);
+        this.wreckLastPos = this.position();
+        // 箱の角で寝て接地の判定を外した残骸も、1秒動かなければ着いたことにする。
+        this.wreckStill = moved.lengthSqr() < 1.0E-4 ? this.wreckStill + 1 : 0;
+
+        if (this.wreckHasComeToRest() || this.wreckStill >= 20) {
+            this.burstPending = false;
+            this.burst(level);
+
+            return;
+        }
+
+        if (this.wreckAge > WRECK_HOLD && this.isVehicle()) {
+            this.ejectPassengers();
+        }
+
+        WreckEffects.engineFire(level, this.damageControl.engineBay(), moved, this.reach());
     }
 
     /**
@@ -1621,8 +1653,24 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
             this.ejectPassengers();
         }
 
+        // onWrecked が墜落の印を消すので、その前に訊く。
+        boolean now = this.burstsNow();
         this.onWrecked();
 
+        if (now) {
+            this.burst(level);
+        } else {
+            this.burstPending = true;
+        }
+    }
+
+    /** 全損したその場で爆発するか。偽なら着地まで持ち越す（空中の航空機）。 */
+    protected boolean burstsNow() {
+        return true;
+    }
+
+    /** 機体全体の爆発。 */
+    protected void burst(ServerLevel level) {
         // 車輪や履帯にある原点から少しずらす。爆発するのは機体であって、その下の地面ではない。
         double reach = this.reach();
         Vec3 pos = this.position().add(0.0, reach * 0.15, 0.0);
@@ -2174,7 +2222,9 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         Quaternionf attitude = this.getAttitude();
         Vec3 drop = passenger.getVehicleAttachmentPoint(this);
 
-        return Attitude.toWorld(attitude, offset).add(drop).subtract(Attitude.toWorld(attitude, drop));
+        // 原点が沈む機体（尾輪式・胴体着陸）は、乗員も模型と一緒に下げる。
+        return this.bodyOrigin(1.0F).subtract(this.position())
+                .add(Attitude.toWorld(attitude, offset)).add(drop).subtract(Attitude.toWorld(attitude, drop));
     }
 
     /**
@@ -2618,6 +2668,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
     protected void readAdditionalSaveData(CompoundTag tag) {
         this.towing = tag.hasUUID("Towing") ? tag.getUUID("Towing") : null;
         this.setWrecked(tag.getBoolean("Wrecked"));
+        this.burstPending = tag.getBoolean("BurstPending");
         this.wreckAge = tag.getInt("WreckAge");
         // 期限を持つ前に保存された残骸は5分のまま。
         this.wreckLifetime = tag.contains("WreckLifetime") ? tag.getInt("WreckLifetime") : WRECK_LIFETIME;
@@ -2644,6 +2695,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
             tag.putUUID("Towing", this.towing);
         }
         tag.putBoolean("Wrecked", this.isWrecked());
+        tag.putBoolean("BurstPending", this.burstPending);
         tag.putInt("WreckAge", this.wreckAge);
         tag.putInt("WreckLifetime", this.wreckLifetime);
         tag.putFloat("Fuel", this.getFuel());

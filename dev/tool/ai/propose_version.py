@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """次に試す AI の版の候補を作る。基にする版のパラメータを少しずつ揺らして versions/<名前>.json に書く。
 
-    python tool/ai/propose_version.py --base rule_v1 --name rule_v2
+    python dev/tool/ai/propose_version.py --base rule_v1 --name rule_v2
                                       [--sigma 0.1] [--seed 1] [--only policy.,profile.] [--root <フォルダ>] [--force]
 
 基にするパラメータは versions/<base>.json、無ければ exports/<base>.json から読む。組み込みの rule_v1 は
@@ -14,10 +14,10 @@ min_dwell は整数に丸める。0 の値は揺れない（掛け算なので�
 強化学習ではない。ゲームの中では推論（版のパラメータで判断すること）しかしない。回し方:
 
     /tdm ai versions export rule_v1
-    python tool/ai/propose_version.py --base rule_v1 --name rule_v2
+    python dev/tool/ai/propose_version.py --base rule_v1 --name rule_v2
     /tdm ai versions reload
     /tdm ai selfplay start 40 rule_v2 rule_v1
-    python tool/ai/evaluate.py --challenger rule_v2 --champion rule_v1
+    python dev/tool/ai/evaluate.py --challenger rule_v2 --champion rule_v1
     /tdm ai promote rule_v2
 """
 import argparse
@@ -30,7 +30,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, "run", "ashvehicles_ai"))
+DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, "run", "ashvehicles_ai"))
 NAME = re.compile(r"^[a-z0-9_.\-]{1,48}$")
 BUILT_IN = "rule_v1"
 

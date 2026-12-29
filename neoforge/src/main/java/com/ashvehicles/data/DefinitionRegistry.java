@@ -5,12 +5,15 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.aircraft.AircraftDefinition;
+import com.ashvehicles.client.model.bbmodel.BbModelFile;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
@@ -137,6 +140,7 @@ public final class DefinitionRegistry<T> {
         if (this.builtIn == null) {
             this.builtIn = BuiltInFiles.read(this.directory, this.legacyDirectory, this.codec, this.what,
                     this.legacyNamespaces);
+            this.builtIn.replaceAll(DefinitionRegistry::finished);
         }
 
         return this.builtIn;
@@ -174,13 +178,32 @@ public final class DefinitionRegistry<T> {
         this.active = Collections.unmodifiableMap(values);
     }
 
+    /** 模型ごとに一度だけ読む。模型は起動中に差し替わらない。 */
+    private static final Map<ResourceLocation, Optional<BbModelFile>> MODELS = new ConcurrentHashMap<>();
+
+    /** ファイルに書かれていない、模型から決まる値を足す。今は尾輪式の機首上げだけ。 */
+    @SuppressWarnings("unchecked")
+    private static <V> V finished(ResourceLocation id, V value) {
+        if (!(value instanceof AircraftDefinition aircraft)) {
+            return value;
+        }
+
+        return (V) MODELS.computeIfAbsent(id, DefinitionRegistry::model).map(aircraft::standingOn).orElse(aircraft);
+    }
+
+    private static Optional<BbModelFile> model(ResourceLocation id) {
+        String path = "bbmodel/entity/" + id.getPath() + ".bbmodel";
+
+        return Optional.ofNullable(BuiltInFiles.asset(id.getNamespace(), path)).map(json -> new BbModelFile(json, path));
+    }
+
     /** ディレクトリ1つ分の JSON を読む。解析できない物はログに出して飛ばす。 */
     private void load(Map<ResourceLocation, JsonElement> files) {
         Map<ResourceLocation, T> loaded = new LinkedHashMap<>();
 
         files.forEach((id, json) -> this.codec.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(error -> AshVehicles.LOGGER.error("Cannot read {} {}: {}", this.what, id, error))
-                .ifPresent(value -> loaded.put(id, value)));
+                .ifPresent(value -> loaded.put(id, finished(id, value))));
 
         AshVehicles.LOGGER.info("Loaded {} {}: {}", loaded.size(), this.what, loaded.keySet());
 

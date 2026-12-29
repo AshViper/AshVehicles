@@ -1,6 +1,6 @@
 """Search the stowed angle of each gear leg so that it is hidden inside the hitbox.
 
-    python tool/gear/solve.py [--json OUT] [id ...]
+    python dev/tool/gear/solve.py [--json OUT] [id ...]
 
 A leg keeps the axis and the direction it folds today (memory geckolib-gear-animation: the nose-gear X sign copies
 whether the real leg folds forward or aft, and must not be guessed). What is searched is how far it turns and a

@@ -2,7 +2,7 @@
 """Which NeoForge 1.21.1 sources already compile for another version, and what still stops the rest.
 
     gradlew :<forge|neoforge26>:writeClasspath :<forge|neoforge26>:createMinecraftArtifacts
-    python tool/port.py <forge|neoforge26>     # rewrites <target>/ported.txt, prints the error summary
+    python dev/tool/port.py <forge|neoforge26>     # rewrites <target>/ported.txt, prints the error summary
 
 Applies <target>/rewrites.txt to common/ and neoforge/, lets <target>/overrides replace whole files, and
 drops files with errors until javac accepts the rest (<target>/src is always compiled). The full error list is
@@ -10,7 +10,7 @@ left in build/<target>-port/errors.txt.
 """
 import collections, glob, os, re, shutil, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TARGET = sys.argv[1] if len(sys.argv) > 1 else "forge"
 # 26.1 cannot take all of common/ either, so its list names those files too.
 PORTED = ("neoforge", "override") + (("common",) if TARGET == "neoforge26" else ())

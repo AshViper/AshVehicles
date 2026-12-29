@@ -5,8 +5,8 @@
 Blockbench で開ける bbmodel を組み直す。座標の約束はゲーム側の BbModelFile の逆: x にかかる物だけ符号を返し、
 面 UV は up と down だけ半回転して書く。
 
-    python tool/geo_to_bbmodel.py                      # 同梱の全模型を assets/ashvehicles/bbmodel/ へ
-    python tool/geo_to_bbmodel.py <assets/<ns> の場所>   # 別の名前空間（コンテンツパック）を
+    python dev/tool/geo_to_bbmodel.py                      # 同梱の全模型を assets/ashvehicles/bbmodel/ へ
+    python dev/tool/geo_to_bbmodel.py <assets/<ns> の場所>   # 別の名前空間（コンテンツパック）を
 """
 
 import base64
@@ -16,7 +16,7 @@ import sys
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_ASSETS = ROOT / "common/src/main/resources/assets/ashvehicles"
 FACES = ("north", "east", "south", "west", "up", "down")
 

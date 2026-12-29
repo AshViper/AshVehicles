@@ -1,6 +1,6 @@
 """Checks the seats and eyes written in the definition files (or in a folder of drafts).
 
-    python tool/seats/audit.py [--file DIR] [id ...]
+    python dev/tool/seats/audit.py [--file DIR] [id ...]
 
 Per seat: how far the head top is under what closes the cockpit over it (negative: through
 it), how close the eye is to any surface of the model (the near plane is 0.05), how much of the

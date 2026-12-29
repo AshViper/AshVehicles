@@ -1,6 +1,6 @@
 const fs=require("fs"),vm=require("vm");
 const root="F:/Java/AshVehicles/";
-const html=fs.readFileSync(root+"tool/vehicle-editor.html","utf8");
+const html=fs.readFileSync(root+"dev/tool/vehicle-editor.html","utf8");
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function proxy(){const f=function(){};return new Proxy(f,{get(t,k){if(k===Symbol.iterator)return function*(){};if(k===Symbol.toPrimitive)return h=>h==="number"?0:"";if(typeof k==="symbol")return undefined;return proxy();},set(){return true;},apply(){return proxy();},construct(){return proxy();}});}
 const byId={out:{value:"",dataset:{}}};

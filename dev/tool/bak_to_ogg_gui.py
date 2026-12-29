@@ -1,6 +1,6 @@
 """Window for bak_to_ogg.py: convert, listen, and save the sounds you want.
 
-    python tool/bak_to_ogg_gui.py      (or double-click with pythonw)
+    python dev/tool/bak_to_ogg_gui.py      (or double-click with pythonw)
 
 Conversions go into a work folder first. The result list plays a sound on
 double-click (ffplay) and saves the selected ones (Ctrl/Shift for several)

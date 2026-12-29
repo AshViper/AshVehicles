@@ -9,7 +9,7 @@ Coordinates (memory geo-coordinates-to-aircraft-axes, bbmodel-files-stand-in-for
 import json, math, os
 import numpy as np
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 BBMODEL = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 AIRCRAFT = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 
@@ -220,8 +220,8 @@ def box_turn(rx, ry, rz):
     mod's inner frame, whose +X is left. Mirrored into the file's frame that is Ry(ry) . Rx(-rx) . Rz(-rz).
     Checked against the cubes the raw boxes were made from: every turned cube's corners land on its box's corners
     (F-16, median 0.0007 blocks). VapourShape.Extent turns with rotationYXZ(ry, rx, rz), which has the x and z
-    signs the other way round (harmless there: it only keeps the bounding box). tool/pylons/hitbox.rot_box,
-    tool/seats/model.rot_box and tool/mfd/frame.rot_box are this same matrix (hitbox.py was fixed 2026-11-04).
+    signs the other way round (harmless there: it only keeps the bounding box). dev/tool/pylons/hitbox.rot_box,
+    dev/tool/seats/model.rot_box and dev/tool/mfd/frame.rot_box are this same matrix (hitbox.py was fixed 2026-11-04).
     """
     rx, ry, rz = math.radians(-rx), math.radians(ry), math.radians(-rz)
     cx, sx = math.cos(rx), math.sin(rx)

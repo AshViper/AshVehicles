@@ -3,8 +3,8 @@
 Writes the Type 81 short-range SAM from the one description below: the launcher's definition, its
 missile, the recipe, the language lines and both bbmodels (cubes and an embedded texture).
 
-    python tool/type81/build.py                # write everything
-    python tool/type81/build.py --views OUT    # also draw the launcher's front and side to OUT (a png)
+    python dev/tool/type81/build.py                # write everything
+    python dev/tool/type81/build.py --views OUT    # also draw the launcher's front and side to OUT (a png)
 
 Model units are Blockbench pixels (1/16 block) at scale 1, so a metre is a block. The nose points to
 -z in the file with no half turn on the root, as ciws_phalanx does, so a point in the definition is
@@ -19,7 +19,7 @@ import uuid
 
 from PIL import Image, ImageDraw
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 DATA = os.path.join(ROOT, "common", "src", "main", "resources", "data", "ashvehicles")
 ASSETS = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles")
 

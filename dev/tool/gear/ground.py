@@ -1,6 +1,6 @@
 """Put every wheel on the ground with the gear down.
 
-    python tool/gear/ground.py [--apply] [id ...]
+    python dev/tool/gear/ground.py [--apply] [id ...]
 
 The entity's feet are machine y = 0 and the model is drawn from its own y = 0, so a wheel whose lowest point is
 above 0 floats and one below sinks. Taildraggers are measured after their ground_stance tilt and sink.

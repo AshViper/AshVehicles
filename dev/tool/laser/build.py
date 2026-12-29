@@ -12,9 +12,9 @@ lines and sounds.json are hand-written; this only makes what is generated.
 
 Models follow the shipped stores: no root rotation, nose (the emitter) toward -Z, pixels.
 
-    python tool/laser/build.py            # write everything
-    python tool/laser/build.py --sounds   # only the sounds
-    python tool/laser/build.py --models   # only the models
+    python dev/tool/laser/build.py            # write everything
+    python dev/tool/laser/build.py --sounds   # only the sounds
+    python dev/tool/laser/build.py --models   # only the models
 """
 import argparse
 import base64
@@ -29,7 +29,7 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 ASSETS = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles")
 
 # ---------------------------------------------------------------------------------------------------

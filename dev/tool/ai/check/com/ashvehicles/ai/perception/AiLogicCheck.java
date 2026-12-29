@@ -51,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * 戦闘 AI の、世界に触れない部分の合成データの試験。{@code python tool/ai/check/run_checks.py} が回す。
+ * 戦闘 AI の、世界に触れない部分の合成データの試験。{@code python dev/tool/ai/check/run_checks.py} が回す。
  *
  * <p><b>ゲームを起動しない。</b> 方針（{@code RuleBasedPolicy}）・拠点の点数・脅威マップの視界解析と記憶・
  * 高さ地図の射線・版の読み書きと既定値の集め方・統計・可視化パケットの往復・特徴量の並び・砲の据え方の幾何を、作った数字で確かめる。

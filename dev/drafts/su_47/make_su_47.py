@@ -1,6 +1,6 @@
 """Su-47 Berkut の下書き。MOD には入れない。
 
-    python drafts/su_47/make_su_47.py
+    python dev/drafts/su_47/make_su_47.py
 
 を回すと、この横に次を書く:
 

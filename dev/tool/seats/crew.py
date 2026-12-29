@@ -71,7 +71,7 @@ SPEC = {
               dict(role=C, eye=[0.0, 2.6, 4.453],
                    note='CPG in front; works the M230 (stations seat 1). Eye as placed by hand: the CPG '
                         'looks into the sight, and at the design-eye 2.69 the three screens no longer fit '
-                        'the panel under it (tool/mfd)')],
+                        'the panel under it (dev/tool/mfd)')],
     'rah_66': [dict(role=P, z=3.45, note='pilot in front, as built (the file had him behind)'),
                dict(role=C, z=2.3, note='WSO behind; works the 20 mm (stations seat 1)')],
     'ju_87d': [dict(role=P), dict(role=B, y=1.75, note='radio operator / rear gunner, facing aft, on a seat the model does not have (1.95 before the 0.2 rider lift)')],
@@ -81,16 +81,16 @@ SPEC = {
               dict(role=C, x=0.30)],
     'b_1': [dict(role=P, x=-0.35, note='aircraft commander front left (the file had the right seat)'),
             dict(role=C, x=0.35, note='co-pilot, right seat (the model always had it; the file had no seat there)'),
-            dict(role=B, x=-0.45, z=13.4, note='offensive systems officer, aft station behind the bulkhead (tool/cockpit)'),
+            dict(role=B, x=-0.45, z=13.4, note='offensive systems officer, aft station behind the bulkhead (dev/tool/cockpit)'),
             dict(role=B, x=0.45, z=13.4, note='defensive systems officer, aft station')],
-    'b_2': [dict(role=P, x=-0.5, note='on the tool/cockpit seats at +-0.5 (the model had -0.47 / +0.54)'),
+    'b_2': [dict(role=P, x=-0.5, note='on the dev/tool/cockpit seats at +-0.5 (the model had -0.47 / +0.54)'),
             dict(role=C, x=0.5, note='mission commander, right seat')],
-    'b_21': [dict(role=P, x=-0.6, z=4.215, note='tool/cockpit seats at +-0.6, back face z 4.08: in from +-0.81 and aft, '
+    'b_21': [dict(role=P, x=-0.6, z=4.215, note='dev/tool/cockpit seats at +-0.6, back face z 4.08: in from +-0.81 and aft, '
                                                   'where the windscreen is high enough to look over the nose bar (top 2.98)'),
              dict(role=C, x=0.6, z=4.215)],
     'b-52': [dict(role=P)],
     'tu_95': [dict(role=P), dict(role=C, note='co-pilot, right seat'),
-              dict(role=B, x=-0.5, z=15.135, note='navigator, behind the flight deck bulkhead at a dial board (tool/cockpit)'),
+              dict(role=B, x=-0.5, z=15.135, note='navigator, behind the flight deck bulkhead at a dial board (dev/tool/cockpit)'),
               dict(role=B, x=0.5, z=15.135, note='navigator-operator'),
               dict(role=B, x=-0.5, z=13.885, note='flight engineer, second row at the desk'),
               dict(role=B, x=0.5, z=13.885, note='radio operator / gunner (the tail turret is worked from here in the MS)')],
@@ -105,7 +105,7 @@ SPEC = {
     'mh_60m': [dict(role=P, x=-0.66, note='left seat, as the screen given to seat 0 is; the pans are at +-0.66'),
                dict(role=C, x=0.66)] + [dict(role=B)] * 8,
     # the aircraft commander takes the right seat in the German CH-53G. Both cockpit seats carry the F-22
-    # template (drafts/ch_53g/cockpit_ch53.py) placed on these eyes: do not re-run place.py on them (its canopy
+    # template (dev/drafts/ch_53g/cockpit_ch53.py) placed on these eyes: do not re-run place.py on them (its canopy
     # rays hit the template's headrest, memory cockpits-are-the-f22-template-at-real-size)
     'ch_53g': [dict(role=P, x=0.558, note='right seat, aircraft commander'),
                dict(role=C, x=-0.558, note='left seat, co-pilot'),
@@ -116,3 +116,9 @@ SPEC = {
     'mq_9': [],
     'x_47b': [],
 }
+
+# Machines brought in by dev/tool/import: seats as dev/tool/import/build.py guessed them, measured by place.py.
+import json as _json, os as _os
+for _id, _s in _json.load(open(_os.path.join(_os.path.dirname(__file__), '..', 'import', 'spec.json'))).items():
+    if not _s['update']:
+        SPEC[_id] = [dict(role=P)] + [dict(role=C)] * (_s['seats'] - 1) + ([dict(role=B)] * 12 if _id == 'ch_47' else [])

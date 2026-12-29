@@ -66,7 +66,7 @@ you leave it at is the width it opens at next time.
 種類を見分けるための色なのでそのままです。パネルとビューの境界はドラッグで幅を変えられます（ダブルクリックで既定に戻ります）。
 
 *(It supersedes `hitbox-editor.html`, which did the boxes and the pylons for aircraft only. That
-file is still in the history if you want it: `git show cf0ee44:tool/hitbox-editor.html`.)*
+file is still in the history if you want it: `git show cf0ee44:dev/tool/hitbox-editor.html`.)*
 
 ### Using it
 

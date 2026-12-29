@@ -1,8 +1,8 @@
 """Paint each aircraft's three liveries from its own model and texture.
 
-    python tool/livery/build.py                 # every aircraft
-    python tool/livery/build.py su_30sm f_22    # some
-    python tool/livery/build.py --views su_30sm # also draw drafts/liveries/<id>.png to look at
+    python dev/tool/livery/build.py                 # every aircraft
+    python dev/tool/livery/build.py su_30sm f_22    # some
+    python dev/tool/livery/build.py --views su_30sm # also draw dev/drafts/liveries/<id>.png to look at
 
 Writes common/src/main/resources/assets/ashvehicles/textures/entity/<id>/<livery>.png -- the files client/Liveries
 finds. Each is the bundled texture (embedded in the bbmodel) repainted where the outside of the airframe is,
@@ -35,12 +35,12 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bb  # noqa: E402
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 RES = os.path.join(ROOT, 'common', 'src', 'main', 'resources')
 DEFS = os.path.join(RES, 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 MODELS = os.path.join(RES, 'assets', 'ashvehicles', 'bbmodel')
 OUT = os.path.join(RES, 'assets', 'ashvehicles', 'textures', 'entity')
-VIEWS = os.path.join(ROOT, 'drafts', 'liveries')
+VIEWS = os.path.join(ROOT, 'dev', 'drafts', 'liveries')
 
 KEEP_BONES = re.compile(r'(?i)^(cockpit\d*|cokpit|cockpitinterior\d*|flightdeck|stick\d*|canopy\d*|glass\d*'
                         r'|cockpithatch\d*|seat.*|pilot.*)$')

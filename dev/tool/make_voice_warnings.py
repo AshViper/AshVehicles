@@ -3,13 +3,13 @@
 本物の録音ができるまでの代役。パックが同じイベント名（ashvehicles:voice.<name>）で録音を差し込めば
 そちらが勝つ。ここで作るのは一発物なので、ループの継ぎ目の問題（長さを 256 の倍数に）は無い。
 
-    python tool/make_voice_warnings.py
+    python dev/tool/make_voice_warnings.py
 """
 import os
 import subprocess
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles", "sounds")
 
 # ファイル名 -> 読み上げる文

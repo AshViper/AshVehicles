@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """試合を重ねて AI が覚えた地図（ai/learning/MapMemory）を画像にする。
 
-    python tool/ai/map_memory.py <ワールド>/ashvehicles_ai/map_memory/minecraft/overworld.json --out map.png
+    python dev/tool/ai/map_memory.py <ワールド>/ashvehicles_ai/map_memory/minecraft/overworld.json --out map.png
         [--centre X Z --radius ブロック] [--scale 画素] [--mark X Z ...]
 
 1マス（4×4 ブロック）が1つの四角で、北（-Z）が上。

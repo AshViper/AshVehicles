@@ -213,7 +213,7 @@ Su-30SM を塗り直したときの規則で、**この 6 機の内装は外板�
 - キャノピーのガラスは、どの機体もアルファ 0 に淡い水色 `#D2F7FF` の反射の点。Su-57 のガラスは厚さ 0 の板（`group10`・`group2`）で、上下の面がほぼ透明になっているのはそのため
 
 **雛形を据え直した 12 機（2026-11-05）。** F-100D・F-104G・F-117A・F-15C・F-16C・F-2A・F-4E・MiG-19S・MiG-21MF・Su-27・Su-30SM・AV-8B は、
-古い内装（4 画素/単位で描き込んだ物を含む）を外して、F-22 の `cockpit` を**実寸で**据え直した（`drafts/cockpit_template/transplant.py`）。
+古い内装（4 画素/単位で描き込んだ物を含む）を外して、F-22 の `cockpit` を**実寸で**据え直した（`dev/drafts/cockpit_template/transplant.py`）。
 模型の単位は `0.67 / model.scale` 倍。それまでの雛形は模型の単位のまま写してあり、縮尺の違う機体では実寸が 1.1〜1.2 倍になっていた。
 置き場所は設計眼に対して F-22 と同じ。複座の後席は、計器盤の奥行きを前席の背もたれの手前で切る（`cockpit2`、子は `stick2` `throttle2`）。
 画素は F-22 の物をそのまま写し、色だけを置き換える:
@@ -228,7 +228,7 @@ Su-30SM を塗り直したときの規則で、**この 6 機の内装は外板�
   丸い計器にするなら、3×3 画素の繰り返し: 地 `#141618`、輪 `#5E6266`、中央の針 `#D9D9D2`（`transplant.py` の `gauges=True`）。
   輪を明るくする（`#CFD3D0`）と市松模様に見えた
 - 4 画素/単位で詰め直して描いていたのは、雛形の形が無い機体だった。形のある雛形を入れたので、この 12 機の内装も 1 画素/単位に戻った
-- **大戦機 3 機（Yak-9U・P-51D・Ju-87D）も雛形にした**（2026-11-05、`drafts/ww2/cockpit_ww2.py`）。4 画素/単位で描いた内装（座席の市松、
+- **大戦機 3 機（Yak-9U・P-51D・Ju-87D）も雛形にした**（2026-11-05、`dev/drafts/ww2/cockpit_ww2.py`）。4 画素/単位で描いた内装（座席の市松、
   計器の列）はユーザーに好まれなかった。画面キューブは全部丸い計器。胴体が雛形より細いので、横方向（x）だけを詰める
   （床から敷居までの高さで 0.67〜0.80、はみ出す部品は単独でさらに詰める）。Ju-87D は模型自身の計器盤（MBody の傾いた板）が
   雛形の盤を隠したので外した。配色:
@@ -278,7 +278,7 @@ Su-30SM を塗り直したときの規則で、**この 6 機の内装は外板�
 | 平面形の縁の明るい帯 | `#E2E6E9`（暗い塗装では `#7C838B`） | | |
 
 大戦機 3 機（Yak-9U・P-51D・Ju-87D）は同じ雛形の模型（座席 `bone5`、56 キューブのプロペラ、回したキューブの組のタイヤ）で、
-`drafts/ww2/paint_ww2.py` が 1 本で塗る。キャノピーは厚さ 0 の板。枠は機体ごと（Yak はフードの輪 2 本と風防、P-51D は風防とシルだけ、
+`dev/drafts/ww2/paint_ww2.py` が 1 本で塗る。キャノピーは厚さ 0 の板。枠は機体ごと（Yak はフードの輪 2 本と風防、P-51D は風防とシルだけ、
 Ju-87 は温室なので 9 単位おきの枠）。ドイツの機体コードは**両側とも左から右に読む**ので、部隊記号（S2）は左側では十字の前、右側では十字の後ろ。
 細い板を何枚も重ねた尾翼（P-51D）と角度の違う帯を並べた後部胴体には文字を置かない（重なって二重に見えた／崩れた）。
 
@@ -293,7 +293,7 @@ Ju-87 は温室なので 9 単位おきの枠）。ドイツの機体コード�
 - 画風は 4.1〜4.4 と同じ（ドット絵のパネル、1 画素の線）。塗装の種類の例: 全面単色（暗灰の Su-30SM）、2〜3 色の迷彩（青灰の破片迷彩）、地色＋差し色（翼端・尾翼の先・カナードだけ橙）。レドームは白・明灰のまま、国籍標識と機番は残すのが基本
 - 画面に出す名前は言語ファイルの `livery.<名前空間>.<機体id>.<塗装名>`、無ければ機体を問わない `livery.ashvehicles.<塗装名>`、それも無ければファイル名
 - 絵を持っていないクライアントには標準の絵で見える（選んだ塗装の名前だけが同期される）
-- 同梱の 3 種（`dark` `splinter` `ace`）は `tool/livery/build.py` が模型から書いた物。手で描き直した png で置き換えてよいが、build.py を回し直すと上書きされるので、手描きは別の塗装名にする
+- 同梱の 3 種（`dark` `splinter` `ace`）は `dev/tool/livery/build.py` が模型から書いた物。手で描き直した png で置き換えてよいが、build.py を回し直すと上書きされるので、手描きは別の塗装名にする
 
 ---
 
@@ -303,7 +303,7 @@ Ju-87 は温室なので 9 単位おきの枠）。ドイツの機体コード�
 
 ### 5.1 道具
 
-`drafts/paint_lib/`（**git 管理外**。ユーザーの作業コピーにだけある）:
+`dev/drafts/paint_lib/`（**git 管理外**。ユーザーの作業コピーにだけある）:
 
 | ファイル | 中身 |
 |---|---|
@@ -312,10 +312,10 @@ Ju-87 は温室なので 9 単位おきの枠）。ドイツの機体コード�
 | `house2.py` | 4.3 の癖を実装した `Painter`（平面形の距離マップから縁の帯と内側の線、翼と胴体の区切り、リベット、小物、舵面の縁取り） |
 | `aircraft3.py` | デカールの置き方（`side_decal` `fin_decal` `wing_decal`）、コックピットの配色（`US_COCKPIT` `SOVIET_COCKPIT`）、MiG-21・MiG-19・F-100 の設定 |
 
-1 機ぶんの設定例: `drafts/f_104g/f104.py`、`drafts/av_8b/paint_av8b.py`、`drafts/tu_95/paint_tu95.py`。
+1 機ぶんの設定例: `dev/drafts/f_104g/f104.py`、`dev/drafts/av_8b/paint_av8b.py`、`dev/drafts/tu_95/paint_tu95.py`。
 
 ```
-python drafts/av_8b/paint_av8b.py <入力.bbmodel> <出力.bbmodel> <シート.png>
+python dev/drafts/av_8b/paint_av8b.py <入力.bbmodel> <出力.bbmodel> <シート.png>
 ```
 
 道具が無い環境では 2.4・2.5 の式と以下の手順で同じことを書けばよい（必要なのは numpy と Pillow）。
@@ -437,7 +437,7 @@ print('半透明の画素', int(((a[..., 3] > 0) & (a[..., 3] < 255)).sum()))
 ## 8. 参考
 
 - コード: `common/src/main/java/com/ashvehicles/client/model/bbmodel/BbModelFile.java`（UV 寸法・box UV・面の向き）、`BbModels.java`（テクスチャの登録）、`client/renderer/AircraftRenderer.java`（描画型）
-- ブラウザのエディタ `tool/vehicle-editor.html` で bbmodel をテクスチャ付きで見られる
+- ブラウザのエディタ `dev/tool/vehicle-editor.html` で bbmodel をテクスチャ付きで見られる
 - 詳しい経緯（ユーザーの記憶ノート。リポジトリの外 `C:\Users\nagis\.claude\projects\F--Java-AshVehicles\memory\`）:
   `textures-are-pixel-art-panels`（画風の決定と経緯）、`mipmaps-must-stay-cutout`、`geckolib-mirror-is-two-separate-things`、
   `bbmodel-files-stand-in-for-geo-texture-and-animation`、`geo-coordinates-to-aircraft-axes`、`model-side-names-are-unreliable`、

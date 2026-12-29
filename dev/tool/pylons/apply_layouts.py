@@ -1,7 +1,7 @@
 """Rebuild the external stations of aircraft from their hitbox and the real station layout.
 
-    python tool/pylons/apply_layouts.py OUTDIR [id ...]   write OUTDIR/<id>.json to look at first
-    python tool/pylons/apply_layouts.py --apply [id ...]  rewrite the definition files in place
+    python dev/tool/pylons/apply_layouts.py OUTDIR [id ...]   write OUTDIR/<id>.json to look at first
+    python dev/tool/pylons/apply_layouts.py --apply [id ...]  rewrite the definition files in place
 
 The layout of each machine (which stations, how far out, fuselage x/z) is in layouts.py; this
 measures the rest from the hitbox boxes: chord position and height of wing pylons, height of

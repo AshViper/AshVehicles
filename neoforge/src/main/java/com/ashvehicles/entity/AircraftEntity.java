@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
 
 import com.ashvehicles.vehicle.VehicleChassis;
@@ -435,8 +436,16 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     private static final Vec3 DEFAULT_CONE = new Vec3(0.0, WING_HEIGHT, 2.0);
     /** 主翼上面が白くなる荷重。翼端の渦が出始める荷重にこれを足す。 */
     private static final float WING_SHEET_LOAD = 2.0F;
-    /** コーンが出始める速度の上限。M0.9（音速 1225 km/h、blocks/tick × 72 = km/h）。 */
-    private static final double CONE_ONSET = 1225.0 * 0.9 / 72.0;
+    /**
+     * コーンが出始める速度。全機共通の「音速」。機体の速度は実値を {@code 60.24 × v^0.35} で圧縮してあるので、
+     * 音速 1225 km/h も同じ式で 726 km/h。blocks/tick × 72 = km/h。
+     */
+    private static final double CONE_ONSET = 60.24 * Math.pow(1225.0, 0.35) / 72.0;
+    /** 音速を超えた瞬間の一発が続く tick 数。 */
+    private static final int CONE_TICKS = 6;
+    /** 超音速側にいるか。最初から超えて現れた機体では鳴らないよう、true で始める。 */
+    private boolean supersonic = true;
+    private int coneTicks;
     /** 凝結は水と光なので、翼のどこにできても同じ淡い塊になる。 */
     private static final int VAPOUR_COLOUR = 0xF2F5F7;
 
@@ -1426,18 +1435,16 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * {@code ground_stance} だけ機首を上げるのだが、姿勢が回るのは機体の原点であって主輪ではない。原点周りに
      * 回すと主輪が {@code stance_pivot × sin(角)} だけ持ち上がり、機体ごと地面から浮く。その差を引く。
      *
-     * <p><b>脚の作動量に比例する。</b>脚を上げた機体には高さを合わせるべき車輪が無く、空中で機体が 0.3
-     * ブロック下にあることは誰にも見えない。脚の作動量は既に両側で同期・補間されているので、状態を1つも
-     * 増やさずに、格納と同じ時間をかけて滑らかに抜ける。
+     * <p><b>脚の作動量には比例させない。</b>比例させると、格納・展開のたびに空中で機体ごと上下して見える。
+     * 動くのは脚だけでよい。胴体着陸のときだけ、腹の高さの沈み込みへ置き換える。
      */
     public float stanceSink(float partialTick) {
         float rise = this.getStats().landingGear().stanceRise();
-        float stance = rise == 0.0F ? 0.0F : rise * this.getGearProgress(partialTick);
         float belly = Mth.lerp(partialTick, this.bellyProgressO, this.bellyProgress);
 
         // 胴体着陸。原点（素の直方体）は脚の高さのまま地面に立っているので、腹が地面に着くまで機体の側を下げる。
         // 尾輪式の沈み込みと同じ道を通すので、箱・座席・カメラ・銃口・模型が一緒に下がる。
-        return belly == 0.0F ? stance : stance + (float) this.bellyDrop() * belly;
+        return belly == 0.0F ? rise : Mth.lerp(belly, rise, (float) this.bellyDrop());
     }
 
     /**
@@ -5990,20 +5997,25 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
             }
         }
 
-        // そしてコーン。機体が前方の空気を、その空気が逃げるより速く押し始めたら発生する。出始めは全機で
-        // 同じ遷音速に揃える。音速に届く機体は M0.9 で、届かない機体は自分の最高速度の手前で出る。
-        double onset = Math.min((this.getStats().wing().maxSpeed() > 0.0F
-                ? this.getStats().wing().maxSpeed()
-                : this.topSpeed()) * effects.coneSpeed(), CONE_ONSET);
+        // そしてコーン。機体が前方の空気を、その空気が逃げるより速く押し始めたら発生する。全機で同じ速度を
+        // 超えた瞬間に一度だけ出る。境目で出直さないよう、5% 下がるまでは超えたままと数える。
+        if (speed > CONE_ONSET) {
+            if (!this.supersonic) {
+                this.supersonic = true;
+                this.coneTicks = CONE_TICKS;
+            }
+        } else if (speed < CONE_ONSET * 0.95) {
+            this.supersonic = false;
+        }
 
-        if (speed > onset) {
-            double thickness = Math.min((speed - onset) / Math.max(onset * 0.15, 1.0E-3), 1.0);
+        if (this.coneTicks > 0) {
+            this.coneTicks--;
             VapourShape shape = this.vapourShape();
             // 粒の大きさと数を輪郭の大きさに比例させる。粒の大きさが一定だと大型機の殻は疎らな点になり、小型機の
             // 殻は1つの塊に潰れる。周に沿った密度を揃えれば、どの機体でも同じ見た目の殻になる。
             float scale = (float) Mth.clamp(shape.largest / 3.0, 0.5, 3.0);
             TintedParticleOption puff = ModParticles.VAPOUR.get().of(VAPOUR_COLOUR, scale);
-            int count = Math.min((int) Math.ceil((1 + thickness * 6) * shape.perimeter / (6.0 * scale)), 48);
+            int count = Math.min((int) Math.ceil(7 * shape.perimeter / (6.0 * scale)), 48);
 
             for (int i = 0; i < count; i++) {
                 double angle = random.nextDouble() * Math.PI * 2.0;
@@ -6015,7 +6027,7 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
                 }
 
                 // 殻は前端が最も濃く、後ろへ開きながら薄れる。
-                double along = random.nextDouble() * random.nextDouble() * thickness;
+                double along = random.nextDouble() * random.nextDouble();
                 Vec3 rim = position.add(Attitude.toWorld(this.attitude, shape.shell(angle, along)));
 
                 this.level().addParticle(puff, rim.x, rim.y, rim.z, drift.x, drift.y, drift.z);
@@ -6426,9 +6438,16 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
 
     /** 爆発の後でチェストを出す。先に出すと、撒いたアイテムが機体自身の爆風で消える。 */
     @Override
-    protected void wreck() {
-        super.wreck();
+    protected void burst(ServerLevel level) {
+        super.burst(level);
         this.holdChests.spill();
+    }
+
+    /** 地面（水・甲板）にいるか地形へ突っ込んだ時はその場で。空中衝突は落ちてから。 */
+    @Override
+    protected boolean burstsNow() {
+        return this.wreckHasComeToRest()
+                || this.crashing && !(Hitboxes.touchedMachine(this, CRASH_CONTACT) instanceof AircraftEntity);
     }
 
     /**
@@ -7262,8 +7281,11 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
 
         // 搭乗者は全員、パイロットを含めて旋回で運ばれる。機体はキー操作で飛ばすので視界は好きな向きでよく、
         // それなら進行方向を向いていた方がよい。
-        passenger.setYRot(passenger.getYRot() + this.deltaRotation);
-        passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
+        // 残骸の回りには付き合わせない。視界がぐるぐる回るだけになる。
+        if (!this.isWrecked()) {
+            passenger.setYRot(passenger.getYRot() + this.deltaRotation);
+            passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
+        }
         this.clampRotation(passenger);
     }
 

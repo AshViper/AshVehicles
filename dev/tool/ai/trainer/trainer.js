@@ -592,7 +592,7 @@
       return {
         id: champion.id,
         policy: "rule_based",
-        description: "Trained in the browser trainer (tool/ai/trainer) from " + this.base.id + ", generation "
+        description: "Trained in the browser trainer (dev/tool/ai/trainer) from " + this.base.id + ", generation "
           + champion.generation + (champion.gate ? ", gate " + (champion.gate.winRate * 100).toFixed(1) + "% over "
             + champion.gate.games + " matches" : "") + ". Check it in-game with /tdm ai selfplay before promoting.",
         parent: champion === this.champion ? parent : this.base.id,

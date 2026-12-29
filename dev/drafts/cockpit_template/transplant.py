@@ -7,13 +7,13 @@ Run 2026-11-05 on f_100d f_104g f_117 f_15 f_16 f_2 f_4 mig_19s mig_21mf su_27 s
 models and definitions as HEAD d194a11 had them (oldint.committed: the room and the eyes are read from the
 commit, since the seats in the working tree moved that day). Then, in this order:
   * python remfd.py --apply <machines that draw MFDs whose committed screens were on the old panel>
-    (tool/mfd/place.py keeps a file's committed screens, so it would leave them where the old panel was)
+    (dev/tool/mfd/place.py keeps a file's committed screens, so it would leave them where the old panel was)
   * look: persp.py (what the pilot sees), mfdview.py (the game's MFD quads over it),
     jcheck/run.py (bakes the files the way BbModels.bake does, javac only, runs while the game does)
-  * NOT tool/seats/place.py: its canopy rays hit the template's headrest and drop the eye 0.9-1.1
+  * NOT dev/tool/seats/place.py: its canopy rays hit the template's headrest and drop the eye 0.9-1.1
     in the F-100D, F-15 and F-4. The template is placed on the design eye, so eye and seat stay.
 Companions: oldint.py (which cubes are the old interior), classify.py / cur_views.py / listing.py
-(helpers and the before/after views). Needs drafts/paint_lib/bb.py.
+(helpers and the before/after views). Needs dev/drafts/paint_lib/bb.py.
 
 For each aircraft:
   1. the old interior goes (oldint.old_interior), and the texels only it used are cleared;

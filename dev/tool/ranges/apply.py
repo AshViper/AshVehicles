@@ -22,8 +22,8 @@ What it writes:
 
 Run from the repository root:
 
-    python tool/ranges/apply.py            # print the table, change nothing
-    python tool/ranges/apply.py --apply    # write the definition files
+    python dev/tool/ranges/apply.py            # print the table, change nothing
+    python dev/tool/ranges/apply.py --apply    # write the definition files
 """
 import json
 import math
@@ -31,7 +31,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..', '..')
 DATA = os.path.join(ROOT, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles')
 
 

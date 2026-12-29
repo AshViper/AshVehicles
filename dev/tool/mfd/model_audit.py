@@ -1,6 +1,6 @@
 """Every MFD against the model's own cubes (what the player sees), not the hitbox.
 
-    python tool/mfd/model_audit.py [id ...]          (MFILE=DIR: read DIR/<id>.json first)
+    python dev/tool/mfd/model_audit.py [id ...]          (MFILE=DIR: read DIR/<id>.json first)
 
 audit.py measures against the hitbox, which leaves out the small cubes a screen and its bezel are
 made of, so it flags every screen laid on the model's screen cubes (16 machines on 2026-11-05)

@@ -15,7 +15,7 @@ Blockbench turns a cube or a group about its origin by Euler angles in three.js 
 import json, math, os
 import numpy as np
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 
@@ -39,7 +39,7 @@ def rot_box(rx, ry, rz):
     Ry(ry) Rx(-rx) Rz(-rz). Every hitbox box matches its model cube this way (check_pose.py).
     VapourShape.Extent turns with rotationYXZ(ry, rx, rz), which is this conjugated by a half
     turn about y: a box's points come out mirrored, its bounding extent (all Extent takes) the
-    same. tool/pylons/hitbox.py copied Extent and sampled the points, which is where it went
+    same. dev/tool/pylons/hitbox.py copied Extent and sampled the points, which is where it went
     wrong; fixed 2026-11-04."""
     return rot_yxz(-rx, ry, -rz)
 

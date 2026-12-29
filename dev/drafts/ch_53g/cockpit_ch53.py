@@ -1,4 +1,4 @@
-"""Put the F-22's template cockpit (drafts/cockpit_template/transplant.py) into the CH-53G, one per pilot.
+"""Put the F-22's template cockpit (dev/drafts/cockpit_template/transplant.py) into the CH-53G, one per pilot.
 
     python cockpit_ch53.py painted.bbmodel out.bbmodel
 

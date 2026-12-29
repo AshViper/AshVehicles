@@ -1,7 +1,7 @@
 """Seats and eyes of the aircraft, rebuilt from the model and the real crew layout.
 
-    python tool/seats/place.py OUTDIR [id ...]   write OUTDIR/<id>.json (and print what moved)
-    python tool/seats/place.py --apply [id ...]  rewrite the definition files in place
+    python dev/tool/seats/place.py OUTDIR [id ...]   write OUTDIR/<id>.json (and print what moved)
+    python dev/tool/seats/place.py --apply [id ...]  rewrite the definition files in place
 
 Only airframe.seats and camera.cockpit are rewritten, as text, so the rest of the file stays
 byte for byte. Reads the working tree (the pylon re-layout is not committed yet); the seat rules
@@ -328,7 +328,7 @@ def run(ids, outdir=None, apply=False):
 
 
 def displays_only(ids):
-    """Only the out-of-reach rule, on the files as they are: for after tool/mfd/place.py, which puts
+    """Only the out-of-reach rule, on the files as they are: for after dev/tool/mfd/place.py, which puts
     the screens back as committed (and remaps their seats itself) before laying its own."""
     for aid in ids:
         path = os.path.join(M.DEFS, aid + '.json')

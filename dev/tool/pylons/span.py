@@ -1,4 +1,4 @@
-"""python tool/pylons/span.py <id> [step] [z-hint]
+"""python dev/tool/pylons/span.py <id> [step] [z-hint]
 
 Spanwise run of the wing: chord (TE..LE) and lowest skin at each |x|. Nacelles show as low skin."""
 import sys, os

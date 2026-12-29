@@ -6,7 +6,7 @@ What it does, in order:
   1. turn it round: the source was built nose to +z; bundled aircraft fly nose to -z (texture-guide 2.5). A half
      turn about y: x -> -x, z -> -z, element/group rotations (rx, ry, rz) -> (-rx, ry, -rz), faces north<->south and
      east<->west. Centred on the fuselage (x -4.66), the main rotor mast at z 0, the wheels' lowest point at -0.17
-     units (-0.01 block at scale 0.94; tool/gear/ground.py checks it).
+     units (-0.01 block at scale 0.94; dev/tool/gear/ground.py checks it).
   2. name the groups for what they are (nos = nose, korpys = body, shashi = gear, propeller = rotor ...), with the
      left/right taken from the sign of x after the turn, not from the Russian names.
   3. pivots: gear legs at the top of the strut (they were at the axle), the rotor on the mast's axis, the ramp on

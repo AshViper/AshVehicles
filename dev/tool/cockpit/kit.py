@@ -6,7 +6,7 @@ cushions on blue-grey frames, dark yokes and a pedestal between the pilots. This
 parts, sized to another aircraft's cabin, into a bone of their own (`flightdeck`), so a machine
 whose cockpit was a few grey slabs gets one. The palette is sampled from c_130.bbmodel.
 
-Usage, from a spec (tool/cockpit/specs.py):
+Usage, from a spec (dev/tool/cockpit/specs.py):
 
     kit = Kit('b_21')
     kit.remove(lambda i, e, path: ...)          # the old interior cubes, by index or bone
@@ -28,12 +28,12 @@ import json, math, os, sys, uuid, base64, io
 import numpy as np
 from PIL import Image
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 
 DENSITY = 4          # texels per model unit on a face the crew sees
-BONE = 'flightdeck'  # not 'cockpit': tool/seats reads cockpit/cokpit bones as the canopy
+BONE = 'flightdeck'  # not 'cockpit': dev/tool/seats reads cockpit/cokpit bones as the canopy
 
 
 def hexc(s):
@@ -59,7 +59,7 @@ PALETTES = {
         red='#b83a32', green='#3c9a4a', amber='#d9a032', white='#e0e4e6',
     ),
 }
-# The Tu-95's own flight deck (drafts/tu_95/paint_tu95.py) is Soviet turquoise #3a9e96 with
+# The Tu-95's own flight deck (dev/drafts/tu_95/paint_tu95.py) is Soviet turquoise #3a9e96 with
 # #2a726c/#49c6bc edges, seats #4e4032 leather on #4a5052 frames and black dial faces: a kit built
 # into it takes those and its screens become dial boards (page 'dials').
 PALETTES['tu95'] = dict(PALETTES['c130'],
@@ -192,7 +192,7 @@ class Kit:
 
     def seat(self, x, pan_top, back_z, depth=0.62, width=0.62, back_h=1.05, headrest=True, floor=None, tilt=0.0):
         """A pilot seat: cushion whose top is pan_top, back whose front face is at back_z (the rider's
-        back rests there, tool/seats puts the seat point 0.135 ahead of it), headrest, frame and the
+        back rests there, dev/tool/seats puts the seat point 0.135 ahead of it), headrest, frame and the
         pedestal down to the floor when there is room."""
         cz = back_z + depth / 2
         self.add('cushion', (x, pan_top - 0.07, cz), (width - 0.06, 0.14, depth))

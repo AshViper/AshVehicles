@@ -1,6 +1,9 @@
 package com.ashvehicles.data;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +15,7 @@ import java.util.stream.Stream;
 
 import com.ashvehicles.AshVehicles;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -130,6 +134,34 @@ public final class BuiltInFiles {
         } catch (Exception exception) {
             AshVehicles.LOGGER.error("Cannot list the {} in {}", what, folder, exception);
         }
+    }
+
+    /** MOD 本体かコンテンツパックの {@code assets/<namespace>/<path>} の JSON。専用サーバーでも読める。無ければ null。 */
+    static JsonObject asset(String namespace, String path) {
+        JsonObject[] found = new JsonObject[1];
+        String file = "assets/" + namespace + "/" + path;
+
+        try (InputStream own = BuiltInFiles.class.getClassLoader().getResourceAsStream(file)) {
+            if (own != null) {
+                return JsonParser.parseReader(new InputStreamReader(own, StandardCharsets.UTF_8)).getAsJsonObject();
+            }
+        } catch (Exception exception) {
+            AshVehicles.LOGGER.error("Cannot read {}", file, exception);
+        }
+
+        ContentPacks.forEachRoot(root -> {
+            Path at = root.resolve(file);
+
+            if (found[0] == null && Files.isRegularFile(at)) {
+                try (Reader reader = Files.newBufferedReader(at)) {
+                    found[0] = JsonParser.parseReader(reader).getAsJsonObject();
+                } catch (Exception exception) {
+                    AshVehicles.LOGGER.error("Cannot read {}", file, exception);
+                }
+            }
+        });
+
+        return found[0];
     }
 
     /**

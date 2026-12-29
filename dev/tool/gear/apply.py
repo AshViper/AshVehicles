@@ -1,6 +1,6 @@
 """Write stowed angles into the bbmodels' gear_up and gear_down.
 
-    python tool/gear/apply.py SOLVE.json [id ...]
+    python dev/tool/gear/apply.py SOLVE.json [id ...]
 
 For each bone in SOLVE.json (solve.py --json, the `chosen` angle), every rotation keyframe of that bone in both
 animations that holds the old stowed angle gets the new one. gear_down therefore stays the exact reverse of

@@ -1,7 +1,7 @@
 """Put the MFDs of aircraft that write none onto their instrument panel.
 
-    python tool/mfd/place.py OUTDIR [id ...]    write OUTDIR/<id>.json to look at first
-    python tool/mfd/place.py --apply [id ...]   rewrite the definition files in place
+    python dev/tool/mfd/place.py OUTDIR [id ...]    write OUTDIR/<id>.json to look at first
+    python dev/tool/mfd/place.py --apply [id ...]   rewrite the definition files in place
 
 A machine without camera.displays gets GenericCockpit's three screens at a fixed offset from the
 eye, and no cockpit is that shape: in the F-16, F-2, F-4, AH-64, RAH-66 and AV-8B they sit inside
@@ -129,7 +129,7 @@ def in_seat(p, seats):
 
     Behind the seat point it reaches 0.35: the head's back is 0.25 behind it and the seat back's
     rear face (UH-60) 0.30. Not further, because a tandem cockpit's rear panel is on the back of
-    the front seat (the RAH-66's at 0.40 behind it since tool/seats put the pilot against the
+    the front seat (the RAH-66's at 0.40 behind it since dev/tool/seats put the pilot against the
     seat back), and that is the panel the rear seat reads."""
     for s in seats:
         if abs(p[0] - s[0]) < 0.35 and s[1] - 0.3 < p[1] < s[1] + 1.45 and s[2] - 0.35 < p[2] < s[2] + 0.35:
@@ -450,7 +450,7 @@ def served_by(existing, seat_eyes):
             if 'seat' in s:
                 mine = s['seat'] == i
             elif len(seat_eyes) == 1:
-                # a single seat's own screens are its own however far they are; tool/seats writes
+                # a single seat's own screens are its own however far they are; dev/tool/seats writes
                 # them seat 0 when its eye moves out of reach (the Eurofighter's, 1.26 away)
                 mine = True
             else:
@@ -695,13 +695,17 @@ def write_beside(path, text, tries=5):
 
 def source(aid):
     text = open(os.path.join(ROOT, aid + '.json'), encoding='utf-8').read()
+    # a model swapped by dev/tool/import: the committed screens sit where the old model's panel was
+    spec = os.path.join(REPO, 'dev', 'tool', 'import', 'spec.json')
+    if os.path.exists(spec) and json.load(open(spec)).get(aid, {}).get('update'):
+        return as_committed(text, None)
     return reseat(aid, as_committed(text, committed(aid)))
 
 
 def reseat(aid, text):
-    """The committed screens follow their crew when tool/seats moved a station to the other end
+    """The committed screens follow their crew when dev/tool/seats moved a station to the other end
     (the RAH-66's pilot went forward, so the rear panel's seat 0 screens are seat 1's)."""
-    sys.path.insert(0, os.path.join(REPO, 'tool', 'seats'))
+    sys.path.insert(0, os.path.join(REPO, 'dev', 'tool', 'seats'))
     from crew import DISPLAY_SEATS
     remap = DISPLAY_SEATS.get(aid)
     if not remap or '"displays"' not in text:

@@ -16,7 +16,7 @@ import jdk.jfr.consumer.RecordingFile;
 /**
  * 飛行の JFR（run/ash.jfr）から、CPU を誰が使い、地形生成のどの段が時間を食っているかを読む。
  *
- * <pre>java tool/perf/WorldgenProfile.java run/ash.jfr [開始秒 終了秒]</pre>
+ * <pre>java dev/tool/perf/WorldgenProfile.java run/ash.jfr [開始秒 終了秒]</pre>
  *
  * 標本は jdk.ExecutionSample（走っている Java スレッドのスタック）。スレッド名から番号を落として組に
  * まとめ、組ごとの標本数を出す。生成の段は、スタックを外側から見て最初に当たった目印の名前で決める。

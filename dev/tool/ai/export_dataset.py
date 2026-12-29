@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """判断の記録を学習用の表にする。battles/*/decisions.jsonl を1つの CSV へまとめる。
 
-    python tool/ai/export_dataset.py --out dataset.csv [--version <版>] [--include-aborted] [--root <フォルダ>]
+    python dev/tool/ai/export_dataset.py --out dataset.csv [--version <版>] [--include-aborted] [--root <フォルダ>]
 
 1行が判断1回: そのときの状態の要約と特徴量、選んだ行動、次の判断までに受け取った報酬、その陣営が勝ったか。
 真偽は 1/0、無い値（最初の判断の previous、決着の無い試合の victory）は空欄。
@@ -20,7 +20,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, "run", "ashvehicles_ai"))
+DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, "run", "ashvehicles_ai"))
 
 COLUMNS = ["battle", "t", "duration", "bot", "team", "version", "role", "vehicle", "x", "y", "z", "action", "previous",
            "objective", "reward", "victory", "enemy_threat", "ally_support", "route_risk", "health",

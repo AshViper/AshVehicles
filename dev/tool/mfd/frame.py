@@ -4,13 +4,13 @@ Frame: x right, y up from the wheels, z forward, in blocks. A .bbmodel cube goes
 (bb.x, bb.y, -bb.z) * scale / 16 after Blockbench's own turns (three.js order 'ZYX' about each
 origin); a hitbox box turns by Ry(ry) Rx(-rx) Rz(-rz) about its offset, which is
 VehicleShape.Box.orientation() moved out of the entity's frame (+x left) into the file's.
-Both are what tool/seats/check_pose.py proved against each other, copied here so this tool does
+Both are what dev/tool/seats/check_pose.py proved against each other, copied here so this tool does
 not move when that one does.
 """
 import json, math, os
 import numpy as np
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 DEFS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'data', 'ashvehicles', 'ashvehicles', 'aircraft')
 BBMODELS = os.path.join(REPO, 'common', 'src', 'main', 'resources', 'assets', 'ashvehicles', 'bbmodel', 'entity')
 

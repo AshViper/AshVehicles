@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """実装済みの定義ファイルから Obsidian 用の一覧ノートを生成する。
 
-    python tool/dump_definitions.py [--out <出力フォルダ>]
+    python dev/tool/dump_definitions.py [--out <出力フォルダ>]
 
 出力先の既定は Obsidian ヴォルトの データ/ フォルダ。生成されたノートは手で編集しない
 （次の実行で上書きされる）。所見や補足は同じフォルダの手書きノート側に書くこと。
@@ -17,11 +17,11 @@ BLOCKS_PER_TICK_TO_KMH = 72.0     # 1 block/tick = 20 m/s = 72 km/h
 BLOCKS_PER_TICK_TO_MS = 20.0
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, os.pardir, "common", "src", "main", "resources")
+RES = os.path.join(HERE, os.pardir, os.pardir, "common", "src", "main", "resources")
 DEFAULT_OUT = r"G:\Obsidian\AshVehicle Vault\仕様書\データ"
 
 BANNER = (u"> [!warning] 自動生成\n"
-          u"> `tool/dump_definitions.py` が定義ファイルから生成。**手で編集しない**（次回実行で消える）。\n"
+          u"> `dev/tool/dump_definitions.py` が定義ファイルから生成。**手で編集しない**（次回実行で消える）。\n"
           u"> 補足や所見は同じフォルダの手書きノートに書く。生成日時ではなく定義ファイルが正。\n")
 
 
@@ -396,7 +396,7 @@ def index_note(out_dir, en, ja):
         u"- [[23 装備ポッド]] — 撃たない搭載物（照準・妨害・デコイ）",
         u"- [[70 定義ファイル仕様]] — どのキーが何を決めるか（手書き、仕様書の側）",
         u"\n## 再生成\n",
-        u"```\npython tool/dump_definitions.py\n```\n",
+        u"```\npython dev/tool/dump_definitions.py\n```\n",
         u"定義ファイルを足したり数値を変えたらこれを実行する。10〜23 は毎回上書きされる。"
         u"手書きの仕様は `仕様書/` 側にあり、生成対象ではない。",
     ]

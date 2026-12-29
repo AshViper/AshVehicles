@@ -1501,7 +1501,6 @@ const JA = {
   "the vapour cone at speed, and the wingtips under load (aircraft)": "高速時のベイパーコーンと翼端渦（航空機）",
   "effects|group": "凝結効果",
   "cone_radius|effects": "コーン半径",
-  "cone_speed|effects": "発生速度（最大速度比）",
   "vortex_load|effects": "翼端渦の発生G",
   "Condensation, and nothing else: none of it touches how the machine flies. Where the cone and the wingtips are is under Points.":
     "水蒸気の凝結だけを決めます。飛び方には一切関わりません。コーンと翼端の位置は「点」にあります。",
@@ -6224,7 +6223,7 @@ const GROUPS = [
   { k: "effects", when: "aircraft",
     note: "Condensation, and nothing else: none of it touches how the machine flies. Where the cone "
         + "and the wingtips are is under Points.", f: [
-    N("cone_radius", 3.0, 0.25), N("cone_speed", 0.88, 0.01), N("vortex_load", 2.5, 0.1),
+    N("cone_radius", 3.0, 0.25), N("vortex_load", 2.5, 0.1),
     H(V("cone", [0, 0, 0])), H(V("vortex", [0, 0, 0]))] },
   { k: "countermeasures", when: "aircraft", f: [
     I("flares", 30), I("chaff", 30), I("interval_ticks", 6), I("reload_ticks", 300),
@@ -12107,7 +12106,7 @@ function packReadme(files) {
       "An item texture is a 16x16 png at assets/" + pack.ns + "/textures/item/<id>.png .",
       "A sound is an .ogg at assets/" + pack.ns + "/sounds/<the path in sounds.json>.ogg .");
   }
-  lines.push("", "Made with tool/vehicle-editor.html out of the AshVehicles repository.", "");
+  lines.push("", "Made with dev/tool/vehicle-editor.html out of the AshVehicles repository.", "");
   return lines.join("\n");
 }
 

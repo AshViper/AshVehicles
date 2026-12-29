@@ -1,6 +1,6 @@
 """Side and front views of one leg's cubes at rest (or stowed, --up), with the ground line and the hitbox.
 
-    python tool/gear/legview.py [--up] OUT.png id bone [bone ...]
+    python dev/tool/gear/legview.py [--up] OUT.png id bone [bone ...]
 """
 import sys, os
 import numpy as np

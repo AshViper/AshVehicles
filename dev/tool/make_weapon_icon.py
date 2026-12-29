@@ -1,6 +1,6 @@
 """兵装のアイテムアイコンを、その兵装自身の geo モデルから起こす。
 
-    python tool/make_weapon_icon.py r77 r37m lmur
+    python dev/tool/make_weapon_icon.py r77 r37m lmur
 
 `assets/ashvehicles/bbmodel/weapon/<id>.bbmodel` の全キューブを側面（Z 軸が長さ、Y 軸が上）へ投影し、
 既存アイコンと同じ右上がりの対角に置いて 16x16 へ落とす。色は同じ兵装の
@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw
 
 from geo_to_bbmodel import geometry, sheet
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ASSETS = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles")
 MODELS = os.path.join(ASSETS, "bbmodel", "weapon")
 ICON = os.path.join(ASSETS, "textures", "item")

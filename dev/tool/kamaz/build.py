@@ -1,7 +1,7 @@
 """KAMAZ-5350: the imported chassis, a flatbed added on it, and the definition file.
 
-    python tool/kamaz/build.py [source.bbmodel]        # writes the model and vehicle/kamaz_5350.json
-    python tool/kamaz/build.py --views out.png         # outlines of the result, for checking
+    python dev/tool/kamaz/build.py [source.bbmodel]        # writes the model and vehicle/kamaz_5350.json
+    python dev/tool/kamaz/build.py --views out.png         # outlines of the result, for checking
 
 The model as delivered is a bare chassis (cab, frame, fuel tanks, spare wheel) with no bed. This adds
 one bone `bed` on the frame, painted on texels nothing else uses, and leaves every delivered cube and
@@ -16,7 +16,7 @@ import base64, io, json, math, os, sys
 from PIL import Image, ImageDraw
 import numpy as np
 
-REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
 SOURCE = r'F:\Model\KAMAZ 5350 V.bbmodel'
 OUT_MODEL = os.path.join(REPO, 'common/src/main/resources/assets/ashvehicles/bbmodel/entity/kamaz_5350.bbmodel')
 OUT_DEF = os.path.join(REPO, 'common/src/main/resources/data/ashvehicles/ashvehicles/vehicle/kamaz_5350.json')
@@ -88,7 +88,7 @@ def box_of(e, M, t):
     R = rot(*e.get('rotation', [0, 0, 0]))
     mid = M @ (R @ ((f + to) / 2 - o) + o) + t
     A = np.diag([-1.0, 1, 1]) @ (M @ R) @ np.diag([-1.0, 1, 1])
-    # A = Ry(ry) Rx(-rx) Rz(-rz), see tool/seats/model.py rot_box
+    # A = Ry(ry) Rx(-rx) Rz(-rz), see dev/tool/seats/model.py rot_box
     sx = math.asin(max(-1.0, min(1.0, -A[1, 2])))
     ry = math.atan2(A[0, 2], A[2, 2])
     rz = math.atan2(A[1, 0], A[1, 1])

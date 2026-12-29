@@ -1,6 +1,6 @@
 """Closing angle of the gear doors: a closed door lies on the skin, it does not hang under it.
 
-    python tool/gear/doors.py [--json OUT] [id ...]
+    python dev/tool/gear/doors.py [--json OUT] [id ...]
 
 A closed door covers a hole in the hitbox (the bay), so "distance to the nearest box" would score a door tucked up
 into the bay better than one lying flush. Instead each door point is compared with the skin bridged across the

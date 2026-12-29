@@ -14,7 +14,7 @@ PATH or %LOCALAPPDATA%\\vgmstream), one .ogg per sound, into a folder named
 after the bank.
 
 Usage:
-    python tool/bak_to_ogg.py <file-or-folder> [...] [-o OUT] [-q 6] [-r]
+    python dev/tool/bak_to_ogg.py <file-or-folder> [...] [-o OUT] [-q 6] [-r]
 
     -o OUT   folder to write into (default: next to each input)
     -q N     Vorbis quality for re-encoded files, 0-10 (default 6)

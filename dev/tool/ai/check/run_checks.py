@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """戦闘 AI の判断ロジックを、ゲームを起動せずに確かめる。
 
-    python tool/ai/check/run_checks.py
+    python dev/tool/ai/check/run_checks.py
 
-common と neoforge の src/main/java を build/ai-check/classes へ javac で直にコンパイルし、tool/ai/check の合成データの試験
+common と neoforge の src/main/java を build/ai-check/classes へ javac で直にコンパイルし、dev/tool/ai/check の合成データの試験
 （方針・拠点の点数・脅威マップ・高さ地図の射線・版と既定値・統計・可視化パケット・特徴量）を回す。
 Gradle を通さないので、開発クライアントが起動していても走る（記憶ノート gradle-blocked-while-game-runs）。
 失敗が1つでもあれば終了コード 1。
@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir))
+REPO = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, os.pardir))
 OUT = os.path.join(REPO, "build", "ai-check")
 CACHE = os.path.join(os.path.expanduser("~"), ".gradle", "caches", "modules-2", "files-2.1")
 MAIN = "com.ashvehicles.ai.perception.AiLogicCheck"

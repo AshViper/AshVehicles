@@ -3,8 +3,8 @@
 Writes the racks this folder describes: the definition file, the recipe and the bbmodel (cubes and
 an embedded texture), all from the one table in RACKS below.
 
-    python tool/racks/build.py            # write everything
-    python tool/racks/build.py --views    # also draw drafts/racks/<id>.png (front and side, with stores)
+    python dev/tool/racks/build.py            # write everything
+    python dev/tool/racks/build.py --views    # also draw dev/drafts/racks/<id>.png (front and side, with stores)
 
 Model units are Blockbench pixels (1/16 block). The frame is the file's: +y up, the stations are the
 same points divided by 16. Every rack here is symmetric in x and z, so the half turn the body bone
@@ -22,7 +22,7 @@ import uuid
 
 from PIL import Image, ImageDraw
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 DATA = os.path.join(ROOT, "common", "src", "main", "resources", "data", "ashvehicles")
 ASSETS = os.path.join(ROOT, "common", "src", "main", "resources", "assets", "ashvehicles")
 
@@ -353,7 +353,7 @@ def main():
         write_json(os.path.join(ASSETS, "bbmodel", "rack", rid + ".bbmodel"), bbmodel(rid, els),
                    compact=True)
         if args.views:
-            out = os.path.join(ROOT, "drafts", "racks")
+            out = os.path.join(ROOT, "dev", "drafts", "racks")
             os.makedirs(out, exist_ok=True)
             views(rid, els, places, os.path.join(out, rid + ".png"))
         print(rid, len(els), "cubes,", len(places), "stations")

@@ -1,6 +1,6 @@
 """Every MFD of every aircraft against its hitbox: is it on the panel, and whose is it.
 
-    python tool/mfd/audit.py [id ...] [--file DIR]   (DIR: read <id>.json there first)
+    python dev/tool/mfd/audit.py [id ...] [--file DIR]   (DIR: read <id>.json there first)
 
 For each screen a seat sees (GenericCockpit.displays' rule: its `seat`, else every eye within
 1.25; a seat that sees none gets GenericCockpit's three unless generic_cockpit is false):

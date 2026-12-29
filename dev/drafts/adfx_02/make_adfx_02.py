@@ -1,9 +1,9 @@
 """ADFX-02 Morgan（Pixy 機）の模型（キューブだけで組む）。MOD にはまだ入れない。
 
-drafts/adfx_01/make_adfx_01.py の写しに、同梱の固定翼 38 機を測った「作りの手本」
+dev/drafts/adfx_01/make_adfx_01.py の写しに、同梱の固定翼 38 機を測った「作りの手本」
 （G:/AI/3dmodel/samples/style_profile.json）を当てたもの。違いは STYLE の節と mosaic を見ること。
 
-    python drafts/adfx_02/make_adfx_02.py
+    python dev/drafts/adfx_02/make_adfx_02.py
 
 を回すと、この横に次を書く:
 
@@ -12,7 +12,7 @@ drafts/adfx_01/make_adfx_01.py の写しに、同梱の固定翼 38 機を測っ
 - adfx_02.png      テクスチャ
 - preview_*.png    確認用の点群レンダー（上・横・正面・斜め、脚上げ）
 
-UV の詰め・塗り・書き出しは drafts/su_47/make_su_47.py の写し。形の組み方は同梱の戦闘機（Su-27 など）に倣い、
+UV の詰め・塗り・書き出しは dev/drafts/su_47/make_su_47.py の写し。形の組み方は同梱の戦闘機（Su-27 など）に倣い、
 輪切りの箱を積まずに面ごとに回した板で張る: 丸い胴は shell（八角形の殻）、平たい部品は plate（台形を辺に載せた
 長方形 2〜4 枚、cover_rects）。
 座標は機体座標のメートルで書く: x 右、y 上（車輪の下端が 0）、z 機首方向。
@@ -1853,7 +1853,7 @@ with open(os.path.join(HERE, NAME + ".bbmodel"), "w", encoding="utf-8") as fh:
     json.dump(model, fh, ensure_ascii=False, separators=(",", ":"))
 
 # ---------------------------------------------------------------------------------------------
-# 当たり判定の箱と定義（下書き。MOD に入れるときは tool/pylons・tool/gear・tool/seats・tool/mfd を通す）
+# 当たり判定の箱と定義（下書き。MOD に入れるときは dev/tool/pylons・dev/tool/gear・dev/tool/seats・dev/tool/mfd を通す）
 
 STRUCT = {"deck", "canard", "fin", "surface"}     # 殻（胴体・ナセル・ポッド）は SEG_BOXES、主翼は HIT_PLATES から
 boxes = []

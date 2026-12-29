@@ -7,7 +7,7 @@ Measured from the point in the file:
 
     hip / seat pan  +0.15     shoulders +0.78     neck +0.90     eye +1.02     head top +1.40
 
-The parts and the three flips are tool/vehicle-editor.html's CREW_PARTS / crewPoint, which is
+The parts and the three flips are dev/tool/vehicle-editor.html's CREW_PARTS / crewPoint, which is
 the game's HumanoidModel in its riding pose.
 """
 import math

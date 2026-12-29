@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """戦闘 AI の版を比べる。ゲームの外で、ゲームが書いた戦績と記録から。
 
-    python tool/ai/evaluate.py [--root <フォルダ>] [--from-logs]
+    python dev/tool/ai/evaluate.py [--root <フォルダ>] [--from-logs]
                                [--challenger <版> --champion <版>] [--min-battles 20] [--win-rate 0.55]
 
 --root はゲームフォルダの ashvehicles_ai（既定は開発用の run/ashvehicles_ai）。
@@ -22,7 +22,7 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, "run", "ashvehicles_ai"))
+DEFAULT_ROOT = os.path.normpath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, "run", "ashvehicles_ai"))
 
 COUNTS = ("battles", "wins", "losses", "draws", "lives", "kills", "deaths", "captures", "recaptures", "defenses")
 AMOUNTS = ("damage", "reward", "survival_ticks")

@@ -1,4 +1,4 @@
-"""Compile BakeCheck against the game's classpath (as tool/ai/check/run_checks.py builds it) and run it.
+"""Compile BakeCheck against the game's classpath (as dev/tool/ai/check/run_checks.py builds it) and run it.
 
     python run.py file.bbmodel ...
 """
