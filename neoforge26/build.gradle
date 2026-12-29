@@ -112,3 +112,26 @@ tasks.register('writeClasspath') {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Shader check: ORG_GRADLE_PROJECT_shaderTest=1 gives a client that loads the built universal jar, Iris and
+// Sodium from mods/, plus the screenshot script of src/devtest. Run `gradlew build` first.
+if (project.hasProperty('shaderTest')) {
+    sourceSets { devtest }
+    neoForge {
+        addModdingDependenciesTo sourceSets.devtest
+        mods { autoshot { sourceSet sourceSets.devtest } }
+        runs { autoshot { client(); gameDirectory = file('run/autoshot'); sourceSet = sourceSets.devtest; loadedMods = [mods.autoshot] } }
+    }
+    configurations { shaderMods { transitive = false } }
+    dependencies {
+        shaderMods "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
+        shaderMods 'maven.modrinth:iris:1.11.4+26.1-neoforge'
+        shaderMods 'maven.modrinth:sodium:mc26.1.2-0.9.2-neoforge'
+    }
+    def mods = tasks.register('shaderTestMods', Sync) {
+        from configurations.shaderMods
+        from rootProject.file("build/libs/${mod_id}-${mod_version}.jar")
+        into file('run/autoshot/mods')
+    }
+    tasks.matching { it.name == 'runAutoshot' }.configureEach { dependsOn mods }
+}
