@@ -868,6 +868,8 @@ public final class Sensors {
                     case "pantsir_s1" -> "22";
                     case "ciws_phalanx" -> "PH";
                     case "type81" -> "81";
+                    case "type87" -> "87";
+                    case "gepard" -> "GP";
                     default -> "S";
                 };
             }

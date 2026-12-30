@@ -34,7 +34,7 @@
   "tree": {
     "nation": "fiction",
     "role": "fighter",
-    "row": 32,
+    "row": 39,
     "rank": 5,
     "requires": "ashvehicles:f_22"
   }

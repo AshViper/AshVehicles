@@ -1,6 +1,7 @@
 package com.ashvehicles.weapon;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.datafixers.util.Either;
@@ -39,13 +40,14 @@ import net.minecraft.world.phys.Vec3;
  * @param nuclear 核弾頭。書いた兵装だけが着弾点で核として炸裂する。{@link Nuclear} 参照
  * @param bomblet 子弾として撒かれた時の焼夷と不発。{@link Bomblet} 参照
  * @param napalm 焼夷弾頭。着いた所に燃える面を広げる。{@link Napalm} 参照
+ * @param rounds この砲から撃ったときだけ、弾種ファイルの代わりに使う性能（鍵は弾種の id）。{@link Round} 参照
  */
 public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
         Optional<GunClass> gunClass,
         Firing firing, Projectile projectile, Optional<Guidance> guidance,
         Optional<EquipmentDefinition.Kind> requires, SoundSetup sound, float drag, float mass,
         Optional<Cluster> cluster, Optional<String> nation, Optional<Nuclear> nuclear,
-        Optional<Bomblet> bomblet, Optional<Napalm> napalm) {
+        Optional<Bomblet> bomblet, Optional<Napalm> napalm, Map<ResourceLocation, Round> rounds) {
 
     /** {@code RRGGBB}。先頭の # は有っても無くてもよい。この種のファイルでの色表記はすべてこれ。 */
     static final Codec<Integer> COLOUR = Codec.STRING.comapFlatMap(
@@ -103,13 +105,28 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
             // 子弾としての振る舞い（焼夷・不発）。この1行でグループは16項目——DFU の上限そのもの。次に足す物は
             // 必ず既存のブロックの中か、新しい入れ子に（[[fuel-system-shape]]）。
             //
-            // napalm は同じ1項目の中に対で入れる（Codec.mapPair）。JSON の上では2つとも最上位の鍵のまま。
-            Codec.mapPair(Bomblet.CODEC.optionalFieldOf("bomblet"), Napalm.CODEC.optionalFieldOf("napalm"))
-                    .forGetter(weapon -> Pair.of(weapon.bomblet(), weapon.napalm()))
+            // napalm と rounds は同じ1項目の中に対で入れる（Codec.mapPair）。JSON の上ではどれも最上位の鍵のまま。
+            Codec.mapPair(
+                    Codec.mapPair(Bomblet.CODEC.optionalFieldOf("bomblet"), Napalm.CODEC.optionalFieldOf("napalm")),
+                    Codec.unboundedMap(ResourceLocation.CODEC, Round.CODEC).optionalFieldOf("rounds", Map.of()))
+                    .forGetter(weapon -> Pair.of(Pair.of(weapon.bomblet(), weapon.napalm()), weapon.rounds()))
     ).apply(instance, (type, item, ammo, pylon, gunClass, firing, projectile, guidance, requires, sound, drag,
             mass, cluster, nation, nuclear, tail) -> new WeaponDefinition(type, item, ammo, pylon, gunClass, firing,
-            projectile, guidance, requires, sound, drag, mass, cluster, nation, nuclear, tail.getFirst(),
-            tail.getSecond())));
+            projectile, guidance, requires, sound, drag, mass, cluster, nation, nuclear,
+            tail.getFirst().getFirst(), tail.getFirst().getSecond(), tail.getSecond())));
+
+    /**
+     * 他の砲と共用の弾種を、この砲から撃ったときの性能。
+     *
+     * @param proximity 近接信管が切れる距離（ブロック、飛んでいる航空機の表面まで）。0なら触れるまで炸裂しない
+     * @param projectile 弾種ファイルの {@code projectile} の代わりに使う物。部分的な上書きではなく丸ごと
+     */
+    public record Round(float proximity, Projectile projectile) {
+        static final Codec<Round> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.FLOAT.optionalFieldOf("proximity", 0.0F).forGetter(Round::proximity),
+                Projectile.CODEC.fieldOf("projectile").forGetter(Round::projectile)
+        ).apply(instance, Round::new));
+    }
 
     /**
      * クラスター弾頭。1発の終わりに、もっと小さい弾を大量に撒く。
@@ -348,7 +365,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
             Optional.empty(),
             new Firing(5.0F, 1.0F, 1, 0.0F, Optional.empty(), Optional.empty()),Projectile.DEFAULT, Optional.empty(),
             Optional.empty(), SoundSetup.DEFAULT, 0.0F, 0.0F, Optional.empty(), Optional.empty(), Optional.empty(),
-            Optional.empty(), Optional.empty());
+            Optional.empty(), Optional.empty(), Map.of());
 
     /**
      * 引き金を押し続けている間撃ち続けるか、それとも1押し1発か。

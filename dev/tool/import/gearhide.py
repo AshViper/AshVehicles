@@ -28,6 +28,8 @@ for aid in sys.argv[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f'
             name = an['name']
             leg = not re.search('hatch|door|^LGD', name, re.I) and (name in roles or re.search('gear|tyre', name, re.I))
             own = keys
+            if not leg and any(k['channel'] == 'rotation' for k in an['keyframes']) and aid in imported:
+                continue  # a hinged door closes flush with the skin
             if not leg and aid in imported:
                 # dev/tool/import/build.py's doors are modelled open: they shrink away over the whole travel
                 own = [(0.0, 1), (end, 0)] if kind == 'gear_up' else [(0.0, 0), (end, 1)]

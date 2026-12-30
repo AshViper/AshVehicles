@@ -1,0 +1,40 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 5
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:otomatic"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "air_defense",
+    "row": 35,
+    "rank": 3
+  }
+}

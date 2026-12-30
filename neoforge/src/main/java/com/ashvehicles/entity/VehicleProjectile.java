@@ -536,6 +536,12 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
             return this.getWeapon().projectile();
         }
 
+        WeaponDefinition.Round own = this.getWeapon().rounds().get(id);
+
+        if (own != null) {
+            return own.projectile();
+        }
+
         AmmunitionDefinition current = this.ammunition;
 
         if (current == null || this.ammunitionVersion != Definitions.version()) {
@@ -1190,7 +1196,10 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
         Vec3 to = from.add(this.getDeltaMovement());
         BlockHitResult wall = null;
 
-        if (this.groundUnder(from, to) == Ground.IN_REACH) {
+        // ブロックに訊くのは歩の読める部分だけ。clip は線の全長を読むので、未ロードの chunk まで渡すと生成させる。
+        Vec3 readable = this.loadedPart(from, to);
+
+        if (this.groundUnder(from, readable) == Ground.IN_REACH) {
             BlockHitResult inside = this.insideBlock(from);
 
             if (inside != null) {
@@ -1198,11 +1207,11 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
             }
 
             // 水面。浅く当たれば跳ねて空へ戻り、深ければ水へ入って水の抗力に止められる（fly）。
-            if (this.skipsOffWater(from, to)) {
+            if (this.skipsOffWater(from, readable)) {
                 return null;
             }
 
-            wall = WorldShape.clip(this.level(), new ClipContext(from, to, ClipContext.Block.COLLIDER,
+            wall = WorldShape.clip(this.level(), new ClipContext(from, readable, ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, this));
 
             // 壁に当たったなら、この歩はそこで終わっている。その先を探しても、当たれない物しか出てこない。
@@ -1434,6 +1443,8 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
         int stepX = dx < 0.0 ? -1 : 1;
         int stepZ = dz < 0.0 ? -1 : 1;
 
+        boolean reaches = false;
+
         // 上限は保険。最も速い物でも1歩は 3 chunk 程度で、終端に着けば下で抜ける。浮動小数の縁で終端を
         // 踏み損ねた歩に、tick スレッドを回させないためだけの数値。
         for (int walked = 0; walked < SPAN_CHUNKS; walked++) {
@@ -1443,8 +1454,8 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
                 return Ground.ABSENT;
             }
 
-            // 1つでも届く chunk があれば、この歩は地形の高さを通る。残りを数える意味は無い——どのみち
-            // 線分全体に対して1回 clip するので、答えはもう変わらない。
+            // 1つでも届く chunk があれば、この歩は地形の高さを通る。それでも残りは最後まで歩く——clip は
+            // 線分全体を読むので、この先に未ロードの chunk があれば答えは ABSENT になる。
             //
             // 天井はその chunk の最上位の非空セクションの上面。空気しか入っていないセクションは
             // hasOnlyAir が数値として持っている答えなので、ここはブロックを1つも引かない。
@@ -1452,13 +1463,12 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
             int ceiling = filled < 0 ? chunk.getMinBuildHeight()
                     : SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(filled) + 1);
 
-            if (lowest <= ceiling) {
-                return Ground.IN_REACH;
-            }
+            reaches |= lowest <= ceiling;
 
             if (x == lastX && z == lastZ) {
                 // 地形より上でも、動く構造物（Sable の飛行船）は空にいる。その箱に掛かる歩は問い合わせる。
-                return WorldShape.anyShip(this.level(), new AABB(from, to)) ? Ground.IN_REACH : Ground.OVERHEAD;
+                return reaches || WorldShape.anyShip(this.level(), new AABB(from, to))
+                        ? Ground.IN_REACH : Ground.OVERHEAD;
             }
 
             if (edgeX < edgeZ) {
@@ -1471,6 +1481,48 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
         }
 
         return Ground.ABSENT;
+    }
+
+    /**
+     * 歩のうち、始点から未ロードの chunk に入る手前まで。全部読めるなら {@code to} そのもの。
+     * 歩き方は {@link #groundUnder} と同じ。
+     */
+    private Vec3 loadedPart(Vec3 from, Vec3 to) {
+        ChunkSource chunks = this.level().getChunkSource();
+        int x = SectionPos.blockToSectionCoord(Mth.floor(from.x));
+        int z = SectionPos.blockToSectionCoord(Mth.floor(from.z));
+        int lastX = SectionPos.blockToSectionCoord(Mth.floor(to.x));
+        int lastZ = SectionPos.blockToSectionCoord(Mth.floor(to.z));
+        double dx = to.x - from.x;
+        double dz = to.z - from.z;
+        double edgeX = nextEdge(from.x, dx);
+        double edgeZ = nextEdge(from.z, dz);
+        double perX = dx == 0.0 ? Double.POSITIVE_INFINITY : Math.abs(16.0 / dx);
+        double perZ = dz == 0.0 ? Double.POSITIVE_INFINITY : Math.abs(16.0 / dz);
+        double entered = 0.0;
+
+        for (int walked = 0; walked < SPAN_CHUNKS; walked++) {
+            if (chunks.getChunkNow(x, z) == null) {
+                break;
+            }
+
+            if (x == lastX && z == lastZ) {
+                return to;
+            }
+
+            if (edgeX < edgeZ) {
+                x += dx < 0.0 ? -1 : 1;
+                entered = edgeX;
+                edgeX += perX;
+            } else {
+                z += dz < 0.0 ? -1 : 1;
+                entered = edgeZ;
+                edgeZ += perZ;
+            }
+        }
+
+        // 境界ちょうどで切ると clip が隣の chunk を踏むので、少し手前で止める。
+        return from.lerp(to, Math.max(0.0, entered - 0.01 / from.distanceTo(to)));
     }
 
     /**

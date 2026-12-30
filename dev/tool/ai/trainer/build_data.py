@@ -65,10 +65,13 @@ def weapon(ref, ammunition=None):
         return None
     raw = read_json(path)
     projectile = dict(raw.get("projectile", {}))
-    # 弾種の定義は projectile を上書きする。出撃の既定は一覧の先頭。
+    # 弾種の定義は projectile を上書きする（砲の rounds に同じ弾種があればそちら）。出撃の既定は一覧の先頭。
     if ammunition:
         ammo_path = os.path.join(DATA, "ammunition", id_path(ammunition[0]) + ".json")
-        if os.path.exists(ammo_path):
+        own = raw.get("rounds", {}).get(ammunition[0])
+        if own:
+            projectile = dict(own["projectile"])
+        elif os.path.exists(ammo_path):
             projectile.update(read_json(ammo_path).get("projectile", {}))
     guidance = raw.get("guidance") if isinstance(raw.get("guidance"), dict) else None
     if guidance is not None:

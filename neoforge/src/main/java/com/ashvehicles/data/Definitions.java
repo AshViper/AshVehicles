@@ -90,13 +90,20 @@ public final class Definitions {
     /**
      * その砲がその弾で撃ったときに出ていく物。
      *
-     * <p>弾種が指定されていればその弾、されていなければ砲自身のファイルが書いた弾。弾種を持たない兵装が
+     * <p>弾種が指定されていればその弾（砲が {@code rounds} で自分用の性能を書いていればそちら）、されていなければ
+     * 砲自身のファイルが書いた弾。弾種を持たない兵装が
      * MOD 内の大半であり、そちらは以前と1つも変わらない値を通る。
      *
      * <p>撃つ側と、飛んでいる弾と、照準器の3者が同じ答えを必要とするので、判断はここ1箇所にある。
      */
     public static WeaponDefinition.Projectile round(WeaponDefinition weapon, @Nullable ResourceLocation ammunition) {
-        return ammunition == null ? weapon.projectile() : ammunition(ammunition).projectile();
+        if (ammunition == null) {
+            return weapon.projectile();
+        }
+
+        WeaponDefinition.Round own = weapon.rounds().get(ammunition);
+
+        return own != null ? own.projectile() : ammunition(ammunition).projectile();
     }
 
     public static RackDefinition rack(ResourceLocation id) {

@@ -34,7 +34,7 @@
   "tree": {
     "nation": "eu",
     "role": "fighter",
-    "row": 26,
+    "row": 27,
     "rank": 4,
     "requires": "ashvehicles:mirage_2000"
   }

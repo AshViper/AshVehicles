@@ -111,6 +111,8 @@ public final class CreativeTabHeadings {
                     "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr"},
             "se", new String[] {"bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb", "yyyyyyyyyyyy",
                     "yyyyyyyyyyyy", "bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb"},
+            "it", new String[] {"ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr",
+                    "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr"},
             "il", new String[] {"wwwwwwwwwwww", "bbbbbbbbbbbb", "wwwwwbbwwwww", "wwwwbwwbwwww",
                     "wwwwbwwbwwww", "wwwwwbbwwwww", "bbbbbbbbbbbb", "wwwwwwwwwwww"});
 
@@ -150,6 +152,9 @@ public final class CreativeTabHeadings {
                 minecraft.player.connection.enabledFeatures(), false, minecraft.level.registryAccess()));
         // 画面を組み直すと、今のタブを選び直して先頭から並べる。
         screen.init(minecraft, screen.width, screen.height);
+        // 一時的な調査用ログ: jar で絞れない原因が分かったら消す。
+        AshVehicles.LOGGER.info("nation filter {}: tab={} screen={}", nation,
+                ModCreativeTabs.MAIN.get().getDisplayItems().size(), screen.getMenu().items.size());
     }
 
     /** 選択中のタブは非公開なので中身で見分ける。先頭が仕切りなのはこの MOD のタブだけ（検索には仕切りが出ない）。 */
@@ -242,6 +247,7 @@ public final class CreativeTabHeadings {
             case 'r' -> 0xFFD52B1E;
             case 'b' -> 0xFF1F4AA8;
             case 'y' -> 0xFFFFCE00;
+            case 'g' -> 0xFF009246;
             case 'k' -> 0xFF111111;
             default -> 0xFFF2F2F2;
         };

@@ -34,6 +34,24 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 public class AshVehiclesJeiPlugin implements IModPlugin {
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(AshVehicles.MODID, "jei");
 
+    /**
+     * 単一 jar では NeoForge の JEI が Forge 版（{@code com.ashvehicles_forge}、SRG 名）も拾い、呼ぶと落ちる。
+     * 生成で投げれば JEI はその 1 つを読み飛ばす。
+     */
+    public AshVehiclesJeiPlugin() {
+        if (!getClass().getName().contains("_forge")) {
+            return;
+        }
+
+        try {
+            Class.forName("net.neo" + "forged.fml.ModList", false, getClass().getClassLoader());
+        } catch (ClassNotFoundException notNeoForge) {
+            return;
+        }
+
+        throw new IllegalStateException("Forge 1.20.1 の JEI プラグインは NeoForge では使わない");
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return UID;

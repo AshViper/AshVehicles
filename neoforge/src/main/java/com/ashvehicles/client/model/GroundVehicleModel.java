@@ -96,10 +96,11 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
      * @param wheelRight 右側の同じ値。旋回中は左右で違い、超信地旋回では符号ごと逆になる
      * @param steerAngle 操舵輪の切れ角（度）。右が正
      * @param recoil 砲身の後座量。0〜1
+     * @param spin 回り続ける部品（{@code model.propellers}）の角度（度）
      * @param ride バネ上の車体の変位。走行装置はこの分だけ戻され、上で車体が動いても地面に留まる
      */
     public record Pose(float turretYaw, float gunPitch, float wheelLeft, float wheelRight, float steerAngle,
-            float recoil,
+            float recoil, float spin,
             Ride ride, float[] stationYaw, float[] stationPitch) {
         public static Pose of(GroundVehicleEntity vehicle, float partialTick) {
             TurretStations stations = vehicle.getTurrets();
@@ -119,6 +120,7 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
                     vehicle.getWheelAngle(partialTick, true),
                     vehicle.getSteerAngle(partialTick),
                     vehicle.getRecoil(partialTick),
+                    vehicle.getSpin(partialTick),
                     vehicle.getRide(partialTick),
                     yaw,
                     pitch);
@@ -146,6 +148,7 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
                     Mth.lerp(partialTick, previous.wheelRight(), now.wheelRight()),
                     Mth.lerp(partialTick, previous.steerAngle(), now.steerAngle()),
                     Mth.lerp(partialTick, previous.recoil(), now.recoil()),
+                    Mth.rotLerp(partialTick, previous.spin(), now.spin()),
                     Ride.between(previous.ride(), now.ride(), partialTick),
                     blendAngles(previous.stationYaw(), now.stationYaw(), partialTick, true),
                     blendAngles(previous.stationPitch(), now.stationPitch(), partialTick, false));
@@ -244,6 +247,15 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
         // いない鉛直軸の周りに転がることになり、高速の操舵輪は曲がる代わりにぶれる。
         for (String wheel : setup.steeredWheels()) {
             turnAboutY(model, wheel, STEER_SIGN * pose.steerAngle());
+        }
+
+        // 捜索レーダー。航空機のプロペラと同じリストと軸で名指しする。
+        for (String spinner : setup.propellers()) {
+            if ("y".equalsIgnoreCase(setup.propellerAxis())) {
+                spinY(model, spinner, pose.spin());
+            } else {
+                spinZ(model, spinner, pose.spin());
+            }
         }
     }
 

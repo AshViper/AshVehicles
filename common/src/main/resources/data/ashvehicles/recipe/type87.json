@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:type87"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "air_defense",
+    "row": 37,
+    "rank": 4,
+    "requires": "ashvehicles:type81"
+  }
+}

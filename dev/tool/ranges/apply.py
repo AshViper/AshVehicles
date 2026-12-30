@@ -79,6 +79,7 @@ RADARS = {
     'vehicle/zumwalt': 150,      # AN/SPY-3
     'vehicle/pantsir_s1': 36,    # 1RS2 search radar
     'vehicle/type81': 30,
+    'vehicle/otomatic': 20,      # VPS-A05 search radar
     'vehicle/ciws_phalanx': 5.6,  # Phalanx search antenna
 }
 

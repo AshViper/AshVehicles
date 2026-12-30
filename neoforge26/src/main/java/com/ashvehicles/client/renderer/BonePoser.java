@@ -235,6 +235,14 @@ public final class BonePoser {
         for (String wheel : setup.steeredWheels()) {
             poser.turnAboutY(wheel, -vehicle.getSteerAngle(partialTick));
         }
+
+        for (String spinner : setup.propellers()) {
+            if ("y".equalsIgnoreCase(setup.propellerAxis())) {
+                poser.y(spinner, vehicle.getSpin(partialTick));
+            } else {
+                poser.z(spinner, vehicle.getSpin(partialTick));
+            }
+        }
     }
 
     /** A cruise missile's folded wings open a few ticks after it leaves the rack (FoldingWings on 1.21.1). */

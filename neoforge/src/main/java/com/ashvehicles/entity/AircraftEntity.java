@@ -347,6 +347,10 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
 
     /** ディスクの上向き成分の下限。真横を向いたディスクでコレクティブを無限大にしないための床。 */
     private static final double LEAST_UPRIGHT = 0.25;
+
+    /** 人が操縦するヘリのピッチ角速度の倍率。定義の値のままだと宙返りに15秒かかる。 */
+    private static final float AEROBATIC_PITCH = 2.5F;
+
     /**
      * ホバリングのキーが、残っている速度1（ブロック/tick）に対して要求する傾き（度）。{@link #hoverStop} 参照。
      *
@@ -2772,9 +2776,13 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
                     // （[[bots-are-a-pilot-object-on-the-vehicle]]）。操縦席に人が座れば上の条件で手を離す。
                     this.getPilot().tick();
                 } else {
-                    // 操縦者不在: 舵は中立へ戻るが、スロットルは置かれたまま。機体は何かに落とされるまで飛び
-                    // 続ける。無人機で操作者が切れた場合もこれで、繋ぎ直すまで最後の針路を保って飛ぶ。
+                    // 操縦者不在: 舵は中立へ戻り、スロットルは少しずつ下がって機体は止まる（空中なら降りていく）。
+                    // 無人機だけは別で、繋ぎ直すまで最後のスロットルのまま飛ぶ。
                     this.input = AircraftInput.NONE;
+
+                    if (!this.isUnmanned()) {
+                        this.setThrottle(this.throttle - this.getStats().engine().throttleRate());
+                    }
                 }
             }
 
@@ -3789,11 +3797,6 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         Vec3 motion = this.getDeltaMovement();
         double speed = motion.length();
 
-        // 垂直に推力を向けたまま乗り捨てた機体は、残ったスロットルで宙に浮き続けてしまう。推力を抜いて落とす。
-        if (this.vtolProgress > 0.0F && this.getAviator() == null && !this.isBot() && !this.isUnmanned()) {
-            this.setThrottle(this.throttle - definition.engine().throttleRate());
-        }
-
         // ゲートはレバー移動より先に処理する。ゲートはレバーの脇ではなくレバーの可動域の中にあるからだ。
         // スロットルを引いたとき最初に起きるのはアフターバーナーからの離脱であり、そのtickではそれだけが起きる。
         // tickAfterburner 参照。
@@ -4211,8 +4214,8 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * <p>よってサイクリックはディスクを動かしてそのまま置き、キーを離した瞬間に水平へ戻したりしない。現代のヘリ
      * が全て備える姿勢保持装置の働きであり、キーボードで巡航を要求する唯一の方法でもある。キーは押し切りか非押下
      * のどちらかなので、水平へ戻る操縦桿では機体はホバリングと全力前進の2設定しか持てず、その中間がまったく無く
-     * なる。水平に戻すのはパイロットの仕事だ。実機とまったく同じ。機体が自分で譲らないのは傾斜限界だけで、それを
-     * 超えるとディスクを戻す——だからここのヘリは、パイロットにも爆風にも丘への激突にもひっくり返されない。
+     * なる。水平に戻すのはパイロットの仕事だ。実機とまったく同じ。傾斜限界でディスクを戻すのは AI と無人機
+     * だけで、人が操縦する間は限界が無く、宙返りもロールもできる。
      *
      * <p>空力は依然として全て存在し、固定翼機と同じ意味を持つ——抗力、垂直尾翼、ガンシップの持つスタブウイング
      * ——が、いずれも速度の2乗に比例し、ヘリは小さい数の2乗が無に等しい速度域で生涯を過ごす。それが要点だ。
@@ -4266,23 +4269,27 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         float weathervaneYaw = 0.0F;
         float lag = Mth.clamp(handling.controlLag(), 0.02F, 1.0F);
         float tilt = Mth.clamp(rotor.maxTilt(), 1.0F, 89.0F);
-        float trim = Mth.clamp(rotor.trim(), 0.01F, 1.0F);
+        // 人が操縦する間は傾きの限界も trim の弱めも掛けない。宙返りもロールもできる。AI と無人機には従来どおり掛ける。
+        boolean free = this.getAviator() != null && !this.isBotDriven();
+        float trim = free ? 1.0F : Mth.clamp(rotor.trim(), 0.01F, 1.0F);
+        float stability = free ? 0.0F : rotor.stability();
+        float pitchRate = handling.pitchRate() * (free ? AEROBATIC_PITCH : 1.0F);
 
         // サイクリックはディスクを動かして置いた場所に残す。姿勢保持装置の働きであり、キーボードで巡航を要求
         // できる唯一の方法だ。キーは押し切りか非押下しかないので、水平へ戻る操縦桿では機体はホバリングと全力
         // 前進の2設定しか持てず、その中間がまったく無くなる。
         //
-        // 差し引いているのはリミッターで、機体が限界内にいる間——生涯の大半——はまったくの0だ。限界を超えると
-        // ディスクを戻すので、ヘリはパイロットにも爆風にも丘への激突にもひっくり返されない。Minecraft の仰角は
+        // 差し引いているのはリミッターで、機体が限界内にいる間——生涯の大半——はまったくの0だ。AI と無人機は限界を超えると
+        // ディスクを戻す（人の操縦には掛けない）。Minecraft の仰角は
         // 機首下げが正なので、このクラスの他の部分で使う機首上げ表記へ符号を反転している。バンク角は右翼下げが
         // 既に正。
         float commandedPitch = Mth.clamp(
-                this.input.pitch() * handling.pitchRate() * trim
-                        - overTilt(-this.getXRot(), tilt) * rotor.stability(),
-                -handling.pitchRate(), handling.pitchRate()) * bite;
+                this.input.pitch() * pitchRate * trim
+                        - overTilt(-this.getXRot(), tilt) * stability,
+                -pitchRate, pitchRate) * bite;
         float commandedRoll = Mth.clamp(
                 this.input.roll() * handling.rollRate() * trim
-                        - overTilt(this.getRoll(), tilt) * rotor.stability(),
+                        - overTilt(this.getRoll(), tilt) * stability,
                 -handling.rollRate(), handling.rollRate()) * bite;
 
         // ホバリングのキーを押している間、サイクリックはパイロットの手を離れ、機体を止める方へ預けられる。
@@ -4527,8 +4534,16 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         float rate = Mth.clamp(definition.engine().throttleRate(), 0.001F, 1.0F);
         float command = this.input.throttle();
 
-        // 誰も操作していない機体のレバーは、置かれた場所に留まる。無人の機体が自分で高度を保つのは、
-        // 「操縦者不在の機体は最後のスロットルのまま進む」という他の全ての振る舞いと食い違う。AI は操作している。
+        // 背面ではディスクが下へ押すのでレバーを抜く。起こしたら、その場の高度を覚え直す。
+        if (!this.onGround() && this.getLiftVector().y < 0.0) {
+            this.holdAltitude = Double.NaN;
+            this.setThrottle(this.throttle - Math.min(this.throttle, rate));
+
+            return;
+        }
+
+        // 誰も操作していない機体は自分で高度を保たない。レバーは tick 側が少しずつ下げる（無人機は置かれたまま）。
+        // AI は操作している。
         if (this.getAviator() == null && !this.isBot()) {
             this.holdAltitude = Double.NaN;
 

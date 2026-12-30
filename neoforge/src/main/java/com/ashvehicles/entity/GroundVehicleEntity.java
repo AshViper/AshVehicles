@@ -553,6 +553,13 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     private float trackLeftO;
     private float trackRight;
     private float trackRightO;
+
+    /** 捜索レーダーが1tickに回る角度（度）。毎分30回転。 */
+    private static final float SPIN_RATE = 9.0F;
+
+    /** 回り続ける部品（{@code model.propellers}、捜索レーダーなど）の角度（度）。描く側だけが進める。 */
+    private float spin;
+    private float spinO;
     /**
      * この tick に操舵が車体を回した角度（度）。右回りが正。
      *
@@ -1909,6 +1916,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         return distance / (float) (2.0 * Math.PI * radius) * 360.0F;
     }
 
+    /** 回り続ける部品の角度（度）。誰も動かしていない車両と残骸では止まる。 */
+    public float getSpin(float partialTick) {
+        return Mth.rotLerp(partialTick, this.spinO, this.spin);
+    }
+
     /**
      * シーカーの捕捉結果を同期データへ複製し、全側が描けるようにする。
      *
@@ -2162,6 +2174,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.gunPitchO = this.gunPitch;
         this.trackLeftO = this.trackLeft;
         this.trackRightO = this.trackRight;
+        this.spinO = this.spin;
         this.rideDeck();
 
         // 独立砲塔は描く側全部で寄せる。据えるのはサーバーだけ（下の分岐）で、運転しているクライアントも
@@ -2169,6 +2182,10 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         if (this.level().isClientSide) {
             this.turrets.clientTick();
             this.spawnDriveEffects();
+
+            if (!this.isWrecked() && (this.isOperated() || this.isBotDriven())) {
+                this.spin = Mth.wrapDegrees(this.spin + SPIN_RATE);
+            }
         }
 
         // AI が動かしている車両は、この tick の操作をここで決める。人の操作がパケットで届くのと同じ位置

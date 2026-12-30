@@ -385,6 +385,7 @@ for _id in ('adfx_02', 'ju_87d', 'p_51', 'yak_9'):
 
 # Ka-52: the stub wings reach about half the rotor's radius; the pairs go on them, not across the disc.
 SPEC['ka_52'] = dict(stations=[W(lr('pylon1'), 1.9), W(lr('pylon2'), 2.8)])
+SPEC['a_129'] = dict(stations=[W(lr('pylon1'), 1.1), W(lr('pylon2'), 1.75)])
 
 # A-1: at 2.44 one side measures onto the folded-wing hinge fairing and the other does not; the inner pair sits outboard of it.
 SPEC['a_1']['stations'][0]['x'] = 2.8

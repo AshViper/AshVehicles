@@ -12,17 +12,20 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Nations {
     /** クリエイティブタブに並ぶ順。{@code de-ww2} のような時代の枝は国にまとめる。 */
-    public static final List<String> ORDER = List.of("us", "ru", "cn", "jp", "de", "gb", "fr", "se", "il");
+    public static final List<String> ORDER = List.of("us", "ru", "cn", "jp", "de", "gb", "fr", "se", "it", "il");
 
     private static final Map<String, String> VEHICLES = Map.ofEntries(
             Map.entry("2s1_gvozdika", "ru"), Map.entry("bm_21", "ru"), Map.entry("bmd_4", "ru"),
             Map.entry("bmpt", "ru"), Map.entry("btr_80", "ru"), Map.entry("ciws_phalanx", "us"),
             Map.entry("cv_90", "se"), Map.entry("d_30", "ru"), Map.entry("grim_2", "ru"),
-            Map.entry("kamaz_5350", "ru"), Map.entry("leopard_2a4", "de"), Map.entry("leopard_2a6", "de"),
+            Map.entry("kamaz_5350", "ru"), Map.entry("kf41", "it"), Map.entry("leopard_2a4", "de"), Map.entry("leopard_2a6", "de"),
             Map.entry("m3a3_bradley", "us"), Map.entry("m_777", "us"), Map.entry("mt_lb", "ru"),
+            Map.entry("otomatic", "it"),
             Map.entry("p_1000", "de"), Map.entry("pantsir_s1", "ru"), Map.entry("pt_boat", "us"),
             Map.entry("pzh_2000", "de"), Map.entry("t_64bv", "ru"), Map.entry("t_80bv", "ru"),
-            Map.entry("t_80u", "ru"), Map.entry("tos", "ru"), Map.entry("type81", "jp"),
+            Map.entry("t_80u", "ru"), Map.entry("tos", "ru"), Map.entry("type81", "jp"), Map.entry("type10", "jp"),
+            Map.entry("type16", "jp"), Map.entry("type90", "jp"),
+            Map.entry("type87", "jp"), Map.entry("m1a2", "us"), Map.entry("gepard", "de"),
             Map.entry("zu_23", "ru"), Map.entry("zumwalt", "us"));
 
     /** 国のコード。国を持たない物は {@code null}。 */

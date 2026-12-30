@@ -47,6 +47,8 @@
     "sounds": ["ashvehicles:cranksound"] },
   "reload.default": { "subtitle": "subtitles.ashvehicles.reload",
     "sounds": ["ashvehicles:breechsound"] },
+  "weapon.105mm.reload": { "subtitle": "subtitles.ashvehicles.reload",
+    "sounds": ["ashvehicles:reload_120mm_cannon"] },
   "weapon.120mm_cannon.reload": { "subtitle": "subtitles.ashvehicles.reload",
     "sounds": ["ashvehicles:reload_120mm_cannon"] },
   "weapon.125mm_cannon.reload": { "subtitle": "subtitles.ashvehicles.reload",

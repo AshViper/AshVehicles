@@ -2,7 +2,7 @@
 # (dev/tool/import/sizes.py first when a model changed).
 set -e
 ids=$(python -c "import json;print(' '.join(json.load(open('dev/tool/import/spec.json'))))" | tr -d '\r')
-legs=$(python -c "import json;print(' '.join(k for k in json.load(open('dev/tool/import/spec.json')) if k not in ('ju_87d','mh_6','ch_47')))" | tr -d '\r')
+legs=$(python -c "import json;print(' '.join(k for k in json.load(open('dev/tool/import/spec.json')) if k not in ('ju_87d','mh_6','ch_47','cr_42','a_129')))" | tr -d '\r')
 pylons=$(python -c "import json;print(' '.join(k for k,v in json.load(open('dev/tool/import/spec.json')).items() if v['update'] or v['pairs'] or v['centre'] or v['tips']))" | tr -d '\r')
 python dev/tool/import/build.py
 node dev/tool/import/boxes.js $ids

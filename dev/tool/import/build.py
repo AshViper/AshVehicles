@@ -21,6 +21,7 @@ OUT = {'LGear': ('z', -90), 'RGear': ('z', 90)}
 FWD = {'LGear': ('x', -90), 'RGear': ('x', -90)}
 AFT = {'LGear': ('x', 90), 'RGear': ('x', 90)}
 NOSE = {'FGear': ('x', -90)}
+NOSE_AFT = {'FGear': ('x', 90)}
 TAIL = {'BGear': ('x', 90)}
 
 
@@ -32,6 +33,8 @@ def m(src, donor, name, ja, nation, kmh, mass, payload, span, guns=(), gear=None
 
 
 N, W = 'nose', 'wing'
+NOSE_DOORS = {'FLGearHatch': -100, 'FRGearHatch': 100}   # make_italy.py hinges its doors at the outer edge
+ALL_DOORS = {**NOSE_DOORS, 'LGearHatch': -95, 'RGearHatch': 95}
 MACHINES = {
     # ---- model updates: physics stay, the model and everything measured from it change
     'adfx_02': m('adfx01_pixy', 'adfx_02', None, None, None, None, None, None, 15.9,
@@ -39,7 +42,14 @@ MACHINES = {
     'ju_87d': m('ju87_splinter', 'ju_87d', None, None, None, None, None, None, 13.8, update=True, seats=2),
     'p_51': m('p51d_usaaf', 'p_51', None, None, None, None, None, None, 11.28, gear={**IN, **TAIL}, update=True),
     'yak_9': m('yak9_vvs', 'yak_9', None, None, None, None, None, None, 9.74, gear={**IN, **TAIL}, update=True),
-    'f_16': m('f16_usaf', 'f_16', None, None, None, None, None, None, 9.96, gear={**IN, **NOSE}, update=True),
+    # built at 16 units to the metre, doors modelled shut (the angles open them)
+    'f_16': m('f16_usaf', 'f_16', None, None, None, None, None, None, 10, gear={**FWD, **NOSE_AFT}, update=True, scale=1.0,
+              doors={'LGearHatch': -110, 'RGearHatch': 110, 'FGearHatch': 95}, gun_at=[-0.8, 2.1, 1.6]),
+    'f_2': m('f2a_jasdf', 'f_2', None, None, None, None, None, None, 11.1, gear={**FWD, **NOSE_AFT}, update=True, scale=1.0,
+             doors={'LGearHatch': -70, 'RGearHatch': 70, 'FGearHatch': -95}, gun_at=[-0.8, 2.2, 2.0]),
+    'f_15': m('f15ex_usaf', 'f_15', None, None, None, None, None, None, 13, gear={**FWD, **NOSE}, update=True, scale=1.0,
+              seats=2, doors={'LGearHatch': 95, 'RGearHatch': -95, 'FLGearHatch': -100, 'FRGearHatch': 100},
+              gun_at=[1.75, 2.65, 0.9]),
     # ---- propellers
     'a_1': m('a1_navy', 'p_51', 'A-1 Skyraider', 'A-1 スカイレイダー', 'us', 518, 5430, 3600, 15.25,
              [('m2browning', W)], {**IN, **TAIL}, pairs=4, centre=True),
@@ -87,7 +97,32 @@ MACHINES = {
                [('gsh_30_1', N)], {**IN, **NOSE}, pairs=2, bay=4, pan=(0.0, 53.0, -100.0)),
     'tornado': m('tornado_gulf', 'f_14', 'Tornado IDS', 'トーネード IDS', 'gb', 2400, 13890, 9000, 13.91,
                  [('bk_27', N)], {**FWD, **NOSE}, seats=2, pairs=2, sweep=True, centre=True),
+    # ---- Italy (F:/AIModel/tools/make_italy.py; gun muzzles read from there)
+    'c_202': m('c202_regia', 'p_51', 'C.202 Folgore', 'C.202 フォルゴーレ', 'it', 600, 2491, 320, 10.58,
+               [('m2browning', N)], {**IN, **TAIL}, pairs=1,
+               guns_at={'m2browning': [[-0.13, 2.4, 2.2], [0.13, 2.4, 2.2]]}),
+    'g_55': m('g55_ami', 'p_51', 'G.55 Centauro', 'G.55 チェンタウロ', 'it', 623, 2630, 320, 11.85,
+              [('shvak', N), ('m2browning', N)], {**IN, **TAIL}, pairs=1,
+              guns_at={'shvak': [[0, 1.91, 3.4], [-1.95, 1.43, 1.5], [1.95, 1.43, 1.5]],
+                       'm2browning': [[-0.14, 2.4, 2.5], [0.14, 2.4, 2.5]]}),
+    'cr_42': m('cr42_regia', 'p_51', 'CR.42 Falco', 'CR.42 ファルコ', 'it', 441, 1782, 200, 9.70,
+               [('m2browning', N)], pairs=1, guns_at={'m2browning': [[-0.16, 2.45, 1.7], [0.16, 2.45, 1.7]]}),
+    'sm_79': m('sm79_regia', 'p_51', 'SM.79 Sparviero', 'SM.79 スパルヴィエロ', 'it', 460, 7700, 1200, 21.2,
+               [('m2browning', N)], {**AFT, **TAIL}, seats=2, pairs=0, centre=True, bay=4,
+               guns_at={'m2browning': [[0, 4.47, 1.6]]}),
+    'g_91': m('g91_ami', 'su_25', 'G.91R', 'G.91R', 'it', 1075, 3100, 680, 8.56,
+              [('m2browning', N)], {**IN, **NOSE}, pairs=2, doors=NOSE_DOORS,
+              guns_at={'m2browning': [[x, y, 3.5] for x in (-0.64, 0.64) for y in (1.72, 1.5)]}),
+    'mb_339': m('mb339_frecce', 'su_25', 'MB-339', 'MB-339', 'it', 898, 3125, 1815, 10.86,
+                [], {**IN, **NOSE}, seats=2, pairs=3, doors=NOSE_DOORS, pans=[(0, 24.0, -48.8), (0, 28.7, -25.5)]),
+    'amx': m('amx_ami', 'su_25', 'AMX Ghibli', 'AMX ギブリ', 'it', 1053, 6700, 3800, 8.87,
+             [('m61', N)], {**FWD, **NOSE}, pairs=2, tips=True, centre=True, doors=ALL_DOORS, guns_at={'m61': [[-0.53, 1.29, 4.7]]}),
+    'm_346': m('m346_ami', 'su_25', 'M-346 Master', 'M-346 マスター', 'it', 1090, 4900, 3000, 9.72,
+               [], {**FWD, **NOSE}, seats=2, pairs=3, centre=True, doors=ALL_DOORS, pans=[(0, 21.3, -47.3), (0, 29.5, -27.3)]),
     # ---- helicopters
+    'a_129': m('a129_ei', 'ah-64', 'A129 Mangusta', 'A129 マングスタ', 'it', 278, 2530, 1200, 11.9,
+               [('m230', N)], seats=2, pairs=2, heli=True, guns_at={'m230': [[0, 0.48, 5.6]]},
+               pans=[(0, 15.4, -40.5), (0, 26.6, -23.7)]),
     'ch_47': m('ch47d_army', 'ch_53g', 'CH-47D Chinook', 'CH-47D チヌーク', 'us', 298, 10185, 10900, 18.29,
                seats=2, heli=True),
     'ka_52': m('ka52_russia', 'ah-64', 'Ka-52 Alligator', 'Ka-52 アリゲーター', 'ru', 300, 7700, 2000, 14.5,
@@ -114,6 +149,11 @@ PERF = {
     'su_75': (0.0235, 1.25, 4.6, 8, 260, 300, 160, 0.15), 'tornado': (0.0180, 1.05, 3.3, 7, 300, 260, 90, 1.2),
     'ch_47': (0, 0.8, 2.8, 3, 380, 280, 0, 2.4), 'ka_52': (0, 1.25, 5.2, 3.5, 250, 260, 20, 1.2),
     'mh_6': (0, 1.5, 6.2, 3.5, 110, 80, 0, 0.5),
+    'c_202': (0.0133, 1.35, 3.0, 7.5, 170, 90, 0, 0.6), 'g_55': (0.0138, 1.25, 2.7, 7.5, 190, 110, 0, 0.7),
+    'cr_42': (0.0112, 1.6, 3.0, 7, 140, 60, 0, 0.8), 'sm_79': (0.0105, 0.75, 1.5, 4, 320, 140, 0, 2.2),
+    'g_91': (0.0125, 1.2, 3.4, 8, 200, 140, 0, 0.7), 'mb_339': (0.0110, 1.2, 3.2, 8, 180, 120, 0, 0.7),
+    'amx': (0.0130, 1.1, 3.6, 8, 240, 210, 60, 0.9), 'm_346': (0.0140, 1.35, 4.2, 8, 220, 230, 90, 0.8),
+    'a_129': (0, 1.35, 5.5, 3.5, 200, 200, 0, 0.8),
 }
 
 # The smallest enlargement over real size at which the pilot fits (dev/tool/import/sizes.py).
@@ -219,26 +259,63 @@ class Model:
 STORES = ['LTank', 'RTank', 'CTank', 'CBomb', 'LBomb', 'RBomb', 'LMissile', 'RMissile']
 
 
-def animations(model, gear):
-    """gear_up folds the legs and shrinks the doors away; gear_down is the same backwards."""
+def shut_doors(model):
+    """Open angles of hinged gear doors modelled shut: the free edge swings down, about z."""
+    on_legs = {e['uuid'] for e in model.cubes(['LGear', 'RGear', 'FGear', 'BGear'])}
+    out = {}
+    for name, node in model.nodes.items():
+        cubes = model.cubes([name]) if 'GearHatch' in name else []
+        o = node.get('origin', [0, 0, 0])
+        if not cubes or not any(o) or all(e['uuid'] in on_legs for e in cubes):
+            continue
+        dx, dy = (sum((e['from'][i] + e['to'][i]) / 2 for e in cubes) / len(cubes) - o[i] for i in (0, 1))
+        if abs(dx) > abs(dy):
+            out[name] = -100 if dx > 0 else 100
+    return out
+
+
+def keep_legs(new, old, end):
+    """The leg angles already solved for this machine (dev/tool/gear) survive a redrawn model."""
+    solved = {(a['name'], an['name']): an['keyframes'] for a in old.get('animations', [])
+              for an in a['animators'].values() if 'Hatch' not in an['name'] and 'door' not in an['name']}
+    for a in new:
+        for an in a['animators'].values():
+            keys = [k for k in solved.get((a['name'], an['name']), []) if k['channel'] != 'scale']
+            if not keys or 'Hatch' in an['name']:
+                continue
+            up = a['name'] == 'gear_up'
+            lo, hi = min(k['time'] for k in keys), max(k['time'] for k in keys)
+            a0, a1 = (0.0, end) if up else (1.0 - end, 1.0)
+            an['keyframes'] = [{**k, 'time': round(a0 + (k['time'] - lo) / ((hi - lo) or 1) * (a1 - a0), 3)}
+                               for k in keys]
+
+
+def animations(model, gear, hinged):
+    """gear_up folds the legs and shrinks the doors away; gear_down is the same backwards.
+    `hinged` doors (modelled shut: bone -> open angle about z) swing shut behind the legs instead."""
     legs = {n: v for n, v in gear.items() if n in model.nodes}
     doors = [n for n in model.nodes if 'GearHatch' in n]
     out = []
     for name in ('gear_up', 'gear_down'):
         animators = {}
 
-        def frames(bone, channel, a, b):
+        def frames(bone, channel, a, b, start=0.0, end=1.0):
             ends = (a, b) if name == 'gear_up' else (b, a)
+            times = (start, end) if name == 'gear_up' else (round(1 - end, 3), round(1 - start, 3))
             animators[model.nodes[bone]['uuid']] = {'name': bone, 'type': 'bone', 'keyframes': [
                 {'channel': channel, 'time': t, 'interpolation': 'linear',
                  'uuid': f'{name}-{bone}-{int(t * 10)}',
                  'data_points': [{k: str(v) for k, v in zip('xyz', value)}]}
-                for t, value in zip((0.0, 1.0), ends)]}
+                for t, value in ([(0.0, ends[0])] if times[0] > 0 else []) + list(zip(times, ends))]}
 
         for bone, (axis, angle) in legs.items():
-            frames(bone, 'rotation', [0, 0, 0], [angle if axis == k else 0 for k in 'xyz'])
+            frames(bone, 'rotation', [0, 0, 0], [angle if axis == k else 0 for k in 'xyz'],
+                   end=0.7 if hinged else 1.0)
         for bone in doors:
-            frames(bone, 'scale', [1, 1, 1], [0.01, 0.01, 0.01])
+            if bone in hinged:
+                frames(bone, 'rotation', [0, 0, hinged[bone]], [0, 0, 0], start=0.7)
+            else:
+                frames(bone, 'scale', [1, 1, 1], [0.01, 0.01, 0.01])
         out.append({'uuid': f'{name}-animation', 'name': name, 'loop': 'hold', 'length': 1.0, 'snapping': 24,
                     'animators': animators})
     return out if legs else []
@@ -293,13 +370,16 @@ def build(aid, spec, ammo):
     model = Model(load(f'{SRC}/{spec["src"]}.bbmodel'))
     model.remove([n for n in STORES if n in model.nodes])
     gear = spec['gear'] or {}
-    model.bb['animations'] = animations(model, gear)
+    hinged = {**shut_doors(model), **spec.get('doors', {})}
+    model.bb['animations'] = animations(model, gear, hinged)
+    if os.path.exists(f'{BB}/{aid}.bbmodel'):
+        keep_legs(model.bb['animations'], load(f'{BB}/{aid}.bbmodel'), 0.7 if hinged else 1.0)
 
     lo, hi = model.box()
     heli = spec.get('heli')
     real_span = spec['span']
     spec = dict(spec, span=round(real_span * SIZES.get(aid, 1.0), 3))   # drawn size; physics keep the real span
-    scale = round(spec['span'] / ((hi[0] - lo[0]) / 16.0), 3)
+    scale = spec.get('scale') or round(spec['span'] / ((hi[0] - lo[0]) / 16.0), 3)
     s = scale / 16.0
 
     def mp(x, y, z):
@@ -311,7 +391,7 @@ def build(aid, spec, ammo):
     d['model'] = {k: v for k, v in d['model'].items() if k in ('bay_travel', 'bay_cycle_ticks')}
     d['model'].update(scale=scale, bones=bones(model, spec))
     if 'Propeller' in model.nodes:
-        d['model']['propellers'] = ['Propeller']
+        d['model']['propellers'] = [n for n in model.nodes if n.startswith('Propeller')]
     if 'BRotor' in model.nodes:
         d['model'].update(propellers=['BRotor'], propeller_axis='y')
     if aid == 'adfx_02':   # the canards are its forward control surfaces, as on the old model
@@ -352,7 +432,7 @@ def build(aid, spec, ammo):
     else:   # su75 has no cockpit group: under the top of the nose
         cz0 = lo[2] + (hi[2] - lo[2]) * 0.22
         cz1, cy1, cx0, cx1 = cz0 + 30, hi[1] * 0.6, -8, 8
-    side_by_side = aid in ('a_6', 'f_111', 'su_24', 'ka_52', 'mh_6', 'ch_47')
+    side_by_side = aid in ('a_6', 'f_111', 'su_24', 'ka_52', 'mh_6', 'ch_47', 'sm_79')
     eyes = []
     for i in range(spec['seats']):
         x, z = 0.0, (cz0 + cz1) / 2
@@ -361,7 +441,7 @@ def build(aid, spec, ammo):
         elif spec['seats'] == 2:
             z = cz0 + (cz1 - cz0) * (0.3 if i == 0 else 0.75)
         eyes.append(mp(x, cy1 - 4, z))
-    pans = [spec['pan']] if 'pan' in spec else model.pans()
+    pans = [spec['pan']] if 'pan' in spec else spec.get('pans') or model.pans()
     if len(pans) >= spec['seats']:   # the model's own seats: the rider sits on the pan, not over the panel
         pans = sorted(pans, key=lambda c: c[2])[:spec['seats']]
         if side_by_side:
@@ -382,11 +462,13 @@ def build(aid, spec, ammo):
         hardpoints = [h for h in donor['hardpoints'] if not h.get('fixed')]
         names = [h['fixed'].split(':')[1] for h in donor['hardpoints'] if h.get('fixed')]
         where = {'adfx_02': [('m61', N), ('tls', 'top')], 'ju_87d': [('mg3', W), ('mg3', W)],
-                 'p_51': [('m2browning', W), ('m2browning', W)], 'yak_9': [('shvak', N), ('ubs', N), ('ubs', N)],
-                 'f_16': [('m61', N)]}
+                 'p_51': [('m2browning', W), ('m2browning', W)], 'yak_9': [('shvak', N), ('ubs', N), ('ubs', N)]}
         old = [h for h in donor['hardpoints'] if h.get('fixed')]
         counts = {}
         for h, name in zip(old, names):
+            if 'gun_at' in spec:
+                hardpoints.append({**h, 'pos': spec['gun_at']})
+                continue
             place = 'top' if name == 'tls' else W if abs(h['pos'][0]) > 1 else N
             h = dict(h)
             i = counts[place] = counts.get(place, -1) + 1
@@ -405,7 +487,12 @@ def build(aid, spec, ammo):
             entry = {'fixed': 'ashvehicles:' + gun}
             if gun in ammo:
                 entry['ammunition'] = ammo[gun]
-            if place == W:
+            if gun in spec.get('guns_at', {}):   # metres from the model's middle, forward positive
+                k = SIZES.get(aid, 1.0)
+                for i, at in enumerate(spec['guns_at'][gun]):
+                    hardpoints.append(dict(name=f'gun_{gun}' + (f'_{i + 1}' if i else ''),
+                                           pos=[round(v * k, 3) for v in at], **entry))
+            elif place == W:
                 for side, sign in (('left', -1), ('right', 1)):
                     hardpoints.append(dict(name=f'{gun}_{side}', pos=[round(sign * half * 0.3, 3),
                                            *mp(0, wing_y, wing_front)[1:]], **entry))

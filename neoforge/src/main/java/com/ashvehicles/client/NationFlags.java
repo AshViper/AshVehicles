@@ -33,6 +33,8 @@ public final class NationFlags implements IItemDecorator {
                     "bbbwwrrr", "bbbwwrrr", "bbbwwrrr", "bbbwwrrr"),
             flag("se", "bbbbybbb", "bbbbybbb", "yyyyyyyy", "bbbbybbb",
                     "bbbbybbb", "bbbbybbb", "bbbbybbb", "bbbbybbb"),
+            flag("it", "gggwwrrr", "gggwwrrr", "gggwwrrr", "gggwwrrr",
+                    "gggwwrrr", "gggwwrrr", "gggwwrrr", "gggwwrrr"),
             flag("il", "wwwwwwww", "bbbbbbbb", "wwwwbwww", "wwwbwbww",
                     "wwwwbwww", "wwwwwwww", "bbbbbbbb", "wwwwwwww"));
 

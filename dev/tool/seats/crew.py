@@ -44,7 +44,6 @@ SPEC = {
     'f_100d': [dict(role=P)],
     'f_104g': [dict(role=P, ceiling=2.27, note='the model has the canopy bows (2.30 behind, 2.19 in front) and no glass')],
     'f_117': [dict(role=P)],
-    'f_15': [dict(role=P)],
     'f_16': [dict(role=P)],
     'f_2': [dict(role=P)],
     'adfx_02': [dict(role=P)],
@@ -64,6 +63,7 @@ SPEC = {
 
     # tandem
     'f_14': [dict(role=P), dict(role=C, note='RIO behind the pilot')],
+    'f_15': [dict(role=P), dict(role=C, note='WSO behind the pilot (F-15EX model)')],
     'f_4': [dict(role=P), dict(role=C, note='WSO behind the pilot')],
     'mig_31': [dict(role=P), dict(role=C, note='navigator behind the pilot')],
     'su_30sm': [dict(role=P), dict(role=C, note='WSO behind the pilot')],

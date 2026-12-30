@@ -1,0 +1,26 @@
+{
+  "nation": "jp",
+  "type": "gun",
+  "item": false,
+  "ammo": 40,
+  "gun_class": "tank_gun",
+  "firing": {
+    "rounds_per_second": 0.15,
+    "automatic": false,
+    "spread": 0.13
+  },
+  "projectile": {
+    "damage": 130.0,
+    "speed": 75.0,
+    "gravity": 0.0245,
+    "drag": 4e-05,
+    "range": 3800.0,
+    "ricochet": 65.0,
+    "tracer": "FFE9B0"
+  },
+  "sound": {
+    "fire": "ashvehicles:weapon.tank",
+    "volume": 2.3,
+    "pitch": 0.95
+  }
+}

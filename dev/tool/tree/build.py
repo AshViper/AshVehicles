@@ -18,7 +18,7 @@ TABLE = [
     ("us", "heli", "mh_6:2 ch_47:2 uh_60:3 mh_60m:4", None),
     ("us", "transport", "c_130:2 ac_130u:4", "p_51"),
     ("us", "recon", "sr_71:2 mq_9:4 x_47b:4 sr_72:5", "f_100d"),
-    ("us", "armor", "m3a3_bradley:3", None),
+    ("us", "armor", "m3a3_bradley:3 m1a2:4", None),
     ("us", "artillery", "m_777:4", None),
     ("us", "ship", "pt_boat:1 ciws_phalanx:3 zumwalt:4", None),
 
@@ -38,14 +38,21 @@ TABLE = [
     ("de", "heli", "ch_53g:2", None),
     ("de", "armor", "leopard_2a4:3 leopard_2a6:4", None),
     ("de", "artillery", "pzh_2000:4", None),
+    ("de", "air_defense", "gepard:3", None),
 
     ("eu", "fighter", "spitfire:1 mirage_2000:3 rafale:4", None),
     ("eu", "fighter", "kfir:3", "spitfire"),
     ("eu", "fighter", "jas_39:3 eurofighter:4", "spitfire"),
-    ("eu", "armor", "cv_90:4", None),
+    ("eu", "fighter", "cr_42:1 c_202:1 g_55:1", None),
+    ("eu", "attacker", "g_91:2 mb_339:3 amx:3 m_346:4", "g_55"),
+    ("eu", "bomber", "sm_79:1", "cr_42"),
+    ("eu", "attack_heli", "a_129:3", "g_91"),
+    ("eu", "armor", "cv_90:4 kf41:4", None),
+    ("eu", "air_defense", "otomatic:3", None),
 
     ("jp", "fighter", "a6m2:1 f_2:4", None),
-    ("jp", "air_defense", "type81:3", None),
+    ("jp", "air_defense", "type81:3 type87:4", None),
+    ("jp", "armor", "type90:3 type10:4 type16:4", None),
 
     # 架空機。解放は別の国の機体からでよい(線は引かれず、吹き出しに条件が出る)
     ("fiction", "fighter", "adfx_02:5", "f_22"),
