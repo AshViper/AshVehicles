@@ -98,7 +98,6 @@ com/ashvehicles/client/HitReadout.java
 com/ashvehicles/client/HudPanel.java
 com/ashvehicles/client/HudTape.java
 com/ashvehicles/client/ImpactEffects.java
-com/ashvehicles/client/LaserBeams.java
 com/ashvehicles/client/LaunchPoint.java
 com/ashvehicles/client/Liveries.java
 com/ashvehicles/client/LodTerrain.java
@@ -109,6 +108,7 @@ com/ashvehicles/client/ModKeyMappings.java
 com/ashvehicles/client/MotorLight.java
 com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/MouseAim.java
+com/ashvehicles/client/NationFlags.java
 com/ashvehicles/client/PassengerTiltHandler.java
 com/ashvehicles/client/PilotLoad.java
 com/ashvehicles/client/PlanView.java
@@ -187,6 +187,7 @@ com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
 com/ashvehicles/client/renderer/GroundVehicleRenderer.java
+com/ashvehicles/client/renderer/HeatHaze.java
 com/ashvehicles/client/renderer/LateGlow.java
 com/ashvehicles/client/renderer/Litter.java
 com/ashvehicles/client/renderer/MountedStore.java
@@ -200,6 +201,7 @@ com/ashvehicles/client/renderer/TowChainRenderer.java
 com/ashvehicles/client/renderer/Tracer.java
 com/ashvehicles/client/renderer/TrackMarks.java
 com/ashvehicles/client/renderer/VehicleRenderer.java
+com/ashvehicles/client/renderer/VehicleShadow.java
 com/ashvehicles/client/screen/BlastWandScreen.java
 com/ashvehicles/client/screen/DeployScreen.java
 com/ashvehicles/client/screen/DroneTerminalScreen.java
@@ -239,6 +241,7 @@ com/ashvehicles/compat/sable/ShipDeck.java
 com/ashvehicles/compat/sable/ShipShapes.java
 com/ashvehicles/compat/sable/client/ShipGhosts.java
 com/ashvehicles/crafting/MaterialPool.java
+com/ashvehicles/crafting/TechNode.java
 com/ashvehicles/crafting/VehicleWorkbenchRecipe.java
 com/ashvehicles/crafting/WorkbenchTab.java
 com/ashvehicles/data/BuiltInFiles.java
@@ -246,6 +249,7 @@ com/ashvehicles/data/ContentPackFinder.java
 com/ashvehicles/data/ContentPacks.java
 com/ashvehicles/data/DefinitionRegistry.java
 com/ashvehicles/data/Definitions.java
+com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
 com/ashvehicles/entity/AircraftProfile.java
@@ -264,7 +268,6 @@ com/ashvehicles/entity/GroundVehicleEntity.java
 com/ashvehicles/entity/Hitboxes.java
 com/ashvehicles/entity/HoldChests.java
 com/ashvehicles/entity/LateWorld.java
-com/ashvehicles/entity/ParallelSurface.java
 com/ashvehicles/entity/PlayerChunkAnchor.java
 com/ashvehicles/entity/RemoteLink.java
 com/ashvehicles/entity/RocketEntity.java
@@ -323,7 +326,6 @@ com/ashvehicles/network/GroundVehicleInputPayload.java
 com/ashvehicles/network/GunCrewPayload.java
 com/ashvehicles/network/GunTriggerPayload.java
 com/ashvehicles/network/HitReportPayload.java
-com/ashvehicles/network/LaserBeamPayload.java
 com/ashvehicles/network/LiveryPayload.java
 com/ashvehicles/network/MatchStatePayload.java
 com/ashvehicles/network/MissileTrackPayload.java
@@ -362,7 +364,6 @@ com/ashvehicles/weapon/Dispenser.java
 com/ashvehicles/weapon/GunStations.java
 com/ashvehicles/weapon/HoldFire.java
 com/ashvehicles/weapon/Impact.java
-com/ashvehicles/weapon/LaserFire.java
 com/ashvehicles/weapon/Magazine.java
 com/ashvehicles/weapon/NapalmFires.java
 com/ashvehicles/weapon/NuclearBlast.java

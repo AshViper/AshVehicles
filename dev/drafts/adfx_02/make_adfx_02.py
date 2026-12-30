@@ -1940,8 +1940,6 @@ hardpoints.append({"name": "gun", "pos": [0.8, round(Y(1.30), 3), Z(8.5)], "fixe
                    "ammunition": ["ashvehicles:autocannon_apfsds", "ashvehicles:autocannon_he",
                                   "ashvehicles:autocannon_heat"]})
 
-# 背中の TLS は固定兵装 ashvehicles:tls（type: laser、蓄電は自分で戻る）。点はレンズの少し前
-hardpoints.append({"name": "tls", "pos": [0.0, round(POD_Y, 3), round(Z(POD_S0) + 0.05, 3)], "fixed": "ashvehicles:tls"})
 
 # 速度: マッハ 2.0（2450 km/h）を艦隊の曲線へ（60.24 × 実値^0.35）
 REAL_KMH = 2450.0

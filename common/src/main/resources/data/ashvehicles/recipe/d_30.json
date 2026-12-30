@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 5
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:high_explosive",
@@ -18,5 +18,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:d_30"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 2
   }
 }

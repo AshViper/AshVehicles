@@ -8,7 +8,7 @@
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 7
+      "count": 10
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:f_117"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "attacker",
+    "row": 2,
+    "rank": 3,
+    "requires": "ashvehicles:av_8b"
   }
 }

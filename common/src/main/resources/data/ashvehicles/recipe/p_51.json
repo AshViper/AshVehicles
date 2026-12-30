@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:p_51"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "fighter",
+    "row": 0,
+    "rank": 1
   }
 }

@@ -1,8 +1,14 @@
 package com.ashvehicles.client;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
 import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.data.Nations;
 import com.ashvehicles.registry.ModCreativeTabs;
 import com.ashvehicles.registry.ModItems;
 
@@ -11,12 +17,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,7 +35,7 @@ import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
- * クリエイティブタブのジャンル見出しを描く。
+ * クリエイティブタブのジャンル見出しを描き、画面の左に国で絞るボタンを並べる。
  *
  * <p>タブは1枚しか無い（{@link ModCreativeTabs}）ので、機体も兵装も弾も1本の帯に繋がっている。
  * その変わり目には横一列ぶんの仕切りアイテムが差し込まれていて、ここがその9枠の上に帯を敷き、
@@ -70,11 +79,94 @@ public final class CreativeTabHeadings {
      */
     private static final int DEPTH = 300;
 
+    /** 国ボタン。JEI のしおり欄が避ける幅もここから読む。 */
+    public static final int BUTTON_WIDTH = 24;
+    public static final int BUTTON_HEIGHT = 14;
+
+    /** 先頭が「全て」、続きは {@link Nations#ORDER} の順。 */
+    private static final List<Button> NATIONS = new ArrayList<>();
+
+    private static final int HOVER = 0xFF3A3A46;
+    private static final int SELECTED = 0xFF50505E;
+    private static final int ACCENT = 0xFFFFCE00;
+
+    private static final int FLAG_WIDTH = 12;
+    private static final int FLAG_HEIGHT = 8;
+
+    /** 12x8 の国旗。{@link NationFlags} の 8x8 は右上の三角だけを見せる図柄なので、ここでは使えない。 */
+    private static final Map<String, String[]> FLAGS = Map.of(
+            "us", new String[] {"bwbwbrrrrrrr", "wbwbwwwwwwww", "bwbwbrrrrrrr", "wbwbwwwwwwww",
+                    "rrrrrrrrrrrr", "wwwwwwwwwwww", "rrrrrrrrrrrr", "wwwwwwwwwwww"},
+            "ru", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww", "bbbbbbbbbbbb",
+                    "bbbbbbbbbbbb", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"},
+            "cn", new String[] {"rrrrryrrrrrr", "rryrrryrrrrr", "ryyyrryrrrrr", "rryrryrrrrrr",
+                    "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"},
+            "jp", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwrrwwwww", "wwwwrrrrwwww",
+                    "wwwwrrrrwwww", "wwwwwrrwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww"},
+            "de", new String[] {"kkkkkkkkkkkk", "kkkkkkkkkkkk", "kkkkkkkkkkkk", "rrrrrrrrrrrr",
+                    "rrrrrrrrrrrr", "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy"},
+            "gb", new String[] {"wwbbwrrwbbww", "bwwbwrrwbwwb", "wwwwwrrwwwww", "rrrrrrrrrrrr",
+                    "rrrrrrrrrrrr", "wwwwwrrwwwww", "bwwbwrrwbwwb", "wwbbwrrwbbww"},
+            "fr", new String[] {"bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr",
+                    "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr"},
+            "se", new String[] {"bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb", "yyyyyyyyyyyy",
+                    "yyyyyyyyyyyy", "bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb"},
+            "il", new String[] {"wwwwwwwwwwww", "bbbbbbbbbbbb", "wwwwwbbwwwww", "wwwwbwwbwwww",
+                    "wwwwbwwbwwww", "wwwwwbbwwwww", "bbbbbbbbbbbb", "wwwwwwwwwwww"});
+
+    /** 「全て」と国ごとのボタンを画面の左に縦に並べる。今の絞り込みは押せないボタンとして見える。 */
+    @SubscribeEvent
+    public static void onInit(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof CreativeModeInventoryScreen screen)) {
+            return;
+        }
+
+        NATIONS.clear();
+        addButton(event, screen, null);
+        Nations.ORDER.forEach(nation -> addButton(event, screen, nation));
+    }
+
+    private static void addButton(ScreenEvent.Init.Post event, CreativeModeInventoryScreen screen,
+            @Nullable String nation) {
+        Component name = Component.translatable("itemGroup.ashvehicles.nation." + (nation == null ? "all" : nation));
+        Button button = Button.builder(name, pressed -> filter(screen, nation))
+                .bounds(screen.getGuiLeft() - BUTTON_WIDTH - 2, screen.getGuiTop() + NATIONS.size() * BUTTON_HEIGHT,
+                        BUTTON_WIDTH, BUTTON_HEIGHT)
+                .tooltip(Tooltip.create(name))
+                .build();
+
+        button.active = !Objects.equals(nation, ModCreativeTabs.nation);
+        button.visible = showsOurTab(screen);
+        NATIONS.add(button);
+        event.addListener(button);
+    }
+
+    private static void filter(CreativeModeInventoryScreen screen, @Nullable String nation) {
+        Minecraft minecraft = Minecraft.getInstance();
+
+        ModCreativeTabs.nation = nation;
+        // このタブの中身は権限を見ないので false でよい。
+        ModCreativeTabs.MAIN.get().buildContents(new CreativeModeTab.ItemDisplayParameters(
+                minecraft.player.connection.enabledFeatures(), false, minecraft.level.registryAccess()));
+        // 画面を組み直すと、今のタブを選び直して先頭から並べる。
+        screen.init(minecraft, screen.width, screen.height);
+    }
+
+    /** 選択中のタブは非公開なので中身で見分ける。先頭が仕切りなのはこの MOD のタブだけ（検索には仕切りが出ない）。 */
+    public static boolean showsOurTab(CreativeModeInventoryScreen screen) {
+        List<ItemStack> items = screen.getMenu().items;
+
+        return !items.isEmpty() && items.get(0).is(ModItems.TAB_DIVIDER.get());
+    }
+
     @SubscribeEvent
     public static void onForeground(ContainerScreenEvent.Render.Foreground event) {
         if (!(event.getContainerScreen() instanceof CreativeModeInventoryScreen screen)) {
             return;
         }
+
+        boolean ours = showsOurTab(screen);
+        NATIONS.forEach(button -> button.visible = ours);
 
         AbstractContainerMenu menu = screen.getMenu();
 
@@ -96,7 +188,63 @@ public final class CreativeTabHeadings {
             }
         }
 
+        if (ours) {
+            for (int i = 0; i < NATIONS.size(); i++) {
+                drawButton(graphics, font, NATIONS.get(i), i == 0 ? null : FLAGS.get(Nations.ORDER.get(i - 1)),
+                        screen.getGuiLeft(), screen.getGuiTop());
+            }
+        }
+
         graphics.pose().popPose();
+    }
+
+    /**
+     * バニラのボタンの上に、見出しの帯と同じ板と国旗を重ねる。押す・選ぶ・読み上げは下のボタンのまま。
+     * 今の絞り込みは明るい板と左端の黄色い線。
+     */
+    private static void drawButton(GuiGraphics graphics, Font font, Button button, @Nullable String[] flag,
+            int guiLeft, int guiTop) {
+        int left = button.getX() - guiLeft;
+        int top = button.getY() - guiTop;
+        int right = left + BUTTON_WIDTH;
+        int bottom = top + BUTTON_HEIGHT;
+        boolean selected = !button.active;
+
+        graphics.fill(left, top, right, bottom, selected ? SELECTED : button.isHoveredOrFocused() ? HOVER : BAR);
+        graphics.fill(left, top, right, top + 1, TOP_EDGE);
+        graphics.fill(left, bottom - 1, right, bottom, BOTTOM_EDGE);
+
+        if (selected) {
+            graphics.fill(left, top, left + 2, bottom, ACCENT);
+        }
+
+        if (flag == null) {
+            graphics.drawString(font, button.getMessage(), (left + 2 + right - font.width(button.getMessage())) / 2,
+                    top + 3, TEXT, false);
+            return;
+        }
+
+        int x = left + 7;
+        int y = top + 3;
+
+        graphics.fill(x - 1, y - 1, x + FLAG_WIDTH + 1, y + FLAG_HEIGHT + 1, BOTTOM_EDGE);
+
+        for (int row = 0; row < FLAG_HEIGHT; row++) {
+            for (int column = 0; column < FLAG_WIDTH; column++) {
+                graphics.fill(x + column, y + row, x + column + 1, y + row + 1, colour(flag[row].charAt(column)));
+            }
+        }
+    }
+
+    /** 国旗の図柄の1文字の色。 */
+    static int colour(char code) {
+        return switch (code) {
+            case 'r' -> 0xFFD52B1E;
+            case 'b' -> 0xFF1F4AA8;
+            case 'y' -> 0xFFFFCE00;
+            case 'k' -> 0xFF111111;
+            default -> 0xFFF2F2F2;
+        };
     }
 
     /**

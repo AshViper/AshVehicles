@@ -1,5 +1,6 @@
 # NeoForge 1.21.1 -> Forge 1.20.1, applied line by line to the shared sources. <regex> => <replacement>
 # Registries, item data and recipes: our own classes in forge/src (compat/). Above the generic rules.
+net\.neoforged\.neoforge\.client\.IItemDecorator => net.minecraftforge.client.IItemDecorator
 net\.neoforged\.neoforge\.registries\.(DeferredRegister|DeferredHolder|DeferredItem|DeferredBlock) => com.ashvehicles.compat.registry.$1
 \bRegistries\.ARMOR_MATERIAL\b => com.ashvehicles.compat.item.ArmorMaterial.KEY
 net\.minecraft\.world\.item\.ArmorMaterial; => com.ashvehicles.compat.item.ArmorMaterial;
@@ -195,3 +196,5 @@ net\.minecraft\.world\.entity\.vehicle\.VehicleEntity\b => com.ashvehicles.compa
 (\w+)\.getVehicleAttachmentPoint\(this\) => vehicleAttachmentPoint($1)
 \bthis\.getControllingPassenger\(\) instanceof LivingEntity => (Object) this.getControllingPassenger() instanceof LivingEntity
 \bMinecraft\.getInstance\(\)\.player instanceof LocalPlayer => (Object) Minecraft.getInstance().player instanceof LocalPlayer
+# 1.20.1 has no horizontal wheel.
+\(scrollX \+ \(sideways \? scrollY : 0\)\) => (sideways ? scrollY : 0)

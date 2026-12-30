@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:yak_9"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "fighter",
+    "row": 11,
+    "rank": 1
   }
 }

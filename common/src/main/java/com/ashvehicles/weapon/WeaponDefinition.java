@@ -45,7 +45,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
         Firing firing, Projectile projectile, Optional<Guidance> guidance,
         Optional<EquipmentDefinition.Kind> requires, SoundSetup sound, float drag, float mass,
         Optional<Cluster> cluster, Optional<String> nation, Optional<Nuclear> nuclear,
-        Optional<Bomblet> bomblet, Optional<Napalm> napalm, Optional<Laser> laser) {
+        Optional<Bomblet> bomblet, Optional<Napalm> napalm) {
 
     /** {@code RRGGBB}。先頭の # は有っても無くてもよい。この種のファイルでの色表記はすべてこれ。 */
     static final Codec<Integer> COLOUR = Codec.STRING.comapFlatMap(
@@ -99,10 +99,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
             // 国籍。吊れるかどうかは決めず、出撃盤のプリセットが自国の物を先に選ぶのに使うだけ。
             // {@code AircraftDefinition.Airframe#uses} 参照。
             Codec.STRING.optionalFieldOf("nation").forGetter(WeaponDefinition::nation),
-            // laser は nuclear と同じ1項目に対で入れる（Codec.mapPair）。グループは16項目で満杯。JSON の上では
-            // 2つとも最上位の鍵のまま。
-            Codec.mapPair(Nuclear.CODEC.optionalFieldOf("nuclear"), Laser.CODEC.optionalFieldOf("laser"))
-                    .forGetter(weapon -> Pair.of(weapon.nuclear(), weapon.laser())),
+            Nuclear.CODEC.optionalFieldOf("nuclear").forGetter(WeaponDefinition::nuclear),
             // 子弾としての振る舞い（焼夷・不発）。この1行でグループは16項目——DFU の上限そのもの。次に足す物は
             // 必ず既存のブロックの中か、新しい入れ子に（[[fuel-system-shape]]）。
             //
@@ -110,48 +107,9 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
             Codec.mapPair(Bomblet.CODEC.optionalFieldOf("bomblet"), Napalm.CODEC.optionalFieldOf("napalm"))
                     .forGetter(weapon -> Pair.of(weapon.bomblet(), weapon.napalm()))
     ).apply(instance, (type, item, ammo, pylon, gunClass, firing, projectile, guidance, requires, sound, drag,
-            mass, cluster, nation, head, tail) -> new WeaponDefinition(type, item, ammo, pylon, gunClass, firing,
-            projectile, guidance, requires, sound, drag, mass, cluster, nation, head.getFirst(), tail.getFirst(),
-            tail.getSecond(), head.getSecond())));
-
-    /**
-     * 光線兵装（{@code "type": "laser"}）の、弾には無い性質。
-     *
-     * <p><b>光線は飛ばない。</b>撃った tick に砲口から {@code projectile.range} まで一本の線を引き、最初に触れた物に
-     * {@code projectile.damage} を渡す（{@link LaserFire}）。弾道も抗力も見越しも無いので、{@code projectile} で読むのは
-     * {@code damage}・{@code range}・{@code penetration}・{@code tracer}（光の色）だけ。
-     *
-     * <p><b>弾の代わりに蓄電を減らす。</b>{@code ammo} は撃てる回数（パルス、あるいは照射の tick）で、撃ち止めて
-     * {@code delay} tick 経つと毎秒 {@code recharge} ずつ戻る。弾薬アイテムは要らない。
-     *
-     * <p>{@code guidance} を書いた光線は、シーカーが目標をロックしている間、機首ではなく目標へ向けて照射する
-     * （旋回する照射鏡）。{@code lock_angle} を 180 にすれば後ろの相手もロックできる。
-     *
-     * @param recharge 1秒に戻る発数。0 なら戻らない
-     * @param delay 最後に撃ってから戻り始めるまで（tick）
-     * @param width 光線の太さ（ブロック）。見た目だけ
-     * @param linger 1回の光線が見えている長さ（tick）。見た目だけ
-     */
-    public record Laser(float recharge, int delay, float width, int linger) {
-        public static final Laser DEFAULT = new Laser(10.0F, 40, 0.25F, 3);
-
-        public static final Codec<Laser> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.FLOAT.optionalFieldOf("recharge", DEFAULT.recharge()).forGetter(Laser::recharge),
-                Codec.INT.optionalFieldOf("delay", DEFAULT.delay()).forGetter(Laser::delay),
-                Codec.FLOAT.optionalFieldOf("width", DEFAULT.width()).forGetter(Laser::width),
-                Codec.INT.optionalFieldOf("linger", DEFAULT.linger()).forGetter(Laser::linger)
-        ).apply(instance, Laser::new));
-    }
-
-    /** 光線兵装の性質。{@code laser} ブロックを書かなかった光線は既定値。光線でなければ使わない。 */
-    public Laser beam() {
-        return this.laser.orElse(Laser.DEFAULT);
-    }
-
-    /** 光線兵装か。{@link Laser} 参照。 */
-    public boolean isLaser() {
-        return this.type == Type.LASER;
-    }
+            mass, cluster, nation, nuclear, tail) -> new WeaponDefinition(type, item, ammo, pylon, gunClass, firing,
+            projectile, guidance, requires, sound, drag, mass, cluster, nation, nuclear, tail.getFirst(),
+            tail.getSecond())));
 
     /**
      * クラスター弾頭。1発の終わりに、もっと小さい弾を大量に撒く。
@@ -390,7 +348,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
             Optional.empty(),
             new Firing(5.0F, 1.0F, 1, 0.0F, Optional.empty(), Optional.empty()),Projectile.DEFAULT, Optional.empty(),
             Optional.empty(), SoundSetup.DEFAULT, 0.0F, 0.0F, Optional.empty(), Optional.empty(), Optional.empty(),
-            Optional.empty(), Optional.empty(), Optional.empty());
+            Optional.empty(), Optional.empty());
 
     /**
      * 引き金を押し続けている間撃ち続けるか、それとも1押し1発か。
@@ -403,7 +361,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
      * <p>機体のパイロンと車両の内蔵砲の両方が読むので、どちらに付けても同じ挙動になる。
      */
     public boolean isAutomatic() {
-        return this.firing.automatic().orElse(this.type == Type.GUN || this.type == Type.LASER);
+        return this.firing.automatic().orElse(this.type == Type.GUN);
     }
 
     /**
@@ -505,12 +463,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
          * {@code WeaponItem} のスタックへ往復する。半分使った増槽を外して持ち歩けるのはそのおかげで、
          * それは実機の運用そのものでもある。
          */
-        TANK("tank"),
-        /**
-         * 光線。弾を飛ばさず、撃った tick に射程いっぱいの線を引いて最初に触れた物を焼く。弾数は蓄電で、撃ち止めれば
-         * 戻る。{@link Laser} と {@link LaserFire} 参照。
-         */
-        LASER("laser");
+        TANK("tank");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -527,7 +480,7 @@ public record WeaponDefinition(Type type, boolean item, int ammo, boolean pylon,
 
         /** 引き金1押しで1発か、押している間撃ち続けるか。 */
         public boolean isSingleShot() {
-            return this != GUN && this != LASER;
+            return this != GUN;
         }
 
         /** 引き金と関係があるか。増槽は吊られているだけで、選択もされず撃たれもしない。 */

@@ -4,7 +4,7 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 5
     },
     {
       "item": "ashvehicles:machine_parts",
@@ -22,5 +22,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:a_1"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "attacker",
+    "row": 2,
+    "rank": 2,
+    "requires": "ashvehicles:f4u"
   }
 }

@@ -510,7 +510,8 @@ public final class Deathmatch {
         state.setDirty();
         sync(server, state);
 
-        if (fallen.isOut()) {
+        // 殲滅戦は尽きても生き残りが戦い続ける。決着は時計の側で見る（{@link #checkAnnihilated}）。
+        if (!state.annihilation() && fallen.isOut()) {
             finish(server, state, leader(state));
         }
     }
@@ -558,6 +559,10 @@ public final class Deathmatch {
             return Deployed.no("message.ashvehicles.match.no_team");
         }
 
+        if (state.annihilation() && team.isOut()) {
+            return Deployed.no("message.ashvehicles.match.no_lives");
+        }
+
         // 出撃地点ブロックと、自陣が握っている拠点。どちらからでも出られる。
         if (state.deployOwner(flag) != team) {
             return Deployed.no("message.ashvehicles.match.not_your_spawn");
@@ -580,6 +585,10 @@ public final class Deathmatch {
             return Deployed.no("message.ashvehicles.match.not_deployable");
         }
 
+        if (!Loadout.allowed(state.vehicleKinds(), loadout.vehicle())) {
+            return Deployed.no("message.ashvehicles.match.kind_banned");
+        }
+
         ServerLevel level = player.serverLevel();
         VehicleEntityBase vehicle = create(level, loadout.vehicle());
 
@@ -589,7 +598,8 @@ public final class Deathmatch {
 
         // 値段の確認だけ先に。引くのは機体が実際に置けてからで、置けなかった出撃で財布が減っては困る。
         // 吊る物に試合での値段を持つ物（核）があれば、それも足す（{@link Costs#of(Loadout)}）。
-        int cost = Costs.of(loadout);
+        // 殲滅戦は機体が無料。核の分は残す——無料の核は出撃1回で試合を終わらせる。
+        int cost = state.annihilation() ? Costs.surcharge(loadout) : Costs.of(loadout);
 
         if (state.pointsOf(player.getUUID()) < cost) {
             return Deployed.no("message.ashvehicles.match.too_poor", cost,
@@ -1417,6 +1427,29 @@ public final class Deathmatch {
     }
 
     /**
+     * 残機が尽き、生きた機体も無い陣営を脱落とし、残りが1つ以下になれば終える。撃破の瞬間ではなく時計で
+     * 見るのは、弾切れの自爆（{@code Bots.scuttle}）やログアウトは帳簿を通らないから。
+     */
+    private static void checkAnnihilated(MinecraftServer server, MatchState state) {
+        List<MatchTeam> standing = new ArrayList<>();
+
+        for (MatchTeam team : state.teams().values()) {
+            if (!team.isOut() || Bots.count(team.id()) > 0 || team.members().stream().anyMatch(member -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(member);
+
+                return player != null && player.getRootVehicle() instanceof VehicleEntityBase machine
+                        && !machine.isWrecked();
+            })) {
+                standing.add(team);
+            }
+        }
+
+        if (state.teams().size() > 1 && standing.size() <= 1) {
+            finish(server, state, standing.isEmpty() ? null : standing.get(0));
+        }
+    }
+
+    /**
      * 旗（出撃地点ブロックか、自陣が握っている拠点）を触った者に出撃盤を開かせる。断る理由はその場で
      * 1行返す。
      *
@@ -1479,7 +1512,7 @@ public final class Deathmatch {
             }
         }
 
-        if (state.isRunning() && !state.points().isEmpty()) {
+        if (state.isRunning() && !state.annihilation() && !state.points().isEmpty()) {
             if (server.getTickCount() % CAPTURE_INTERVAL == 0) {
                 capture(server, state);
             }
@@ -1497,6 +1530,10 @@ public final class Deathmatch {
         // 戦闘 AI の陣営単位の仕事（敵情・脅威マップ・拠点の割り当て）、可視化、自己対戦。AI 1両ずつの判断は
         // 車両自身の tick が回す。
         AiDirector.tick(server, state);
+
+        if (state.isRunning() && state.annihilation() && server.getTickCount() % SYNC_INTERVAL == 0) {
+            checkAnnihilated(server, state);
+        }
 
         // 陣営が1つも無い鯖では何も配らない。試合を1度も開かないワールドで毎秒パケットを撒く理由は無い。
         if (!state.teams().isEmpty() && server.getTickCount() % SYNC_INTERVAL == 0) {

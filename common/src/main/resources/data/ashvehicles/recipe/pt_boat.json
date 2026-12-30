@@ -27,5 +27,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:pt_boat"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "ship",
+    "row": 10,
+    "rank": 1
   }
 }

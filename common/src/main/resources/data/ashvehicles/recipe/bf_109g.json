@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:bf_109g"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "fighter",
+    "row": 21,
+    "rank": 1
   }
 }

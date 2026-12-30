@@ -11,12 +11,15 @@ import com.ashvehicles.registry.ModBlocks;
 import com.ashvehicles.registry.ModMenus;
 import com.ashvehicles.registry.ModRecipes;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -35,7 +38,7 @@ import net.minecraft.world.level.Level;
  */
 public class VehicleWorkbenchMenu extends AbstractContainerMenu {
     /** 持ち物の枠。画面側もここを見る。 */
-    public static final int INVENTORY_X = 51;
+    public static final int INVENTORY_X = 249;
     public static final int INVENTORY_Y = 156;
     public static final int HOTBAR_Y = 216;
 
@@ -45,6 +48,7 @@ public class VehicleWorkbenchMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final Player player;
     private final List<RecipeHolder<VehicleWorkbenchRecipe>> recipes;
+    private final boolean[] built;
 
     public VehicleWorkbenchMenu(int containerId, Inventory playerInventory) {
         this(containerId, playerInventory, ContainerLevelAccess.NULL);
@@ -56,6 +60,23 @@ public class VehicleWorkbenchMenu extends AbstractContainerMenu {
         this.access = access;
         this.player = playerInventory.player;
         this.recipes = load(this.player.level());
+
+        // 一度でも作ったか(レシピ帳)。帳面はサーバーにしか無いので、画面へはデータスロットで送る
+        this.built = new boolean[this.recipes.size()];
+        for (int i = 0; i < this.recipes.size(); i++) {
+            int index = i;
+            addDataSlot(new DataSlot() {
+                @Override
+                public int get() {
+                    return built(index) ? 1 : 0;
+                }
+
+                @Override
+                public void set(int value) {
+                    VehicleWorkbenchMenu.this.built[index] = value != 0;
+                }
+            });
+        }
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
@@ -97,8 +118,35 @@ public class VehicleWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /** 今の持ち物で作れるか。画面がボタンの生き死にを決めるのに使う。 */
+    public boolean built(int index) {
+        if (this.player instanceof ServerPlayer server) {
+            return server.getRecipeBook().contains(this.recipes.get(index).id());
+        }
+        return this.built[index];
+    }
+
+    /** 先に作るべき機体のレシピ。無ければ -1。 */
+    public int parent(int index) {
+        String requires = this.recipes.get(index).value().tree().requires();
+        if (requires.isEmpty()) {
+            return -1;
+        }
+        for (int i = 0; i < this.recipes.size(); i++) {
+            ItemStack result = this.recipes.get(i).value().result();
+            if (BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals(requires)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public boolean unlocked(int index) {
+        int parent = parent(index);
+        return parent < 0 || this.player.getAbilities().instabuild || built(parent);
+    }
+
     public boolean canCraft(int index) {
-        return index >= 0 && index < this.recipes.size()
+        return index >= 0 && index < this.recipes.size() && unlocked(index)
                 && MaterialPool.of(this.player.getInventory()).has(this.recipes.get(index).value().materials());
     }
 
@@ -110,7 +158,7 @@ public class VehicleWorkbenchMenu extends AbstractContainerMenu {
      */
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id < 0 || id >= this.recipes.size()) {
+        if (id < 0 || id >= this.recipes.size() || !unlocked(id)) {
             return false;
         }
 

@@ -368,6 +368,9 @@ SPEC['mig_23'] = dict(stations=[
     B('centreline', 0.0, 0.0),
 ])
 
+# MiG-35: 9 stations, four per wing and the centreline, plus the targeting pod under the right intake.
+SPEC['mig_35']['stations'].append(P('sensor', 0.9, 1.6))
+
 # Me 262: the nacelles sit too low to hang anything under; the inner pair is the fuselage bomb racks.
 SPEC['me_262'] = dict(stations=[B(lr('pylon1'), 0.45, 0.0), W(lr('pylon2'), 4.85)])
 

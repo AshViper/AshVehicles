@@ -31,7 +31,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * <p>毎秒送る。試合中に変わり続ける値は残り時間と制圧の進みで、どちらも秒の粒度で足りる。
  */
 public record MatchStatePayload(int phase, List<Team> teams, List<Point> points, String own, int ticksLeft,
-        int startTickets, int waitTicks, int purse) implements CustomPacketPayload {
+        int startTickets, int waitTicks, int purse,
+        boolean annihilation, String vehicleKinds) implements CustomPacketPayload {
     /**
      * 掲示板に載る陣営1つ。
      *
@@ -98,6 +99,8 @@ public record MatchStatePayload(int phase, List<Team> teams, List<Point> points,
                 buf.writeVarInt(payload.startTickets());
                 buf.writeVarInt(payload.waitTicks());
                 buf.writeVarInt(payload.purse());
+                buf.writeBoolean(payload.annihilation());
+                buf.writeUtf(payload.vehicleKinds());
             },
             buf -> {
                 int phase = buf.readVarInt();
@@ -136,7 +139,8 @@ public record MatchStatePayload(int phase, List<Team> teams, List<Point> points,
                 }
 
                 return new MatchStatePayload(phase, teams, points, buf.readUtf(), buf.readVarInt(),
-                        buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                        buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                        buf.readBoolean(), buf.readUtf());
             });
 
     @Override
@@ -169,7 +173,8 @@ public record MatchStatePayload(int phase, List<Team> teams, List<Point> points,
 
         return new MatchStatePayload(state.phase().ordinal(), teams, points, own == null ? "" : own.id(),
                 Math.max(state.ticksLeft(), 0), state.startTickets(),
-                (int) Math.max(ready - now, 0L), state.pointsOf(player.getUUID()));
+                (int) Math.max(ready - now, 0L), state.pointsOf(player.getUUID()),
+                state.annihilation(), state.vehicleKinds());
     }
 
     public static void send(MatchState state, ServerPlayer player) {

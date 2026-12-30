@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -18,5 +18,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:zu_23"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "air_defense",
+    "row": 19,
+    "rank": 2
   }
 }

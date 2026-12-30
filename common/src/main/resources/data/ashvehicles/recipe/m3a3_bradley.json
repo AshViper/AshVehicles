@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 4
+      "count": 6
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 4
+      "count": 6
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:m3a3_bradley"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "armor",
+    "row": 8,
+    "rank": 3
   }
 }

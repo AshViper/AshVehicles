@@ -1,0 +1,27 @@
+{
+  "type": "bomb",
+  "nation": "us",
+  "item": true,
+  "ammo": 1,
+  "mass": 227,
+  "firing": {
+    "rounds_per_second": 2.0,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 500.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 6.2e-05,
+    "range": 4000.0,
+    "explosion": 7.9,
+    "tracer": "7C806E",
+    "trail": false,
+    "blast": 270.0
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.6
+  }
+}

@@ -229,6 +229,10 @@ public final class MouseAim {
         player.setYRot((float) (Mth.atan2(-look.x, look.z) * (180.0 / Math.PI)));
         player.setXRot((float) (-Math.asin(Mth.clamp(look.y, -1.0, 1.0)) * (180.0 / Math.PI)));
         player.setYHeadRot(player.getYRot());
+        // CockpitView.applyToPlayer と同じく補間させない。
+        player.yRotO = player.getYRot();
+        player.xRotO = player.getXRot();
+        player.yHeadRotO = player.getYRot();
     }
 
     /**

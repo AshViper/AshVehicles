@@ -4,7 +4,7 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 6
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
@@ -30,5 +30,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:ch_53g"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "heli",
+    "row": 23,
+    "rank": 2
   }
 }

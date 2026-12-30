@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 6
+      "count": 7
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 4
+      "count": 5
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:bm_21"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 2,
+    "requires": "ashvehicles:d_30"
   }
 }

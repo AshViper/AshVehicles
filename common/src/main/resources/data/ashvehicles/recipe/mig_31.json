@@ -4,7 +4,7 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 7
+      "count": 10
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -16,11 +16,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 3
+      "count": 4
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:mig_31"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "fighter",
+    "row": 11,
+    "rank": 3,
+    "requires": "ashvehicles:mig_29"
   }
 }

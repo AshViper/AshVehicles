@@ -86,7 +86,7 @@ public abstract class MouseLookMixin {
             if (inCockpit) {
                 // これは頭であり、頭の可動範囲までしか回らない。機体への要求はそれより外を向いている
                 // ことがあるが、パイロットには単に見えないというだけのこと。
-                CockpitView.lookAlong(MouseAim.look());
+                CockpitView.lookAlong(MouseAim.look(), 1.0F);
                 CockpitView.applyToPlayer();
             } else {
                 MouseAim.applyToPlayer();

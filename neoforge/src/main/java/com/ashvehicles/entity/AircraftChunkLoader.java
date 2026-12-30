@@ -1,6 +1,5 @@
 package com.ashvehicles.entity;
 
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -8,8 +7,6 @@ import com.ashvehicles.AshVehicles;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ChunkLevel;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
 import com.ashvehicles.compat.EventBusSubscriber;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -34,18 +30,8 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
  * もエンジンが落ちて接地すればすぐ手放す。だからコストは「これまでに作られた機体数」ではなく「今空にいる
  * 機体数」で頭打ちになる。
  *
- * <p><b>2種類の要求。</b> 保持チケットの回廊は約束だ——機体の下の地面と、その進路の数秒先は、何があろうと
- * ロードされ tick している。ただし保持チケットの取得は同期的で、NeoForge は呼び出しが返る前に指定 chunk を
- * ロードする。誰も訪れたことのない土地ではそれは「tick スレッド上で走るワールド生成の全部」であり、戦闘機
- * の速度では「1tickに1回サーバーが時計を止めて風景を建てる」ことになる。だから新しい地面はまず安い方法で
- * 要求する——飛行経路のかなり先へ置く素の region チケットで、chunk を<em>予約</em>するだけ。生成は生成器
- * が自分のスレッドで行う。回廊がその地面を保持したくなる頃には既に存在しており、保持はただの帳簿処理に
- * なる。先読みチケットは自前のタイムアウトを持つので、機体が要求した後に旋回して離れた地面は勝手に解放
- * される。追跡する物は無く、必要も無い。
- *
- * <p>よって、まだ生成されていない回廊 chunk は取らない——先読みが既に作っているので、確保は1〜2tick後に
- * 無料で成立する。例外は2つだけ。機体が今いる chunk と、次の tick で入る chunk は代償を問わず取る。この
- * 2つが「飛行機」と「文鎮」の分かれ目だから。
+ * <p>まだ生成されていない地面は、機体を囲む {@link #PROMISED} の範囲だけを、待たずに頼む
+ * （{@link CorridorClaim} 参照）。その先は、もう在る chunk を保持するだけで、生成は頼まない。
  *
  * <p><b>チケットが再起動を生き延びるのは意図的。</b> 飛行を再起動の向こうへ運ぶのがそれだ。保存された
  * チケットが回廊を戻し、回廊が chunk を戻し、chunk が機体を戻し、機体は飛び続ける。機体は保持している集合
@@ -111,112 +97,6 @@ public final class AircraftChunkLoader {
     /** これ未満なら残骸は落ち終わってただ横たわっている、という速度の二乗。 */
     private static final double STOPPED = 1.0E-4;
 
-    /**
-     * 先読みが保持回廊よりどれだけ先まで届くか。飛行 tick 数と chunk 数の両方で。
-     *
-     * <p>6秒・3km。先端で要求した地面が、回廊が保持したくなるまでに数秒の生成時間を得られる距離であり、
-     * 新規 chunk が実際に必要とする時間でもある。tick だけでなく chunk 数でも頭打ちにしてあるので、速い
-     * ジェットは「マップ全部」ではなく「より長い予告」を要求することになる。
-     *
-     * <p>5秒・750mだった。その距離は、機体が速いほど<em>短い</em>予告になる——750mは毎秒2.7秒分の
-     * 予告に見えるが、それは毎tick 7.5ブロックの機体の話で、F-22 の全速では1.0秒しかない。生成器が
-     * 手付かずの地面を1秒で数十 chunk 建てることはないので、そこで機体は自分が要求した地面に追い付いて
-     * いた。3kmなら全速でも2.7秒、時速1800km以下では上限に当たらず、常に6秒の予告になる。
-     *
-     * <p>先読みチケットは非同期・非tick・自動失効なので、伸ばした分の代償は生成器の仕事だけだ。しかも
-     * その仕事は捨てられない——線の上の地面は、機体が旋回しない限り実際に飛ぶ場所である。
-     */
-    private static final double PREFETCH_TICKS = 120.0;
-    private static final int PREFETCH_CHUNKS = 192;
-
-    /**
-     * 各機体が先読みを向け直す間隔（tick）。チケットの寿命はこの30倍なので、消える遥か前に更新される。
-     * これより頻繁に要求しても、既にあるチケットを付け直すだけ。
-     */
-    private static final int PREFETCH_EVERY = 4;
-
-    /**
-     * 先読みチケットが自分を生かしておく時間（tick）。更新間隔を数回分またげるだけ長く、急旋回で捨てられた
-     * 回廊が「どこでもないロード済みの帯」として居座らず数秒で消えるだけ短い。
-     */
-    private static final int PREFETCH_TIMEOUT = 300;
-    /**
-     * 扉を開く長さ（tick）。この先までは「直進する」ではなく「行き得る先全部」を頒む。
-     *
-     * <p>30 は 1.5 秒。最高速の機体で 12 chunk 先までで、その間にフルに引けば機首は 30度ほど振れる
-     * ——旋回の出口がまだ扉の中にある長さだ。これを伸ばすと、幅は距離の2乗で増える。
-     */
-    /**
-     * 完成した地面を頼む長さ（tick）。ここまでは距離0、この先は素地だけ。
-     *
-     * <p>回廊より少し先まで要る。回廊は「もう在る chunk」しか確保しないので（生成を tick スレッドへ
-     * 載せないため）、回廊が掴める完成品が常に前方に無ければ、機体は自分の真下1個ずつしか持てなくなる。
-     */
-    private static final double NEAR_TICKS = 60.0;
-    /**
-     * 奥の帯を頼む距離。負の値。
-     *
-     * <p>{@code DistanceManager.addRegionTicket} はチケット水準を {@code 33 - distance} で決めており、
-     * 下限の検査が無い。だから負の距離は33より上の水準になり、{@code ChunkLevel.generationStatus} は
-     * それを FULL <em>手前</em>の生成段階へ写す。つまりこの帯の chunk は、重い所——ノイズ、地表、洞窟、
-     * 地物——まで生成器のスレッドで作られながら、{@code LevelChunk} には昇格しない。
-     *
-     * <p>買っているのは3つ。メインスレッドでの FULL 昇格が要らないこと。{@code ChunkEvent.Load} が
-     * 走らないこと。そして<b>保存されない</b>こと——{@code ChunkMap.saveChunkIfNeeded} は
-     * {@code LevelChunk} か {@code ImposterProtoChunk} でなければその場で降りるので、通り過ぎただけの
-     * 土地がセーブに残らない。誰も見ない地形を保存しないという、この MOD が一度払った授業料と同じ判断だ。
-     *
-     * <p>機体が実際に着けば手前の帯が同じ chunk を距離0で頼み直し、残りの数段だけを踏んで完成する。
-     */
-    private static final int DEEP_DISTANCE = -1;
-    /**
-     * 奥の帯を実際に頼む距離。{@link #DEEP_DISTANCE} か、c2me が入っていれば 0。
-     *
-     * <p><b>c2me の下では負の距離は何も生成しない。</b> c2me のチャンクシステム書き換え
-     * （{@code TheChunkSystem.vanillaIf$setLevel}）は、バニラのチケット水準を自分の段階へ写すときに
-     * FULL 未満へ写る物を全部 {@code Deferred}——「誰かが実際に要求するまで何もしない」——に変える
-     * （{@code useLegacyScheduling} が偽、既定）。水準 34 は {@code initialize_light} へ写り、それは
-     * FULL 未満なので、奥の帯のチケットは置かれるだけで生成器に届かない。2026-09-06 に c2me の
-     * デコンパイルで確認。前方 6 秒の帯が空のまま、機体は 3 秒の帯の先端に追い付いていた。
-     *
-     * <p>距離 0 なら水準 33 = FULL（c2me では {@code SERVER_ACCESSIBLE}）で、生成される。奥の帯が
-     * 買っていた「保存されない」は c2me の下では元から無い——あちらは {@code ChunkMap.save} の型判定を
-     * 潰して全部書く（{@code MixinThreadedAnvilChunkStorage.alwaysSaveChunk}）。失う物が無い。
-     *
-     * <p>足す時と外す時で同じ距離でなければ外れないので、ワールドが開く前に 1 度だけ決めて動かさない。
-     * {@link #onRegisterTicketControllers} 参照。
-     */
-    private static int deepDistance = DEEP_DISTANCE;
-    /**
-     * 前方の地面がこれより短い（tick）と、それを言う。
-     *
-     * <p>40 は 2 秒。回廊が保持している 30 tick より少し先で、そこまで地面が無ければ機体は数 tick 後に
-     * {@code LateWorld} の窓の中を飛ぶ。生成が間に合っているかどうかを、推測ではなく数字で残すための行で、
-     * 間に合っている間は黙っている。1 機につき毎秒 1 行まで。
-     */
-    private static final double SHORT_AHEAD_TICKS = 40.0;
-    /**
-     * 扇を開く長さ（tick）。この先までは「直進する」ではなく「行き得る先全部」を頼む。
-     *
-     * <p>30 は1.5秒。その間にフルに引けば機首は30度ほど振れる——旋回の出口がまだ扇の中にある長さだ。
-     * 伸ばせば幅は距離の2乗で増える。
-     */
-    private static final double FAN_TICKS = 30.0;
-    /** 扉の半幅の上限（ブロック）。旋回率がこれを超えさせても、生成器にそれを育てる余力は無い。 */
-    private static final double FAN_WIDEST = 48.0;
-
-    /**
-     * 先読みチケット。完全生成・非tick・自動解放。
-     *
-     * <p>NeoForge の強制ロードではなくバニラの region チケットを使う理由は3つあり、実のところ1つだ。非同期
-     * である——追加すれば chunk を予約して返り、生成は生成器が自分のスレッドで行う。自分でタイムアウトする
-     * ——機体がこれまでに行った全旋回の先の空が1時間後もロードされたままにならない。そして決して保存されない
-     * ——再起動はきれいな状態から始まる。保持回廊が持たない性質ばかりで、だから2つを併用する。
-     */
-    private static final TicketType<ChunkPos> PREFETCH = TicketType.create(
-            AshVehicles.MODID + ":aircraft_prefetch",
-            Comparator.comparingLong(ChunkPos::toLong), PREFETCH_TIMEOUT);
-
     /** {@link #update} が作業に使う集合。使い回すが、埋めた呼び出しを越えて保持することは無い。 */
     private static final Set<ChunkPos> SCRATCH = new LinkedHashSet<>();
 
@@ -233,24 +113,6 @@ public final class AircraftChunkLoader {
     @SubscribeEvent
     public static void onRegisterTicketControllers(RegisterTicketControllersEvent event) {
         event.register(CONTROLLER);
-
-        // 奥の帯が実際にどの生成段階で止まるかを、起動時に1度だけ言わせる。
-        //
-        // バニラは負のチケット距離を自分では使わないので、ここは踏まれていない経路だ。33より上の水準が
-        // FULL 手前の段階へ写ることはコードから読み取れる（DEEP_DISTANCE 参照）が、それが「地形として
-        // 意味のある所まで作る段階」かどうかは生成ピラミッドの形次第で、ピラミッドはデータパックが
-        // 触れる物ではないにせよバージョンで変わる。null や EMPTY が出たら、奥の帯は何も作っていない。
-        if (ModList.get().isLoaded("c2me")) {
-            // c2me は FULL 未満の水準を保留にするので、奥の帯も完成品で頼む。deepDistance 参照。
-            deepDistance = 0;
-            AshVehicles.LOGGER.info("[chunk] c2me を検出。先読みの奥の帯は水準 33（FULL）で頼み、"
-                    + "地表の並列化は c2me に任せる（ParallelSurface.ENABLED = {}）", ParallelSurface.ENABLED);
-
-            return;
-        }
-
-        AshVehicles.LOGGER.info("[chunk] 先読みの奥の帯は水準 {}（生成段階 {}）で止まる",
-                33 - DEEP_DISTANCE, ChunkLevel.generationStatus(33 - DEEP_DISTANCE));
     }
 
     /**
@@ -285,12 +147,6 @@ public final class AircraftChunkLoader {
 
         boolean flying = shouldStayLoaded(aircraft);
 
-        // 回廊の後ではなく前に要求する。この tick が知り得た最も早い時点で、新しい地面のことを生成器へ
-        // 伝えるため。
-        if (flying) {
-            aircraft.setPrefetched(prefetch(aircraft, level, aircraft.getPrefetched()));
-        }
-
         // 保持・再利用する集合へ書き出す。答えはほぼ常に前 tick と同じで、捨てるために作る集合がこの呼び
         // 出しのコストの全部だから。コピーを作るのは確保が実際に動いたと分かった後、しかもチケットに1つも
         // 触れる前。だから chunk システムの内側から辿り着く物がこれを作りかけの状態で見ることは無い。
@@ -317,8 +173,7 @@ public final class AircraftChunkLoader {
             // 上限を食い潰して線が1本も引かれなくなる。
             around(aircraft, scratch);
 
-            // まだ生成されていない地面はこの tick では取らない。取れば tick スレッド上で生成することに
-            // なるし、上の先読みが既に別スレッドで作っている。確保は chunk が存在して保持が帳簿処理になった
+            // まだ生成されていない地面は、ここでは取らない。確保は chunk が存在して保持が帳簿処理になった
             // 後の tick で成立すればよい。
             //
             // 代償を問わない例外は機体を囲む PROMISED の範囲。それが無ければ機体は自分の真下しか持たずに
@@ -331,10 +186,9 @@ public final class AircraftChunkLoader {
             // 新しい地面を要求する——止まるまで加速する輪だ。「最高速度で未踏の土地へ入ると機体が空中で
             // 止まる」はこれで説明が付く。
             //
-            // 飛ばしている者がいれば、その先読みは要らない。機体を運んでいるのはサーバーの tick ではなく
+            // 飛ばしている者がいれば、次の1歩は要らない。機体を運んでいるのはサーバーの tick ではなく
             // 操縦側の報告で、報告は chunk がロードされているかに関わらず届き続ける
-            // （{@code PilotChunkGateMixin} 参照）。先の地面は先読みが3km 手前から別スレッドで作っており、
-            // 機体が着く頃には存在している。無人で飛んでいる機体——投棄された機体、無人機、落下中の残骸
+            // （{@code PilotChunkGateMixin} 参照）。無人で飛んでいる機体——投棄された機体、無人機、落下中の残骸
             // ——は自分の tick でしか動かないので、そちらには今まで通り次の1歩も渡す。
             boolean flown = aircraft.getAviator() != null;
             Vec3 step = aircraft.position().add(aircraft.getVelocity());
@@ -347,11 +201,7 @@ public final class AircraftChunkLoader {
             // ここは長い間 hasChunk で訊いていて、その答えは上の意図と食い違っていた。
             // ServerChunkCache.hasChunk はホルダーのチケット水準を見るだけで
             // （{@code !chunkAbsent(holder, ChunkLevel.byStatus(FULL))}）、地形が生成されたかは見ない。
-            // そして下の先読みが自分でチケットを置いている——つまり、この回廊が「まだ無い」と判断したくて
-            // 訊いている当の chunk が、自分の先読みチケットのせいで「在る」と答えていた。判定は素通りし、
-            // その chunk は確保へ回り、{@code ForcedChunkManager.forceChunk} は
-            // {@code tickets.add} の直後に {@code level.getChunk(x, z)} を——生成付き・ブロッキングで
-            // ——呼ぶ。非同期に頼んだ物を、同じ tick に同期で取り立てていたことになる。
+            // {@code ForcedChunkManager.forceChunk} は {@code level.getChunk} を呼ぶので、それでは生成を待つ。
             //
             // getChunkNow は待たずに読める chunk か null しか返さないので、これが本来訊きたかった問いだ。
             // この MOD が他の全ての場所で使っている物でもある（{@code VehicleProjectile.groundUnder}、
@@ -389,7 +239,7 @@ public final class AircraftChunkLoader {
             // 機体の位置がサーバー上で古くなる。足元を待った代金が、足元より大きい物を壊していた。
             //
             // 遅れて届く地面の扱いは機体側が持っている（AircraftEntity.beyondTheWorld と
-            // flyOnThroughLateWorld。LateWorld 参照）。チケットは置くので、生成は先読みとプレイヤー自身の
+            // flyOnThroughLateWorld。LateWorld 参照）。チケットは置くので、生成はプレイヤー自身の
             // チケットと同じく別スレッドで進み、届いた tick から普通に持つ。CorridorClaim 参照。
             CorridorClaim.quietly(level,
                     () -> CONTROLLER.forceChunk(level, aircraft, pos.x, pos.z, true, true));
@@ -434,8 +284,7 @@ public final class AircraftChunkLoader {
     /**
      * その速度で {@code ticks} tick 進む間に跨ぐ chunk 数。両端の分を足し、天井と床で挟む。
      *
-     * <p>回廊と先読みが同じ規則を使う。距離ではなく時間で予告を測るという規則で、違うのは秒数と天井
-     * だけだ。2箇所に別々の式を書けば、片方だけを直した誰かが「速い機体ほど予告が短い」を作り直す。
+     * <p>距離ではなく時間で予告を測る。
      */
     private static int reachChunks(double speed, double ticks, int most) {
         return Mth.clamp((int) Math.ceil(speed * ticks / 16.0) + 2, LEAST_CHUNKS, most);
@@ -480,176 +329,6 @@ public final class AircraftChunkLoader {
             z += stepZ;
             chunks.add(new ChunkPos(SectionPos.blockToSectionCoord(Mth.floor(x)),
                     SectionPos.blockToSectionCoord(Mth.floor(z))));
-        }
-    }
-
-    /**
-     * 飛行経路の数秒先の地面を、静かにバックグラウンドで生成器へ要求する。回廊がそのどれかを保持したくなる
-     * 頃には生成が済んでいるように。誰も訪れたことのない土地を戦闘機が全速で横断できるのはこれのおかげだ。
-     * 世界はサーバーのスレッドで機体の下に建てられるのではなく、生成器のスレッドで機体の前方に建てられる。
-     *
-     * <p>毎tickではなく数tickごとに向け直す——チケットの付け直しは時刻の更新にしかならないし、4tickで線は
-     * ほとんど動かない。エンティティ ID でずらしてあるので、編隊は全機が同じ tick に要求せず tick を分け
-     * 合う。
-     */
-    private static Tiers prefetch(AircraftEntity aircraft, ServerLevel level, Tiers asked) {
-        // 走らない tick では前回の要求をそのまま返す。ここで空の集合を返すと、次に走った時に「前回何を
-        // 頼んだか」が消えていて、捨てた進路を解放できなくなる。
-        if ((level.getGameTime() + aircraft.getId()) % PREFETCH_EVERY != 0) {
-            return asked;
-        }
-
-        Vec3 velocity = aircraft.getVelocity();
-        double speed = velocity.length();
-
-        if (speed < 1.0E-3) {
-            return asked;
-        }
-
-        Tiers wanted = new Tiers();
-
-        double stepX = velocity.x * SAMPLE / speed;
-        double stepZ = velocity.z * SAMPLE / speed;
-        double x = aircraft.getX();
-        double z = aircraft.getZ();
-        double samples = Math.min(speed * PREFETCH_TICKS, reachChunks(speed, PREFETCH_TICKS,
-                PREFETCH_CHUNKS) * 16.0) / SAMPLE;
-        // 直前に見た chunk を、位置ではなく座標2つで覚える。線が伸びればサンプルは数百に増えるが、その
-        // 大半は同じ chunk の2度目なので、捨てるためだけの ChunkPos をそこで作らない。回廊の歩き方と
-        // 同じ理由だ。
-        int lastX = Integer.MIN_VALUE;
-        int lastZ = Integer.MIN_VALUE;
-        // 手前と奥の境。ここまでは完成品を、ここから先は素地だけを頼む。deep 参照。
-        double near = NEAR_TICKS * speed / SAMPLE;
-        // 線の上で最初に「まだ無い」chunk に当たったサンプル。無ければ -1。groundAhead 参照。
-        int missingAt = -1;
-
-        for (int i = 0; i < samples; i++) {
-            x += stepX;
-            z += stepZ;
-
-            int chunkX = SectionPos.blockToSectionCoord(Mth.floor(x));
-            int chunkZ = SectionPos.blockToSectionCoord(Mth.floor(z));
-
-            if (chunkX == lastX && chunkZ == lastZ) {
-                continue;
-            }
-
-            lastX = chunkX;
-            lastZ = chunkZ;
-            (i < near ? wanted.near : wanted.deep).add(new ChunkPos(chunkX, chunkZ));
-
-            // 訊くのは「地形がもう在るか」。hasChunk はチケット水準しか見ない（update 参照）。
-            if (missingAt < 0 && level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
-                missingAt = i;
-            }
-        }
-
-        // 扇は手前だけ。旋回の出口はすぐそこで、そこは完成した地面が要る場所だ。
-        fan(aircraft, speed, stepX, stepZ, wanted.near);
-        // 同じ chunk を両方の水準で持たない。手前が勝つ——低い方の水準が実際の生成を決めるので、
-        // 奥のチケットは黙って無駄になるだけだが、解放の帳尻が合わなくなる。
-        wanted.deep.removeAll(wanted.near);
-
-        retile(level, asked.near, wanted.near, 0);
-        retile(level, asked.deep, wanted.deep, deepDistance);
-
-        groundAhead(aircraft, level, speed, missingAt, wanted);
-
-        return wanted;
-    }
-
-    /**
-     * 前方の地面が短い時だけ、どこで切れているかを言う。
-     *
-     * <p>「生成が追い付いているか」を答える唯一の数字がこれだ。先読みの線の上で最初に無い chunk までの
-     * 距離を tick に直したもので、{@link #SHORT_AHEAD_TICKS} 以上なら黙る。人が飛ばしている機体だけ、
-     * 1 機につき毎秒 1 行。無人機や落下中の残骸が追い付かれても、それを読む人はいない。
-     *
-     * @param missingAt 線の上で最初に無かったサンプルの添字。線の全長が在れば負
-     */
-    private static void groundAhead(AircraftEntity aircraft, ServerLevel level, double speed,
-            int missingAt, Tiers wanted) {
-        if (missingAt < 0 || aircraft.getAviator() == null
-                || (level.getGameTime() + aircraft.getId()) % 20 != 0) {
-            return;
-        }
-
-        double ticks = missingAt * SAMPLE / speed;
-
-        if (ticks >= SHORT_AHEAD_TICKS) {
-            return;
-        }
-
-        AshVehicles.LOGGER.info("[chunk] {} の前方 {} tick（{} block）で地面が切れている。速度 {} block/tick、"
-                + "先読み {}+{} chunk、tick {}",
-                aircraft.getName().getString(), Math.round(ticks), Math.round(missingAt * SAMPLE),
-                String.format("%.1f", speed), wanted.near.size(), wanted.deep.size(), level.getGameTime());
-    }
-
-    /**
-     * ある水準の要求を、前回の集合から今回の集合へ移す。
-     *
-     * <p>足す方は毎回全部に付け直す。付け直しは時刻の更新にしかならないが、その更新こそがチケットを
-     * 生かしている——{@link #PREFETCH_TIMEOUT} はこの再要求があることを前提にした値だ。
-     *
-     * <p>引く方がこの関数の要点になる。放っておいてもチケットは切れるが、切れるのは
-     * {@link #PREFETCH_TIMEOUT} の後で、その間ずっと、機体が捨てた進路の chunk が生成器の待ち行列に
-     * 居座る。同じ水準の待ち行列は到着順なので、旋回した機体がこれから必要とする chunk は、さっき捨てた
-     * 進路の全部の後ろへ並ぶ。飽和した生成器では、それがそのまま「旋回すると前だけが空になる」になる。
-     */
-    private static void retile(ServerLevel level, Set<ChunkPos> asked, Set<ChunkPos> wanted,
-            int distance) {
-        for (ChunkPos pos : wanted) {
-            level.getChunkSource().addRegionTicket(PREFETCH, pos, distance, pos);
-        }
-
-        for (ChunkPos pos : asked) {
-            if (!wanted.contains(pos)) {
-                level.getChunkSource().removeRegionTicket(PREFETCH, pos, distance, pos);
-            }
-        }
-    }
-
-    /**
-     * 機体がこの先で<em>到達し得る</em>幅を、進路の左右へ足す。
-     *
-     * <p>細い1本の線は「機体はこのまま直進する」という賭けだ。旋回すれば線は外れ、外れた線の chunk は
-     * 到着順の待ち行列の中で、今度こそ必要になった chunk の前に居座る。ここで足すのは賭けではなく、
-     * 「今の速度と旋回率で、この距離までに機体が横へ動ける範囲」——行き得る先の全部だ。
-     *
-     * <p>幅は距離とともに開く。半径 v/ω の旋回に入った機体の t tick 後の横変位は v/ω·(1−cos ωt) で、
-     * それがこの扇の縁になる。近くでは細く、遠くで開く。
-     *
-     * <p><b>短く保つこと。</b> 生成器はパイロット自身の視界の四角に追い立てられて既に飽和している。そこへ
-     * 幅を足せば、届く時刻が早くなるのではなく全部が等しく遅くなる。ここが買うのは「旋回し終えた瞬間に、
-     * その先の地面が既に頼まれている」ことだけで、それ以上を買おうとしてはいけない。
-     */
-    private static void fan(AircraftEntity aircraft, double speed, double stepX, double stepZ,
-            Set<ChunkPos> chunks) {
-        // 曲がる速さは昇降舵が決める。バンクして引く——それが機体の曲がり方であり、横へ動ける速さの上限。
-        double turn = Math.toRadians(Math.max(aircraft.getStats().handling().pitchRate(), 0.05));
-        // 進路に直交する単位ベクトル。歩幅を含んでいる stepX/stepZ から割り戻す。
-        double sideX = -stepZ / SAMPLE;
-        double sideZ = stepX / SAMPLE;
-        double x = aircraft.getX();
-        double z = aircraft.getZ();
-        double reach = FAN_TICKS * speed / SAMPLE;
-
-        for (int i = 1; i <= reach && chunks.size() < PREFETCH_CHUNKS; i++) {
-            x += stepX;
-            z += stepZ;
-
-            double ticks = i * SAMPLE / speed;
-            double widest = Math.min(speed / turn * (1.0 - Math.cos(turn * ticks)), FAN_WIDEST);
-
-            for (double side = SAMPLE; side <= widest; side += SAMPLE) {
-                for (int hand = -1; hand <= 1; hand += 2) {
-                    chunks.add(new ChunkPos(
-                            SectionPos.blockToSectionCoord(Mth.floor(x + sideX * side * hand)),
-                            SectionPos.blockToSectionCoord(Mth.floor(z + sideZ * side * hand))));
-                }
-            }
         }
     }
 
@@ -702,19 +381,6 @@ public final class AircraftChunkLoader {
         }
 
         return !aircraft.onGround() || aircraft.getThrottle() > 0.0F;
-    }
-
-    /**
-     * 先読みが1機のために頼んでいる chunk を、水準ごとに分けて持つ。
-     *
-     * <p>2つに分ける理由は解放にある。チケットを外すには足した時と同じ距離で頼まなければならないので、
-     * どちらの水準で頼んだかを覚えていない限り、機体が向きを変えた時に外しようがない。
-     */
-    static final class Tiers {
-        /** 完成品を頼んだ chunk。距離0。 */
-        final Set<ChunkPos> near = new LinkedHashSet<>();
-        /** 素地だけを頼んだ chunk。{@link #DEEP_DISTANCE}。 */
-        final Set<ChunkPos> deep = new LinkedHashSet<>();
     }
 
     private AircraftChunkLoader() {

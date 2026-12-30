@@ -58,8 +58,6 @@ public final class ModNetwork {
                 MissileTrackPayload::handle);
         registrar.playToClient(HitReportPayload.TYPE, HitReportPayload.STREAM_CODEC,
                 HitReportPayload::handle);
-        // 光線兵装の1本。弾を作らないので、見える者へは線の両端だけを送る。
-        registrar.playToClient(LaserBeamPayload.TYPE, LaserBeamPayload.STREAM_CODEC, LaserBeamPayload::handle);
         registrar.playToClient(VehicleGonePayload.TYPE, VehicleGonePayload.STREAM_CODEC,
                 VehicleGonePayload::handle);
         // 爆風と衝突の一撃。物理を回している側だけが受け取って足す。

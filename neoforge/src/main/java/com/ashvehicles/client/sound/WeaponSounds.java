@@ -260,7 +260,7 @@ public final class WeaponSounds {
 
         // weapon.* の下のそれ以外は兵装自身の名前であり、応える物は無い。
         return switch (weapon == null ? WeaponDefinition.Type.GUN : weapon.type()) {
-            case GUN, LASER -> ModSounds.firstPresent(sounds, ModSounds.GUN);
+            case GUN -> ModSounds.firstPresent(sounds, ModSounds.GUN);
             case ROCKET, MISSILE -> ModSounds.firstPresent(sounds, ModSounds.LAUNCH);
             // 増槽は撃たれないので、ここへ来るのは投棄の音を要求された場合だけ。爆弾と同じ「切り離し」の
             // 音で正しい——どちらもレールから物が離れる音であって、点火の音ではない。

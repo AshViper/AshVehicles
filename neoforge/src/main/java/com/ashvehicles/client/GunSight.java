@@ -198,9 +198,7 @@ public final class GunSight {
 
     /** この兵装が照準器で狙う物か。機首方向に発射され、発射後に誘導されない物。 */
     public static boolean aims(WeaponDefinition weapon) {
-        // 無誘導の光線も同じ照準で狙う。弾速を射程と同じにしてあるので、ピッパーは見越しの無いほぼ目標の上に来る。
-        return weapon.type() == WeaponDefinition.Type.GUN || weapon.type() == WeaponDefinition.Type.ROCKET
-                || (weapon.type() == WeaponDefinition.Type.LASER && !weapon.isGuided());
+        return weapon.type() == WeaponDefinition.Type.GUN || weapon.type() == WeaponDefinition.Type.ROCKET;
     }
 
     /**

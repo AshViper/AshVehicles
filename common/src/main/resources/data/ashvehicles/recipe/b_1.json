@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 8
+      "count": 11
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -24,11 +24,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 3
+      "count": 4
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:b_1"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "bomber",
+    "row": 3,
+    "rank": 3,
+    "requires": "ashvehicles:b-52"
   }
 }

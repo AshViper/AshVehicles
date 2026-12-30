@@ -4,19 +4,19 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 5
+      "count": 9
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:engine",
@@ -26,5 +26,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:pzh_2000"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "artillery",
+    "row": 25,
+    "rank": 4
   }
 }

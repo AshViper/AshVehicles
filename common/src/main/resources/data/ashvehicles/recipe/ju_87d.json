@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:ju_87d"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "attacker",
+    "row": 22,
+    "rank": 1
   }
 }

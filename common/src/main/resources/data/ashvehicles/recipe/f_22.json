@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 3
+      "count": 5
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -20,11 +20,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 3
+      "count": 5
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:f_22"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "fighter",
+    "row": 0,
+    "rank": 4,
+    "requires": "ashvehicles:f_16xl"
   }
 }

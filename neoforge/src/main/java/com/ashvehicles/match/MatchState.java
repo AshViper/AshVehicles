@@ -102,6 +102,8 @@ public class MatchState extends SavedData {
 
     /** 試合開始時に各陣営へ配るチケット。計器のバーの満タンでもある。 */
     private int startTickets = DEFAULT_TICKETS;
+    private boolean annihilation;
+    private String vehicleKinds = "all";
 
     /** 拠点差1つにつきチケット1枚が減る間隔（tick）。 */
     private int bleedInterval = DEFAULT_BLEED;
@@ -375,6 +377,29 @@ public class MatchState extends SavedData {
         this.setPoints(player, this.pointsOf(player) - amount);
 
         return true;
+    }
+
+    /**
+     * 殲滅戦か。チケットは陣営で共有する残機になり、出撃は無料、拠点制圧と流血は止まる。尽きた陣営は
+     * 生きた機体が無くなった時点で負け（{@code Deathmatch.checkAnnihilated}）。
+     */
+    public boolean annihilation() {
+        return this.annihilation;
+    }
+
+    public void setAnnihilation(boolean on) {
+        this.annihilation = on;
+        this.setDirty();
+    }
+
+    /** 出撃できる機体の種類。{@code all/air/land/sea}（{@code Loadout.allowed}）。 */
+    public String vehicleKinds() {
+        return this.vehicleKinds;
+    }
+
+    public void setVehicleKinds(String kinds) {
+        this.vehicleKinds = kinds;
+        this.setDirty();
     }
 
     public void setBleedInterval(int ticks) {
@@ -651,6 +676,8 @@ public class MatchState extends SavedData {
         tag.putInt("Duration", this.duration);
         tag.putInt("Respawn", this.respawnTicks);
         tag.putBoolean("FriendlyFire", this.friendlyFire);
+        tag.putBoolean("Annihilation", this.annihilation);
+        tag.putString("VehicleKinds", this.vehicleKinds);
         tag.putBoolean("TerrainDamage", this.terrainDamage);
         tag.putDouble("Arena", this.arenaRadius);
 
@@ -745,6 +772,8 @@ public class MatchState extends SavedData {
         state.duration = tag.getInt("Duration");
         state.respawnTicks = tag.contains("Respawn") ? tag.getInt("Respawn") : DEFAULT_RESPAWN;
         state.friendlyFire = tag.getBoolean("FriendlyFire");
+        state.annihilation = tag.getBoolean("Annihilation");
+        state.vehicleKinds = tag.contains("VehicleKinds") ? tag.getString("VehicleKinds") : "all";
         state.terrainDamage = tag.getBoolean("TerrainDamage");
         state.arenaRadius = tag.contains("Arena") ? tag.getDouble("Arena") : Bots.DEFAULT_ARENA;
 

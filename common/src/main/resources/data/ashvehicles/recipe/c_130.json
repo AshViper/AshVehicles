@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 7
+      "count": 8
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:c_130"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "transport",
+    "row": 6,
+    "rank": 2,
+    "requires": "ashvehicles:p_51"
   }
 }

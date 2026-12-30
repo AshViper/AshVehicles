@@ -141,8 +141,8 @@ public final class ServerFreezeWatch {
      * 待ちの配管か。名前にしても「chunk を待っている」以上のことが分からないフレームは飛ばす。
      *
      * <p><b>これが無いと肝心の答えが落ちる。</b> 2026-09-06 の最初の実測では、14 フレームが
-     * {@code Unsafe.park} から {@code Level.getChunk} までの停止機構と、c2me と mixinextras が
-     * 挟んだブリッジ（{@code mixinextras$bridge$...}、{@code wrapOperation$cdh000$c2me_base$...}）で
+     * {@code Unsafe.park} から {@code Level.getChunk} までの停止機構と、mixinextras が
+     * 挟んだブリッジ（{@code mixinextras$bridge$...}、{@code wrapOperation$cdh000$...}）で
      * 使い切られ、<em>誰が地面を訊いたのか</em>が 1 行にも残らなかった。知りたいのはその外側だけである。
      * {@code ChunkStalls.plumbing} と同じ考え方で、あちらは責任者を 1 人選び、こちらは連鎖を残す。
      */
@@ -153,7 +153,6 @@ public final class ServerFreezeWatch {
         return owner.startsWith("java.")
                 || owner.startsWith("jdk.")
                 || owner.startsWith("sun.")
-                || owner.startsWith("com.ishland.c2me.")
                 || owner.equals("net.minecraft.util.thread.BlockableEventLoop")
                 || owner.startsWith("net.minecraft.server.level.ServerChunkCache")
                 || owner.equals("net.minecraft.world.level.Level")

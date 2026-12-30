@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 8
+      "count": 14
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 3
+      "count": 5
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -20,11 +20,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 1
+      "count": 2
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:ac_130u"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "transport",
+    "row": 6,
+    "rank": 4,
+    "requires": "ashvehicles:c_130"
   }
 }

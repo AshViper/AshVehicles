@@ -1687,12 +1687,12 @@
     }
   },
   "wing": {
-    "max_speed": 2.15,
+    "max_speed": 2.4725,
     "stall_speed": 0.375,
     "lift": 0,
     "lift_slope": 5.5,
     "stall_angle": 15,
-    "drag": 0.0026,
+    "drag": 0.001976,
     "induced_drag": 0,
     "lateral_drag": 0.14,
     "ground_effect": 0.25,
@@ -1789,9 +1789,9 @@
     "trim": 0.5,
     "stability": 0.2,
     "hover_drag": 0.025,
-    "disc_drag": 0.027,
+    "disc_drag": 0.0135,
     "bluff_drag": 12,
-    "torque": 0.15,
+    "torque": 0.0,
     "rpm": 185,
     "tail_rpm": 699
   },

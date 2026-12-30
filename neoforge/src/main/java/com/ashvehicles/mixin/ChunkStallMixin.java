@@ -34,9 +34,7 @@ public abstract class ChunkStallMixin {
     /**
      * サーバースレッドの要求だけを数える。
      *
-     * <p>c2me のワーカーもここを通り、あちらの {@code shortcutGetChunk} は入口で返してしまうので出口が
-     * 踏まれない。深さの勘定はスレッドを分けていないから、それで入口だけが積み上がり、[stall] は二度と
-     * 出なくなる（2026-11-20、7 秒の停止が [stall] に 1 行も出なかった）。
+     * <p>別のスレッドもここを通る。深さの勘定はスレッドを分けていないので、混ぜると [stall] が狂う。
      */
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)"
                     + "Lnet/minecraft/world/level/chunk/ChunkAccess;",

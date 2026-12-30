@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:engine",
@@ -18,5 +18,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:kamaz_5350"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "transport",
+    "row": 20,
+    "rank": 4
   }
 }

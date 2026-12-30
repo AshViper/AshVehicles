@@ -4,23 +4,29 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 2
+      "count": 3
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:type81"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "air_defense",
+    "row": 31,
+    "rank": 3
   }
 }

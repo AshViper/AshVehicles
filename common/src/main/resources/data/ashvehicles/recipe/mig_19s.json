@@ -4,7 +4,7 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 5
     },
     {
       "item": "ashvehicles:armor_plate",
@@ -30,5 +30,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:mig_19s"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "fighter",
+    "row": 11,
+    "rank": 2,
+    "requires": "ashvehicles:yak_9"
   }
 }

@@ -1,4 +1,5 @@
 {
+  "nation": "us",
   "type": "gun",
   "item": false,
   "ammo": 220,

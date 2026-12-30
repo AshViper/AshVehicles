@@ -3,17 +3,23 @@ package com.ashvehicles.compat.jei;
 import java.util.List;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.client.CreativeTabHeadings;
+import com.ashvehicles.data.Nations;
 import com.ashvehicles.crafting.VehicleWorkbenchRecipe;
 import com.ashvehicles.registry.ModBlocks;
 import com.ashvehicles.registry.ModRecipes;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -65,5 +71,20 @@ public class AshVehiclesJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(ModBlocks.VEHICLE_WORKBENCH.get(), VehicleWorkbenchCategory.TYPE);
+    }
+
+    /** しおり欄がクリエイティブ画面の左の国ボタンに重ならないように場所を空けさせる。 */
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(CreativeModeInventoryScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(CreativeModeInventoryScreen screen) {
+                return CreativeTabHeadings.showsOurTab(screen)
+                        ? List.of(new Rect2i(screen.getGuiLeft() - CreativeTabHeadings.BUTTON_WIDTH - 2,
+                                screen.getGuiTop(), CreativeTabHeadings.BUTTON_WIDTH,
+                                (Nations.ORDER.size() + 1) * CreativeTabHeadings.BUTTON_HEIGHT))
+                        : List.of();
+            }
+        });
     }
 }

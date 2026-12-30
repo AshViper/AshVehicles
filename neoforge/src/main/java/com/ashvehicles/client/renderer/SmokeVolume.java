@@ -459,12 +459,12 @@ final class SmokeVolume {
         }
     }
 
-    private static void attribute(int index, int size, int stride, int offset) {
+    static void attribute(int index, int size, int stride, int offset) {
         GL20.glEnableVertexAttribArray(index);
         GL20.glVertexAttribPointer(index, size, GL11.GL_FLOAT, false, stride, (long) offset * Float.BYTES);
     }
 
-    private static int program(String vertex, String fragment, String... attributes) {
+    static int program(String vertex, String fragment, String... attributes) {
         int program = GL20.glCreateProgram();
         GL20.glAttachShader(program, shader(GL20.GL_VERTEX_SHADER, vertex));
         GL20.glAttachShader(program, shader(GL20.GL_FRAGMENT_SHADER, fragment));

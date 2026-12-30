@@ -1,16 +1,21 @@
 package com.ashvehicles.registry;
 
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.data.Definitions;
+import com.ashvehicles.data.Nations;
 import com.ashvehicles.vehicle.GroundVehicleDefinition;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -46,6 +51,10 @@ public final class ModCreativeTabs {
 
     /** 見出しの翻訳キーの頭。後ろに付くのは {@link #contents} が渡すジャンル名。 */
     private static final String SECTION = "itemGroup.ashvehicles.section.";
+
+    /** タブを絞る国のコード。{@code null} なら全部。押すのは {@code client/CreativeTabHeadings} の国ボタン。 */
+    @Nullable
+    public static String nation;
 
     /**
      * この MOD の全部が入る唯一のタブ。並びはレジストリ順ではなく格納庫の順——まず道具、次に工廠と
@@ -110,38 +119,48 @@ public final class ModCreativeTabs {
         ModItems.equipment().values().forEach(shelf::item);
 
         shelf.heading("weapons");
-        ModItems.weapons().forEach((id, item) -> {
+        byNation(ModItems.weapons()).forEach((id, item) -> {
             if (!Definitions.weapon(id).launcherRound()) {
-                shelf.item(item);
+                shelf.item(id, item);
             }
         });
 
         // 砲に込める弾種と、車両の発射機に込める1発（ミサイル・ロケット弾）。どちらも込める物なので同じ棚板。
         shelf.heading("ammunition");
         ModItems.ammunition().values().forEach(shelf::item);
-        ModItems.weapons().forEach((id, item) -> {
+        byNation(ModItems.weapons()).forEach((id, item) -> {
             if (Definitions.weapon(id).launcherRound()) {
-                shelf.item(item);
+                shelf.item(id, item);
             }
         });
     }
 
-    /** 固定翼機か回転翼機か、片方だけを ID 順に。どちらかは機体ファイルの {@code type} が決める。 */
+    /** 固定翼機か回転翼機か、片方だけを国順・ID 順に。どちらかは機体ファイルの {@code type} が決める。 */
     private static void aircraft(Shelf shelf, boolean helicopters) {
-        ModItems.aircraft().forEach((id, item) -> {
+        byNation(ModItems.aircraft()).forEach((id, item) -> {
             if (Definitions.AIRCRAFT.get(id).isHelicopter() == helicopters) {
-                shelf.item(item);
+                shelf.item(id, item);
             }
         });
     }
 
-    /** 地上車両か艦艇か、片方だけを ID 順に。こちらも決めるのは車両ファイルの {@code type}。 */
+    /** 地上車両か艦艇か、片方だけを国順・ID 順に。こちらも決めるのは車両ファイルの {@code type}。 */
     private static void vehicles(Shelf shelf, boolean ships) {
-        ModItems.vehicles().forEach((id, item) -> {
+        byNation(ModItems.vehicles()).forEach((id, item) -> {
             if (Definitions.VEHICLES.get(id).isShip() == ships) {
-                shelf.item(item);
+                shelf.item(id, item);
             }
         });
+    }
+
+    /** 国ごとにまとめる。同じ国の中は元の順のまま。 */
+    private static <T> Map<ResourceLocation, T> byNation(Map<ResourceLocation, T> items) {
+        Map<ResourceLocation, T> sorted = new LinkedHashMap<>();
+        items.entrySet().stream()
+                .sorted(Comparator.comparingInt(entry ->
+                        Nations.order(entry.getKey())))
+                .forEach(entry -> sorted.put(entry.getKey(), entry.getValue()));
+        return sorted;
     }
 
     /**
@@ -175,22 +194,45 @@ public final class ModCreativeTabs {
         /** 埋め草を別物にするための通し番号。 */
         private int serial;
 
+        /** まだ置いていない見出し。絞り込みで空になったジャンルは題だけ残さず、見出しごと出さない。 */
+        @Nullable
+        private Component pending;
+
         private Shelf(CreativeModeTab.Output output) {
             this.output = output;
         }
 
-        /** ジャンルの見出しを1行。行末まで埋めてから、題を持つ枠を横一列ぶん置く。 */
+        /** ジャンルの見出し。実際に置くのは、その下に最初の1つが並ぶとき。 */
         private void heading(String genre) {
-            pad();
-
-            Component title = Component.translatable(SECTION + genre);
-
-            for (int column = 0; column < COLUMNS; column++) {
-                divider(title);
-            }
+            pending = Component.translatable(SECTION + genre);
         }
 
+        /** 国を持たない物。国で絞っている間は出ない。 */
         private void item(ItemLike item) {
+            item(item, null);
+        }
+
+        private void item(ResourceLocation id, ItemLike item) {
+            item(item, Nations.of(id));
+        }
+
+        /** 絞り込みで外れた物も検索タブ（と JEI の一覧）には残す。 */
+        private void item(ItemLike item, @Nullable String itemNation) {
+            if (nation != null && !nation.equals(itemNation)) {
+                output.accept(item, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                return;
+            }
+
+            if (pending != null) {
+                pad();
+
+                for (int column = 0; column < COLUMNS; column++) {
+                    divider(pending);
+                }
+
+                pending = null;
+            }
+
             output.accept(item);
             cells++;
         }

@@ -1,0 +1,27 @@
+{
+  "type": "bomb",
+  "nation": "ru",
+  "item": true,
+  "ammo": 1,
+  "mass": 3067,
+  "firing": {
+    "rounds_per_second": 0.5,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 1200.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 2.6e-05,
+    "range": 4000.0,
+    "explosion": 15.0,
+    "tracer": "7C806E",
+    "trail": false,
+    "blast": 1600.0
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.6
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "nation": "us",
   "type": "bomb",
   "item": false,
   "ammo": 1,

@@ -259,6 +259,14 @@ public final class MatchCommand {
                         .then(Commands.literal("friendlyfire")
                                 .then(Commands.argument("allowed", BoolArgumentType.bool())
                                         .executes(MatchCommand::setFriendlyFire)))
+                        .then(Commands.literal("annihilation")
+                                .then(Commands.argument("on", BoolArgumentType.bool())
+                                        .executes(MatchCommand::setAnnihilation)))
+                        .then(Commands.literal("vehicles")
+                                .then(Commands.literal("all").executes(context -> setVehicles(context, "all")))
+                                .then(Commands.literal("air").executes(context -> setVehicles(context, "air")))
+                                .then(Commands.literal("land").executes(context -> setVehicles(context, "land")))
+                                .then(Commands.literal("sea").executes(context -> setVehicles(context, "sea"))))
                         .then(Commands.literal("terrain")
                                 .then(Commands.argument("allowed", BoolArgumentType.bool())
                                         .executes(MatchCommand::setTerrain))))
@@ -794,6 +802,43 @@ public final class MatchCommand {
                 : "command.ashvehicles.tdm.friendly_fire_off"), true);
 
         return allowed ? 1 : 0;
+    }
+
+    /** 殲滅戦にするか。試合中は切り替えない——出撃の値段と勝敗の条件が途中で変わる。 */
+    private static int setAnnihilation(CommandContext<CommandSourceStack> context) {
+        MatchState state = state(context);
+        boolean on = BoolArgumentType.getBool(context, "on");
+
+        if (state.isRunning()) {
+            context.getSource().sendFailure(Component.translatable("command.ashvehicles.tdm.mode_locked"));
+
+            return 0;
+        }
+
+        state.setAnnihilation(on);
+        Deathmatch.sync(context.getSource().getServer(), state);
+        context.getSource().sendSuccess(() -> Component.translatable(on
+                ? "command.ashvehicles.tdm.annihilation_on"
+                : "command.ashvehicles.tdm.annihilation_off"), true);
+
+        return 1;
+    }
+
+    /** 出撃できる機体の種類を絞る。試合中は切り替えない——出ている機体が規則の外に残る。 */
+    private static int setVehicles(CommandContext<CommandSourceStack> context, String kinds) {
+        MatchState state = state(context);
+
+        if (state.isRunning()) {
+            context.getSource().sendFailure(Component.translatable("command.ashvehicles.tdm.mode_locked"));
+
+            return 0;
+        }
+
+        state.setVehicleKinds(kinds);
+        Deathmatch.sync(context.getSource().getServer(), state);
+        context.getSource().sendSuccess(() -> Component.translatable("command.ashvehicles.tdm.vehicles." + kinds), true);
+
+        return 1;
     }
 
     /** 試合中に地形を壊せるようにするか。既定は壊せない。 */

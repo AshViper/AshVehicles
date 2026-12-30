@@ -133,10 +133,17 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
         float scale = this.scaleOf(animatable);
         this.scaleWidth = scale;
         this.scaleHeight = scale;
-        this.shadowRadius = animatable.getBbWidth() * 0.5F;
 
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, colour);
+    }
+
+    /** バニラの丸い影の代わりに機体の形の影を敷く（{@code shadowRadius} は 0 のまま）。 */
+    @Override
+    public void render(T animatable, float entityYaw, float partialTick, PoseStack poseStack,
+            MultiBufferSource bufferSource, int packedLight) {
+        VehicleShadow.render(animatable, partialTick, poseStack, bufferSource, packedLight);
+        super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
     /** OBJ から焼いたボーンは頂点ごとの法線で描く。{@link MeshBone} 参照。 */

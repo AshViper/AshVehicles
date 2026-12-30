@@ -4,19 +4,19 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 5
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:engine",
@@ -30,5 +30,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:ah-64"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "attack_heli",
+    "row": 4,
+    "rank": 3,
+    "requires": "ashvehicles:mh_6"
   }
 }

@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 4
+      "count": 6
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 10
+      "count": 14
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:tos"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 3,
+    "requires": "ashvehicles:2s1_gvozdika"
   }
 }

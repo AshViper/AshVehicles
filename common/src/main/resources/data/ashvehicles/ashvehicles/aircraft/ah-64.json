@@ -1366,12 +1366,12 @@
     "sea_level_density": 1
   },
   "wing": {
-    "max_speed": 2.03,
+    "max_speed": 2.3345,
     "stall_speed": 0.375,
     "lift": 0,
     "lift_slope": 5.5,
     "stall_angle": 15,
-    "drag": 0.002405,
+    "drag": 0.001828,
     "induced_drag": 0,
     "lateral_drag": 0.12,
     "ground_effect": 0.25,
@@ -1413,9 +1413,9 @@
     "trim": 0.5,
     "stability": 0.15,
     "hover_drag": 0.022,
-    "disc_drag": 0.025,
+    "disc_drag": 0.0125,
     "bluff_drag": 10,
-    "torque": 0.15,
+    "torque": 0.0,
     "rpm": 289,
     "tail_rpm": 1403
   },

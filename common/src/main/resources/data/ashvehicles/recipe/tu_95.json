@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 8
+      "count": 10
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:tu_95"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "bomber",
+    "row": 14,
+    "rank": 2,
+    "requires": "ashvehicles:yak_9"
   }
 }

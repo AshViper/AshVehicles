@@ -32,11 +32,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>チケット水準はそのまま生成器の優先度になる。バニラでは
  * {@code ChunkHolder.queueLevel} から {@code ChunkTaskPriorityQueue} のバケット添字になり、低い方が先。
- * c2me が入っていれば {@code SchedulingManager.updatePriorityFromLevel} が同じ数字を
- * {@code BucketTaskPriorityQueue} の添字にする。どちらも同じ水準の中は到着順だ。そして視界の四角が
- * 買えるのは水準33で、c2me の no-tick ローダーはその四角を<em>中心から外へ</em>螺旋で歩き、一度に
- * 24 個ずつしか要求しない。中心は機体の8 chunk 前にある。つまりプレイヤー自身の足元の chunk は、
- * 螺旋の上でおよそ 17x17 個ぶん後ろに並ぶ。飽和した生成器では、それがそのまま「自分の下だけ無い」になる。
+ * 同じ水準の中は到着順だ。そして視界の四角の中心は機体の8 chunk 前にあるので、プレイヤー自身の足元の
+ * chunk は四角の中で後ろの方に並ぶ。飽和した生成器では、それがそのまま「自分の下だけ無い」になる。
  *
  * <p><b>買っているのは順番であって量ではない。</b> 距離2のリージョンチケットは中心を水準31——
  * {@code PLAYER_TICKET_LEVEL} と同じ、entity ticking——に置き、外へ32、33 と傾斜する。31 は視界の
@@ -44,7 +41,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * その大半は四角が既に頼んでいる物と同じだ。
  *
  * <p><b>同期ではない。</b> {@code addRegionTicket} はチケットを置いて返る。生成は生成器のスレッドで
- * 走り、tick スレッドは止まらない（{@link AircraftChunkLoader} の先読みと同じ性質で、
+ * 走り、tick スレッドは止まらない（{@link AircraftChunkLoader} の確保と同じ性質で、
  * NeoForge の {@code forceChunk} とは違う。{@link CorridorClaim} 参照）。<b>約束しているのは
  * 「その chunk が最優先で作られること」であって「今この瞬間に地面があること」ではない。</b>
  * 届くまでの数 tick の扱いは {@link LateWorld} が持っている。
@@ -100,11 +97,7 @@ public final class PlayerChunkAnchor {
     /**
      * 錨が実際にどの水準・どの状態になるかを、起動時に1度だけ言わせる。
      *
-     * <p>c2me はチケット水準から chunk の状態への写像を自分の物に差し替えている
-     * （記憶ノート {@code c2me-rewrites-the-chunk-rules}）。そこで FULL 未満へ写る水準は「保留」に
-     * 変えられ、チケットを置いても何も生成されない。31 は FULL より下（数字が小さい方が強い）なので
-     * 保留にはならないはずだが、<b>はずだ、で済ませた所がこの MOD では何度か外れている。</b>
-     * 出るのが {@code ENTITY_TICKING} でなければ、この錨は効いていない。
+     * <p>出るのが {@code ENTITY_TICKING} でなければ、この錨は効いていない。
      */
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {

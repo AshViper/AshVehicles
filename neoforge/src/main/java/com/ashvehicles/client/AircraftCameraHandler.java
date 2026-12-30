@@ -102,6 +102,11 @@ public final class AircraftCameraHandler {
 
         // パイロットの頭の回転と同じ回転になる3つの角度。方位と仰角だけでは表現できないが、ロールも加えれば
         // どの姿勢もそのまま渡せる。
+        // 頭の角度は描くこの瞬間の機体姿勢に対して取り直す。tick 末の姿勢で取った角を補間中の姿勢に掛けると、
+        // 機体が回っている間、視界が 20Hz で揺れる。
+        if (MouseAim.isActive()) {
+            CockpitView.lookAlong(MouseAim.look(), (float) event.getPartialTick());
+        }
         Quaternionf view = CockpitView.world((float) event.getPartialTick());
         event.setYaw(Attitude.heading(view));
         event.setPitch(Attitude.elevation(view));

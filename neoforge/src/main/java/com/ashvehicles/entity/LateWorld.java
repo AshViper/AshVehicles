@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>サーバーで chunk を訊く方法は、無ければ<em>作る</em>か（{@code Level.getChunk}、ブロックや流体の
  * 読み取り全部がこれ）、ホルダーがあれば<em>待つ</em>か（{@code getChunkForCollisions} の「ロードしない」
- * 指定でも、先読みチケットでホルダーが立っていれば生成が終わるまで待つ）のどちらかで、どちらも tick
+ * 指定でも、チケットでホルダーが立っていれば生成が終わるまで待つ）のどちらかで、どちらも tick
  * スレッドを止める。地上を歩く物にはそれで正しい。足元の地面が届くまで待つ以外に、正しい答えが無いから
  * だ。空を時速数百 km で飛ぶ物には正しくない。1tick に1〜2個の新しい chunk を跨ぐ機体は、跨ぐたびに
  * サーバーの時計を止め、止まった分だけ操縦報告が溜まり、溜まった報告が処理される頃には機体はもう別の
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>だから機体については、chunk が今そこに無いなら空として答える。{@link com.ashvehicles.mixin.LateWorldMixin}
  * が {@code ServerChunkCache.getChunk} の入口でこの窓を見て、無い chunk には空の chunk（読めば全部
- * {@code VOID_AIR}）を返す。生成は今まで通り先読みとプレイヤー自身のチケットが別スレッドで進めるので、
+ * {@code VOID_AIR}）を返す。生成は今まで通り機体とプレイヤー自身のチケットが別スレッドで進めるので、
  * 地面は数 tick 遅れて届く。届くまでの間の扱いは飛行モデルが既に持っている
  * （{@code AircraftEntity.beyondTheWorld} と {@code flyOnThroughLateWorld}）。
  *

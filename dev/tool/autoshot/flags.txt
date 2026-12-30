@@ -1,0 +1,31 @@
+# 国旗の印とクリエイティブタブの国順。まずホットバー、次にクリエイティブ画面。
+/gamerule doMobSpawning false
+/time set noon
+/weather clear
+/gamemode creative
+/tp @s 0 -60 0 0 0
+/clear
+/give @s ashvehicles:f_16
+/give @s ashvehicles:su_27
+/give @s ashvehicles:j_20
+/give @s ashvehicles:f_2
+/give @s ashvehicles:tornado
+/give @s ashvehicles:rafale
+/give @s ashvehicles:jas_39
+/give @s ashvehicles:kfir
+/give @s ashvehicles:aim9
+wait 40
+shot hotbar
+key key.inventory 2
+wait 20
+shot creative
+click 0.703 0.047
+wait 10
+shot page2
+click 0.30 0.167
+wait 10
+shot tab1
+click 0.95 0.95
+scroll -40
+scroll 12
+shot veh

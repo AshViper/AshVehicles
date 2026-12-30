@@ -287,6 +287,7 @@ public ParticleRenderType getRenderType\(\) \{\s*return ParticleRenderType\.NO_R
 \bnew DynamicTexture\((?=\w+, \w+, (?:false|true)\)) => new DynamicTexture(() -> "ashvehicles", 
 \bsetPixelRGBA\( => setPixelABGR(
 \.matches\(key, scan\) => .matches(event.getKeyEvent())
+\bscreen\.init\(minecraft, => screen.init(
 # A living render event carries a render state, not the entity; players' states carry the id.
 if \(event\.getEntity\(\) == Minecraft\.getInstance\(\)\.player && isShowing\(\)\) => if (event.getRenderState() instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState rider\n                && Minecraft.getInstance().player != null && rider.id == Minecraft.getInstance().player.getId() && isShowing())
 onRenderRider\(RenderLivingEvent\.Pre<\?, \?> event\) => onRenderRider(RenderLivingEvent.Pre<?, ?, ?> event)
@@ -326,3 +327,5 @@ material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toAr
 LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> draw\((.*), ps, bufs\)\); => draw($1, poseStack, buffers);
 \b(PlumeRenderType\.PLUME|LightRenderType\.LIGHT|LightRenderType\.GLOW)\b => net.minecraft.client.renderer.rendertype.RenderTypes.lightning()
 private static final class (PlumeRenderType|LightRenderType) extends RenderType \{[\s\S]*\n    \}(?=\s*\n\}) => 
+# 26.1 moved the modifier keys onto Minecraft.
+(?<![.\w])hasShiftDown\(\) => net.minecraft.client.Minecraft.getInstance().hasShiftDown()

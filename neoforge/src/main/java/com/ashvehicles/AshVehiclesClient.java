@@ -56,7 +56,9 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import com.ashvehicles.client.NationFlags;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -120,6 +122,14 @@ public class AshVehiclesClient {
         if (event.getConfig().getSpec() == GhostConfig.SPEC) {
             GhostConfig.refresh();
         }
+    }
+
+    /** 機体・車両・兵装のアイテムに国旗を重ねる。 */
+    @SubscribeEvent
+    static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
+        ModItems.aircraft().values().forEach(item -> event.register(item.get(), NationFlags.INSTANCE));
+        ModItems.vehicles().values().forEach(item -> event.register(item.get(), NationFlags.INSTANCE));
+        ModItems.weapons().values().forEach(item -> event.register(item.get(), NationFlags.INSTANCE));
     }
 
     @SubscribeEvent

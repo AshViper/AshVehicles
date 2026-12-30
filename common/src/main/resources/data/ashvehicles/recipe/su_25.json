@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 6
+      "count": 8
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 3
+      "count": 4
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:su_25"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "attacker",
+    "row": 13,
+    "rank": 3,
+    "requires": "ashvehicles:mig_21mf"
   }
 }

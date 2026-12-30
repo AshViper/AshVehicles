@@ -6,13 +6,13 @@
     "S": {
       "item": "ashvehicles:steel_plate"
     },
-    "O": {
-      "tag": "c:obsidians"
+    "I": {
+      "tag": "c:ingots/iron"
     }
   },
   "pattern": [
     "SSS",
-    "OOO",
+    "III",
     "SSS"
   ],
   "result": {

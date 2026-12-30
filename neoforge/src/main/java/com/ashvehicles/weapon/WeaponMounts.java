@@ -95,10 +95,6 @@ public final class WeaponMounts {
         private ResourceLocation ammunition;
         /** この兵装が次に撃てるまでの tick。端数で保持するので半端な発射速度も正しく出る。 */
         private float cooldown;
-        /** 光線兵装の、まだ1発に満たない蓄電。保存しない——降りて乗り直せば端数は捨てる。 */
-        private float charge;
-        /** 光線兵装が最後に撃ってからの tick。{@code laser.delay} を越えると蓄電が戻り始める。 */
-        private int idle;
 
         public boolean isEmpty() {
             return this.weapon == null;
@@ -1364,8 +1360,6 @@ public final class WeaponMounts {
             this.dirty = true;
         }
 
-        this.recharge();
-
         boolean fired = false;
         // パイロットが砲座を選んでいる間、パイロンの兵装は引き金に繋がっていない。引き金は1つで、選択も
         // 1つだからだ。GunStations.cycle 参照。
@@ -1434,15 +1428,11 @@ public final class WeaponMounts {
                 }
 
                 // 射線の先に味方がいれば撃たない。落とす物と増槽には射線が無い。HoldFire 参照。
-                // 光線は機首ではなく自分が照射する線で訊く。後ろの敵へ照射する TLS が前の僚機で黙らないように。
                 if (pull && weapon.type() != WeaponDefinition.Type.BOMB
                         && weapon.type() != WeaponDefinition.Type.TANK
                         && HoldFire.refuses(this.aircraft,
                                 laid ? stations.muzzle(station, 1.0F) : this.aircraft.getBoundingBox().getCenter(),
-                                laid ? laidAim : weapon.isLaser()
-                                        ? LaserFire.aim(weapon, this.aircraft.getBoundingBox().getCenter(),
-                                                this.aircraft.getAimDirection(1.0F), this.releaseTarget(weapon))
-                                        : this.aircraft.getAimDirection(1.0F),
+                                laid ? laidAim : this.aircraft.getAimDirection(1.0F),
                                 laid ? stations.operatorOf(station) : this.aircraft.getAviator())) {
                     load.cooldown = Math.max(0.0F, load.cooldown - 1.0F);
 
@@ -1465,7 +1455,6 @@ public final class WeaponMounts {
                             laid ? laidAim : null);
                     load.spend(1);
                     load.cooldown += weapon.firing().ticksPerRound();
-                    load.idle = 0;
                     this.dirty = true;
 
                     if (laid) {
@@ -1506,55 +1495,6 @@ public final class WeaponMounts {
 
         if (fired) {
             this.playFireSound(selectedWeapon, this.selected);
-        }
-    }
-
-    /** 光線の蓄電を同期する間隔（tick）。戻る1発ごとに送ると、回復中は毎tick搭載一覧を送ることになる。 */
-    private static final int RECHARGE_SYNC = 5;
-
-    /**
-     * 光線兵装の蓄電を戻す。撃ち止めて {@code laser.delay} tick 経ったら、毎秒 {@code laser.recharge} 発ずつ満タンまで。
-     *
-     * <p>パイロンに吊った物も内蔵の物も同じ。弾薬アイテムで補給する道は無い（{@link WeaponDefinition#ammoKind}）。
-     */
-    private void recharge() {
-        for (Mount mount : this.mounts) {
-            for (Load load : mount.loads) {
-                if (load.isEmpty()) {
-                    continue;
-                }
-
-                WeaponDefinition weapon = Definitions.weapon(load.weapon);
-
-                if (!weapon.isLaser()) {
-                    continue;
-                }
-
-                WeaponDefinition.Laser beam = weapon.beam();
-
-                if (load.ammo >= weapon.ammo() || beam.recharge() <= 0.0F) {
-                    load.charge = 0.0F;
-
-                    continue;
-                }
-
-                if (load.idle < beam.delay()) {
-                    load.idle++;
-
-                    continue;
-                }
-
-                load.charge += beam.recharge() / 20.0F;
-
-                int whole = (int) load.charge;
-
-                if (whole > 0 && (this.aircraft.tickCount % RECHARGE_SYNC == 0
-                        || load.ammo + whole >= weapon.ammo())) {
-                    load.ammo = Math.min(weapon.ammo(), load.ammo + whole);
-                    load.charge -= whole;
-                    this.dirty = true;
-                }
-            }
         }
     }
 
@@ -1652,22 +1592,6 @@ public final class WeaponMounts {
         // 目標へ向けてしまうことは、その2つの数字を無効にすることでもあった。
         Entity locked = this.releaseTarget(weapon);
         RandomSource random = this.aircraft.getRandom();
-
-        // 光線は弾を作らない。撃った tick に線を引いて終わる（LaserFire）。散布は砲と同じ円錐、ロックしていれば
-        // 機首ではなく相手へ照射する——照射鏡は旋回する。
-        if (weapon.isLaser()) {
-            double wobble = Math.tan(Math.toRadians(weapon.firing().spread())) * 0.5;
-            Vec3 bore = nose
-                    .add(right.scale(random.nextGaussian() * wobble))
-                    .add(up.scale(random.nextGaussian() * wobble))
-                    .normalize();
-            Vec3 local = this.placeOf(slot, place);
-
-            LaserFire.fire(level, this.aircraft, pilot, weaponId, weapon, local, muzzle,
-                    LaserFire.aim(weapon, muzzle, bore, locked), locked);
-
-            return;
-        }
 
         // 機首を軸にした円錐。直交2方向のガウス分布で、ファイルの半頂角が「誰も届かない縁」ではなく
         // 「発射分の大半が収まる範囲」になるよう倍率を取る。一斉射はさらに円錐を開き、それがロケットの

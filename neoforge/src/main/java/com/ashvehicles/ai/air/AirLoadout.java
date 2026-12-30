@@ -85,8 +85,7 @@ public final class AirLoadout {
             case GUN -> Store.GUN;
             case BOMB -> weapon.isGuided() ? null : Store.BOMB;
             case MISSILE -> weapon.guidance().map(AirLoadout::hitsAir).orElse(false) ? Store.AAM : null;
-            // 光線は AI がまだ使えない（照射の見込みも照準も持っていない）。
-            case ROCKET, TANK, LASER -> null;
+            case ROCKET, TANK -> null;
         };
     }
 

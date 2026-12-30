@@ -100,7 +100,7 @@ public final class GunCamera {
         if (fresh) {
             holding = aircraft;
             holdingStation = station;
-            CockpitView.lookAlong(stations.direction(station, 1.0F));
+            CockpitView.lookAlong(stations.direction(station, 1.0F), 1.0F);
         }
 
         rein(aircraft, station);
@@ -153,7 +153,7 @@ public final class GunCamera {
         double flat = Math.cos(pitch);
 
         CockpitView.lookAlong(Attitude.toWorld(attitude,
-                new Vec3(Math.sin(yaw) * flat, Math.sin(pitch), Math.cos(yaw) * flat)));
+                new Vec3(Math.sin(yaw) * flat, Math.sin(pitch), Math.cos(yaw) * flat)), 1.0F);
         CockpitView.applyToPlayer();
     }
 

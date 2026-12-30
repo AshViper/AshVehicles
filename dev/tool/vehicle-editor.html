@@ -32,18 +32,18 @@
     color-scheme: dark;
 
     /* -- surfaces and text -- */
-    --bg: #050704; --panel: #0c110a; --head: #121a0f; --sunk: #020301;
-    --line: #27331d;
-    --ink: #e9f4de; --ink-mid: #b5c9a4; --dim: #7e9270;
-    --accent: #9ede1a; --accent-ink: #0a1203; --accent-soft: rgba(158,222,26,.16);
-    --btn: #19230f; --btn-hi: #27351a; --field: #070a05;
-    --item-line: #1b2413; --item-hi: #1f2b16; --item-sel: #2d3f1a;
-    --overlay: rgba(4,6,3,.95);
-    --shadow: 0 12px 34px rgba(0,0,0,.6);
-    --scroll: #35462a;
+    --bg: #111318; --panel: #181b22; --head: #1c2029; --sunk: #14171d;
+    --line: #2a2f3a;
+    --ink: #e7e9ee; --ink-mid: #b4bac6; --dim: #7d8595;
+    --accent: #5b8cff; --accent-ink: #ffffff; --accent-soft: rgba(91,140,255,.14);
+    --btn: #232833; --btn-hi: #2e3441; --field: #12151b;
+    --item-line: #232833; --item-hi: #212631; --item-sel: #263455;
+    --overlay: rgba(17,19,24,.95);
+    --shadow: 0 10px 30px rgba(0,0,0,.4);
+    --scroll: #353c4a;
 
     /* -- the things being placed: the legend, and the one part of the tool that is not two colours -- */
-    --sel: #d8ff4d; --hover: #f2ffd9;
+    --sel: #ffd166; --hover: #ffffff;
     --hull: #3be86a; --turret: #2fc6ff; --pylon: #ff5252; --seat: #c07dff;
     --special: #ffa03b; --pod: #4de0c0;
     --ring: #ff9f43; --gun: #ffcf5c; --eye: #7fd7ff; --chase: #ff7ad9; --aabb: #6a7f52;
@@ -52,13 +52,13 @@
 
     /* -- the canvases -- */
     --model-ink: dark;
-    --c-grid: #17210e; --c-axis: #3f5130; --c-num: #6b7d5c; --c-scale: #8ba07b;
-    --c-plate: rgba(4,7,3,.8);
-    --c-wire: #c3e39b; --c-wire-dim: #3a4a2d; --c-ground: #101609;
-    --c-x: #e06060; --c-y: #9ede1a; --c-z: #6090e0;
+    --c-grid: #1f242d; --c-axis: #3b4352; --c-num: #667085; --c-scale: #8a93a5;
+    --c-plate: rgba(17,19,24,.82);
+    --c-wire: #b9c6e4; --c-wire-dim: #353c4a; --c-ground: #14171d;
+    --c-x: #e06060; --c-y: #6fcf7a; --c-z: #6090e0;
 
     /* -- measurements -- */
-    --side-w: 384px; --insp-w: 350px;
+    --side-w: 380px; --insp-w: 320px;
   }
 
   /** The same two colours with the black taken all the way down and the green brought up. */
@@ -359,6 +359,25 @@
     box-shadow: var(--shadow); max-width: 70vw;
   }
   #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---- finish: one UI face, soft corners, room to breathe ---- */
+  body, button, input, select, textarea {
+    font-family: system-ui, "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif;
+  }
+  input, textarea, #facts .v { font-variant-numeric: tabular-nums; }
+  button, input, select, textarea { border-radius: 8px; }
+  button { transition: background-color .12s, border-color .12s; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #top { padding: 8px 14px; gap: 12px; background: var(--panel); }
+  #rail { background: var(--panel); padding: 8px 6px; width: 96px; gap: 2px; }
+  #rail button { border-left: 0; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  #rail button.on { border-left: 0; }
+  #rail button kbd { display: none; }
+  #inspector h2 { background: var(--panel); text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--ink); }
+  #facts { padding: 10px 14px; gap: 5px 14px; }
+  #top .name { text-transform: none; letter-spacing: .02em; font-size: 14px; }
+  #panels button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  #panels .row:has(> button) { flex-wrap: wrap; }
 </style>
 <script>
   /* The theme and the sidebar's width, put on before anything is painted: read them down in the
@@ -1043,6 +1062,7 @@ const JA = {
   "light_rate|engine.afterburner": "点火の速さ",
   "heat|engine.afterburner": "熱源の強さ",
   "nozzles|engine.afterburner": "ノズル位置 — 1 行に x y z",
+  "exhaust|engine": "排気口（バーナー無しのジェットの陽炎） — 1 行に x y z",
 
   "max_speed|wing": "最大速度",
   "stall_speed|wing": "失速速度",
@@ -2242,7 +2262,7 @@ function uvFaces(cube, s) {
       const size = face.uv_size || [0, 0];
       if (!size[0] || !size[1]) continue;
       const q = quadFor(k, mirrored, false);
-      out.push({ k, a: q.a, u: q.u, v: q.v, sx: face.uv[0], sy: face.uv[1], sw: size[0], sh: size[1] });
+      out.push({ k, a: q.a, u: q.u, v: q.v, sx: face.uv[0], sy: face.uv[1], sw: size[0], sh: size[1], turn: ((face.uv_rotation || 0) / 90) & 3 });
     }
     return out;
   }
@@ -3042,7 +3062,7 @@ const newPylon = (name, pos) => ({ id: uid(), kind: "pylon", name, pos, fixed: "
   // What a built-in gun may be loaded with. The tool has no field for it — nobody picks shell types
   // by dragging a model about — but it has to survive the round trip, because a fixed gun that lost
   // its list is a gun the player can no longer load. Kept as it came and written back as it came.
-  ammo: [], internal: false, wingtip: false, station: "weapon", twin: 0 });
+  ammo: [], rack: "", internal: false, wingtip: false, station: "weapon", twin: 0 });
 /**
  * A crew place. {@code yaw} is which way the figure is drawn facing and is <b>the tool's own</b> —
  * it is never written to the file, because the game does not turn a rider. See {@link crew}.
@@ -3578,15 +3598,16 @@ function drawModel(g, cubes, project, depth) {
     return;
   }
 
+  if (state.model !== "ghost") { drawSolid(g, cubes, project, depth); return; }
+
   const order = cubes
     .map((c, i) => [i, c.pts.reduce((s, p) => s + depth(p), 0) / 8])
     .sort((a, b) => b[1] - a[1]);
 
-  if (state.model === "texture" && state.texture) { drawSkin(g, cubes, project, depth, order); return; }
 
   const far = order[0][1], near = order[order.length - 1][1];
   const span = Math.abs(far - near) || 1;
-  const ghost = state.model === "ghost";
+  const ghost = true;
 
   g.lineWidth = 1;
   for (const [i, d] of order) {
@@ -3655,9 +3676,6 @@ const FACE_LIGHT = { up: 0.02, north: -0.03, south: -0.03, east: -0.13, west: -0
 
 /** How much is spent on distance, end to end. Enough to read, not enough to fog the far side. */
 const DEPTH_LIGHT = 0.10;
-
-/** How far, in screen pixels, a face is grown so that it overlaps its neighbour rather than meeting it. */
-const SEAM = 0.6;
 
 /**
  * The sheet again at every size, each half the one before.
@@ -3749,139 +3767,166 @@ function harden(g, w, h) {
 }
 
 /**
- * The model painted with its own texture.
- *
- * <p>Everything here is a box, and every one of the four views is a flat projection, so a face of
- * one comes out as a parallelogram however the model has been turned — and a parallelogram is
- * exactly what an affine transform can put a rectangle onto. So each face is one {@code drawImage}
- * under a transform worked out from three of its corners, with no triangles, no seams and no
- * arithmetic per pixel. Sampling is left unsmoothed: these sheets are drawn a pixel at a time and
- * blurring them helps nobody.
- *
- * <p>Which faces to paint is decided against the same depth the cubes were sorted by rather than
- * by winding: a face nearer the eye than the middle of its own cube is one you can see. Cubes are
- * painted far to near, so three faces each is all it takes and the far side never shows through.
+ * The model on the graphics card, for the depth buffer: sorting faces or cubes back to front cannot
+ * order parts that pass through or wrap round each other, and drew the far side over the near one.
+ * Drawn off screen and laid onto the 2D pane, so everything drawn over the model is unchanged.
  */
-function drawSkin(g, cubes, project, depth, order) {
-  const iso = state.isolate;
-  const far = order[0][1], near = order[order.length - 1][1];
-  const span = Math.abs(far - near) || 1;
-  const pale = TH.pale;
-  // The machine's own sheet, and whichever sheet a hanging store brought with it. A cube says which
-  // of them it wears; handed the wrong one it would be painted with whatever happens to lie at
-  // those coordinates on it, which on an aeroplane's sheet is a patch of wing.
+let GL = null;
+const GLTEX = new WeakMap();
+
+function glSetup() {
+  const cv = document.createElement("canvas");
+  const gl = cv.getContext("webgl2", { antialias: true });
+  if (!gl) return null;
+  const sh = (type, src) => {
+    const o = gl.createShader(type);
+    gl.shaderSource(o, src); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    return o;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+    layout(location=0) in vec4 pos; layout(location=1) in vec2 uv;
+    layout(location=2) in vec3 tint; layout(location=3) in float light;
+    out vec2 vUv; out vec3 vTint; out float vLight;
+    void main() { gl_Position = pos; vUv = uv; vTint = tint; vLight = light; }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
+    precision mediump float;
+    uniform sampler2D tex; uniform bool skinned;
+    in vec2 vUv; in vec3 vTint; in float vLight; out vec4 o;
+    void main() {
+      vec4 c = skinned ? texture(tex, vUv) : vec4(vTint, 1.0);
+      if (c.a < 0.1) discard;                       // the game's own cutout
+      o = vec4(mix(c.rgb, vec3(step(0.0, vLight)), abs(vLight)), 1.0);
+    }`));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  [[0, 4, 0], [1, 2, 4], [2, 3, 6], [3, 1, 9]].forEach(([i, n, at]) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, at * 4);
+  });
+  return { cv, gl, skinned: gl.getUniformLocation(prog, "skinned") };
+}
+
+/** The sheet as a texture, with the tool's own cutout-kept copies as its mip levels. */
+function glTexture(gl, skin) {
+  let t = GLTEX.get(skin.texture);
+  if (t) return t;
+  t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  const mips = skin.mips && skin.mips.length ? skin.mips : [skin.texture];
+  mips.forEach((m, i) => gl.texImage2D(gl.TEXTURE_2D, i, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, mips.length - 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips.length > 1 ? gl.NEAREST_MIPMAP_NEAREST : gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  GLTEX.set(skin.texture, t);
+  return t;
+}
+
+/**
+ * Whether a face is turned towards {@code to}. Read off the cube's own edges rather than its middle,
+ * so that a panel of no thickness still has a front and a back. Corner bits: 0 x, 1 y, 2 z.
+ */
+function faceNormal(c, idx) {
+  let j = 0;
+  while (j < 2 && !idx.every(i => (i >> j & 1) === (idx[0] >> j & 1))) j++;
+  const e = k => sub(c.pts[1 << k], c.pts[0]);
+  const a = e((j + 1) % 3), b = e((j + 2) % 3);
+  const out = idx[0] >> j & 1 ? 1 : -1;
+  return unit([(a[1] * b[2] - a[2] * b[1]) * out, (a[2] * b[0] - a[0] * b[2]) * out,
+    (a[0] * b[1] - a[1] * b[0]) * out]);
+}
+
+const hslRgb = (h, s, l) => [0, 8, 4].map(n => {
+  const k = (n + h / 30) % 12;
+  return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+});
+
+/**
+ * Cubes onto the pane, hidden parts hidden.
+ *
+ * @param at a point of the machine to {x, y} on the pane in CSS pixels, z in -1..1 and the w the
+ *           texture is divided by (1 for a flat view)
+ * @param toEye from a face's middle towards the eye
+ * @param lightOf the light on a face, -1 black to 1 white
+ */
+function glCubes(g, cubes, at, toEye, lightOf, skinned, keep) {
+  if (!GL) GL = glSetup();
+  if (!GL) return;   // shortcut: no WebGL2 means no solid model; every browser this runs in has it
+  const { cv, gl } = GL;
+  const W = g.canvas.width, H = g.canvas.height;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const m = g.getTransform();
   const own = { texture: state.texture, mips: state.mips, texSize: state.texSize };
+  const batches = new Map();
 
-  const was = g.imageSmoothingEnabled;
-  g.imageSmoothingQuality = "high";
-
-  for (const [i, d] of order) {
-    const c = cubes[i];
-    const dim = iso && c.bone !== iso;
-    const t = Math.abs(d - far) / span;             // 0 furthest, 1 nearest
-    const p = c.pts.map(project);
+  for (const c of cubes) {
     const skin = c.skin || own;
+    const patched = skinned && skin.texture && c.faces && c.faces.length;
+    const list = patched
+      ? c.faces.map(f => ({ idx: [f.a, f.u, f.u ^ f.v ^ f.a, f.v], f }))
+      : CUBE_FACES.map(idx => ({ idx, f: null }));
+    const key = patched ? skin : null;
+    if (!batches.has(key)) batches.set(key, []);
+    const data = batches.get(key);
+    const tint = patched ? [0, 0, 0] : hslRgb(c.hue, TH.pale ? 0.4 : 0.3, TH.pale ? 0.66 : 0.42);
 
-    // Nothing to paint it with: a store whose sheet the folder does not hold, or a cube with no
-    // patches named at all. Filled in its own colours rather than left off the picture.
-    if (!skin.texture || !c.faces || !c.faces.length) {
-      fillCube(g, c, p, t, dim, false);
-      continue;
-    }
-
-    const mips = skin.mips;
-    const kx = skin.texture.naturalWidth / (skin.texSize[0] || 16);
-    const ky = skin.texture.naturalHeight / (skin.texSize[1] || 16);
-
-    for (const f of c.faces) {
-      // Only the near side of the box: the middle of the face against the middle of the cube,
-      // which is the figure the cubes themselves were just sorted by. The two corners the face is
-      // written with that are not its origin are opposite each other, so their midpoint is its own.
-      // Level with the middle counts as near, because that is a cube with no thickness this way —
-      // a flat panel, of which these models have plenty — and both of its sides are its near side.
-      const q = c.pts[f.u], r = c.pts[f.v];
-      if (depth([(q[0] + r[0]) / 2, (q[1] + r[1]) / 2, (q[2] + r[2]) / 2]) > d) continue;
-
-      // A negative extent is a face pinned on flipped: take the patch from its far edge instead
-      // and send the axis the other way, which is the same picture the other way round.
-      let sx = f.sx * kx, sy = f.sy * ky, sw = f.sw * kx, sh = f.sh * ky;
-      let ax = p[f.a][0], ay = p[f.a][1];
-      let ux = p[f.u][0] - ax, uy = p[f.u][1] - ay;
-      let vx = p[f.v][0] - ax, vy = p[f.v][1] - ay;
-      if (sw < 0) { sx += sw; sw = -sw; ax += ux; ay += uy; ux = -ux; uy = -uy; }
-      if (sh < 0) { sy += sh; sh = -sh; ax += vx; ay += vy; vx = -vx; vy = -vy; }
-      if (sw < 0.01 || sh < 0.01) continue;
-
-      // Edge on: no area to paint, and the transform would be singular.
-      const area = Math.abs(ux * vy - uy * vx);
-      if (area < 0.35) continue;
-
-      // The faces of a box meet exactly, and two shapes that meet exactly leave a hairline of
-      // background between them: the canvas softens both edges and neither ends up solid. So each
-      // face is grown by a fraction of a pixel every way about, and the pair overlap instead of
-      // abutting. Grown, rather than the patch of texture widened, because widening the patch
-      // reads whatever is next to it on the sheet and paints a fringe of that round everything.
-      const ulen = Math.hypot(ux, uy), vlen = Math.hypot(vx, vy);
-      const gu = ulen > 0.01 ? (ulen + SEAM) / ulen : 1;
-      const gv = vlen > 0.01 ? (vlen + SEAM) / vlen : 1;
-      const ex = ux * gu, ey = uy * gu, fx = vx * gv, fy = vy * gv;
-      const ox = ax + (ux + vx - ex - fx) / 2, oy = ay + (uy + vy - ey - fy) / 2;
-
-      // Which copy of the sheet to read from. Point sampling is the right answer for a texture
-      // drawn a pixel at a time and being magnified, and the wrong answer entirely once a face is
-      // smaller on screen than the patch it wears: it then picks one texel out of every dozen and
-      // the machine comes out speckled. A face being shrunk reads a copy already shrunk to about
-      // its own size, where one texel is one pixel and there is nothing left to miss.
-      const scale = Math.sqrt(area / (sw * sh));
-      let level = scale >= 1 ? 0 : Math.round(Math.log2(1 / scale));
-      level = Math.max(0, Math.min(mips.length - 1, level));
-      while (level > 0 && (sw < (1 << level) || sh < (1 << level))) level--;
-
-      const k = 1 << level;
-      const mx = sx / k, my = sy / k, mw = sw / k, mh = sh / k;
-      g.imageSmoothingEnabled = scale < 1;
-
-      const a = ex / mw, b = ey / mw, cc = fx / mh, dd = fy / mh;
-
-      g.save();
-      g.beginPath();
-      g.moveTo(ox, oy);
-      g.lineTo(ox + ex, oy + ey);
-      g.lineTo(ox + ex + fx, oy + ey + fy);
-      g.lineTo(ox + fx, oy + fy);
-      g.closePath();
-      g.clip();
-
-      g.globalAlpha = dim ? 0.28 : 1;
-      g.save();
-      g.transform(a, b, cc, dd, ox - a * mx - cc * my, oy - b * mx - dd * my);
-      g.drawImage(mips[level], mx, my, mw, mh, mx, my, mw, mh);
-      g.restore();
-
-      // The lighting, laid over the top within the same clip. Filled as a plain rectangle rather
-      // than as the shape a second time: a second softened edge over the first is a rim round every
-      // face, and a machine of five hundred of them ends up drawn in wire netting.
-      //
-      // Which way distance goes depends on what it is being drawn onto: into the dark on a dark
-      // ground, into the paper on a pale one. Which way a face points does not — a lid catches the
-      // light and an underside does not, wherever you are looking at it.
-      const light = (FACE_LIGHT[f.k] ?? 0) + (pale ? 0.5 - t : t - 0.5) * DEPTH_LIGHT;
-      const shade = Math.min(0.5, Math.abs(light));
-      if (shade > 0.01) {
-        g.globalAlpha = dim ? shade * 0.4 : shade;
-        g.fillStyle = light > 0 ? "#ffffff" : "#000000";
-        const x0 = Math.min(ox, ox + ex, ox + fx, ox + ex + fx);
-        const y0 = Math.min(oy, oy + ey, oy + fy, oy + ey + fy);
-        const x1 = Math.max(ox, ox + ex, ox + fx, ox + ex + fx);
-        const y1 = Math.max(oy, oy + ey, oy + fy, oy + ey + fy);
-        g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (const { idx, f } of list) {
+      const n = faceNormal(c, idx);
+      const mid = idx.reduce((s, i) => add(s, c.pts[i]), [0, 0, 0]).map(v => v / 4);
+      const eye = toEye(mid);
+      if (dot3(n, eye) <= 0 || (keep && idx.some(i => !keep(c.pts[i])))) continue;
+      const light = lightOf(c, f, n, mid, eye);
+      let uv = [[0, 0], [0, 0], [0, 0], [0, 0]];
+      if (f) {
+        const [tw, th] = skin.texSize;
+        const u0 = f.sx / tw, v0 = f.sy / th, u1 = (f.sx + f.sw) / tw, v1 = (f.sy + f.sh) / th;
+        uv = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+        // A face turned on the sheet, clockwise in quarters as Blockbench turns it.
+        if (f.turn) uv = uv.map((_, i) => uv[(i + 4 - f.turn) % 4]);
       }
-      g.restore();
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const p = at(c.pts[idx[k]]);
+        const x = (p.x * m.a + m.e) / W * 2 - 1, y = 1 - (p.y * m.d + m.f) / H * 2;
+        data.push(x * p.w, y * p.w, p.z * p.w, p.w, uv[k][0], uv[k][1], tint[0], tint[1], tint[2], light);
+      }
     }
   }
 
-  g.globalAlpha = 1;
-  g.imageSmoothingEnabled = was;
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  for (const [skin, data] of batches) {
+    if (skin) gl.bindTexture(gl.TEXTURE_2D, glTexture(gl, skin));
+    gl.uniform1i(GL.skinned, skin ? 1 : 0);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, data.length / 10);
+  }
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(cv, 0, 0);
+  g.restore();
+}
+
+/** The flat pane's use of it. */
+function drawSolid(g, cubes, project, depth) {
+  let near = Infinity, far = -Infinity;
+  for (const c of cubes) for (const p of c.pts) {
+    const d = depth(p);
+    near = Math.min(near, d); far = Math.max(far, d);
+  }
+  const span = far - near || 1;
+  const iso = state.isolate, E = basis().E;
+  glCubes(g, cubes,
+    p => { const s = project(p); return { x: s[0], y: s[1], z: (depth(p) - near) / span * 1.8 - 0.9, w: 1 }; },
+    () => E,
+    (c, f, n, mid) => iso && c.bone !== iso ? (TH.pale ? 0.7 : -0.7)
+      : (f ? FACE_LIGHT[f.k] ?? 0 : (dot3(n, E) - 0.7) * 0.45 + n[1] * 0.1)
+        + (0.5 - (depth(mid) - near) / span) * DEPTH_LIGHT * (TH.pale ? -1 : 1),
+    state.model === "texture" && !!state.texture);
 }
 
 /** The outline of a set of projected points, by Andrew's monotone chain. */
@@ -5291,123 +5336,16 @@ function povCamera() {
 const CUBE_FACES = [[0, 2, 6, 4], [1, 5, 7, 3], [0, 4, 5, 1], [2, 3, 7, 6], [0, 1, 3, 2], [4, 6, 7, 5]];
 
 /**
- * The model in perspective, face by face with the back faces culled, which is what the game does
- * and what the orthographic pane does not need to: there the eye is never inside the machine. From
- * a seat it is, and a cube drawn as its outline then covers the whole screen with the inside of the
- * canopy. Faces are painted far to near by their middles, lit by how squarely they face the eye.
+ * The model in perspective, back faces culled as the game culls them: from a seat the eye is inside
+ * the machine, and it sees out through the canopy rather than at the inside of it.
  */
 function drawFaces(g, cubes, P, depth, eye, F) {
   const NEAR = 0.04;
-  const own = { texture: state.texture, mips: state.mips, texSize: state.texSize };
-  const skinned = state.model === "texture";
-  const faces = [];
-  for (const c of cubes) {
-    const p = c.pts;
-    const centre = p.reduce((s, q) => add(s, q), [0, 0, 0]).map(n => n / 8);
-    const skin = c.skin || own;
-    // The patched faces when the model is in its skin and the sheet is to be had, else the six bare
-    // ones. A patched face is written as a corner and the two corners along its edges; the fourth
-    // is the one opposite, which in the corner bits is the other two folded onto the first.
-    const list = skinned && skin.texture && c.faces && c.faces.length
-      ? c.faces.map(f => ({ idx: [f.a, f.u, f.u ^ f.v ^ f.a, f.v], uv: f, skin }))
-      : CUBE_FACES.map(f => ({ idx: f, uv: null, skin: null }));
-    for (const face of list) {
-      const f = face.idx;
-      const a = p[f[0]], b = p[f[1]], d = p[f[3]];
-      let n = unit([
-        (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
-        (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
-        (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])]);
-      const mid = f.reduce((s, i) => add(s, p[i]), [0, 0, 0]).map(v => v / 4);
-      if (dot3(n, sub(mid, centre)) < 0) n = n.map(v => -v);
-      const toEye = sub(eye, mid);
-      // A face level with the middle is a panel with no thickness: both its sides are the near side.
-      if (dot3(n, toEye) <= 0 && Math.abs(dot3(n, sub(mid, centre))) > 1e-6) continue;
-      if (f.some(i => depth(p[i]) <= NEAR)) continue;
-      faces.push({ c, f, uv: face.uv, skin: face.skin, z: -dot3(toEye, F), lit: Math.abs(dot3(n, unit(toEye))) });
-    }
-  }
-  faces.sort((x, y) => y.z - x.z);
-  const pale = TH.pale;
-  const was = g.imageSmoothingEnabled;
-  g.imageSmoothingQuality = "high";
-  for (const { c, f, uv, skin, lit } of faces) {
-    const s = f.map(i => P(c.pts[i]));
-    if (uv) { paintQuad(g, s, uv, skin, lit, pale); continue; }
-    const light = pale ? 88 - lit * 30 : 20 + lit * 34;
-    g.fillStyle = `hsl(${c.hue}, ${pale ? 40 : 30}%, ${light}%)`;
-    g.strokeStyle = `hsl(${c.hue}, 34%, ${light + (pale ? -14 : 10)}%)`;
-    g.lineWidth = 0.6;
-    g.beginPath();
-    g.moveTo(s[0][0], s[0][1]);
-    for (let i = 1; i < 4; i++) g.lineTo(s[i][0], s[i][1]);
-    g.closePath();
-    g.fill(); g.stroke();
-  }
-  g.globalAlpha = 1;
-  g.imageSmoothingEnabled = was;
-}
-
-/**
- * One patch of the sheet onto a four-cornered face seen in perspective, as two triangles each
- * carried by its own affine transform. A perspective quad is not a parallelogram, so the one
- * transform the flat pane uses (drawSkin) cannot land all four corners; two triangles land six.
- *
- * @param s the four corners on screen, in the order origin, along u, opposite, along v
- * @param uv the patch, as uvFaces writes it: sx sy sw sh in sheet units, sw and sh possibly negative
- */
-function paintQuad(g, s, uv, skin, lit, pale) {
-  const mips = skin.mips;
-  const kx = skin.texture.naturalWidth / (skin.texSize[0] || 16);
-  const ky = skin.texture.naturalHeight / (skin.texSize[1] || 16);
-  const sx = uv.sx * kx, sy = uv.sy * ky, sw = uv.sw * kx, sh = uv.sh * ky;
-  const t = [[sx, sy], [sx + sw, sy], [sx + sw, sy + sh], [sx, sy + sh]];
-  // The copy of the sheet nearest the size the face is on screen, as drawSkin picks it.
-  const area = Math.abs((s[1][0] - s[0][0]) * (s[3][1] - s[0][1]) - (s[1][1] - s[0][1]) * (s[3][0] - s[0][0]))
-    + Math.abs((s[1][0] - s[2][0]) * (s[3][1] - s[2][1]) - (s[1][1] - s[2][1]) * (s[3][0] - s[2][0]));
-  if (area < 0.5) return;
-  const scale = Math.sqrt(area / Math.max(1, Math.abs(sw * sh)));
-  let level = scale >= 1 ? 0 : Math.round(Math.log2(1 / scale));
-  level = Math.max(0, Math.min(mips.length - 1, level));
-  while (level > 0 && (Math.abs(sw) < (1 << level) || Math.abs(sh) < (1 << level))) level--;
-  const k = 1 << level, img = mips[level];
-  g.imageSmoothingEnabled = scale < 1;
-
-  for (const tri of [[0, 1, 2], [0, 2, 3]]) {
-    const [p0, p1, p2] = tri.map(i => s[i]);
-    const [t0, t1, t2] = tri.map(i => [t[i][0] / k, t[i][1] / k]);
-    // The affine map that takes the three texture points onto the three screen points.
-    const det = (t1[0] - t0[0]) * (t2[1] - t0[1]) - (t2[0] - t0[0]) * (t1[1] - t0[1]);
-    if (Math.abs(det) < 1e-6) continue;
-    const a = ((p1[0] - p0[0]) * (t2[1] - t0[1]) - (p2[0] - p0[0]) * (t1[1] - t0[1])) / det;
-    const b = ((p1[1] - p0[1]) * (t2[1] - t0[1]) - (p2[1] - p0[1]) * (t1[1] - t0[1])) / det;
-    const cc = ((p2[0] - p0[0]) * (t1[0] - t0[0]) - (p1[0] - p0[0]) * (t2[0] - t0[0])) / det;
-    const dd = ((p2[1] - p0[1]) * (t1[0] - t0[0]) - (p1[1] - p0[1]) * (t2[0] - t0[0])) / det;
-    const e = p0[0] - a * t0[0] - cc * t0[1], ff = p0[1] - b * t0[0] - dd * t0[1];
-    // Grown a hair about its middle so the two triangles, and the faces beside them, overlap rather
-    // than leave a softened seam between them.
-    const cx = (p0[0] + p1[0] + p2[0]) / 3, cy = (p0[1] + p1[1] + p2[1]) / 3;
-    const grow = q => [q[0] + Math.sign(q[0] - cx) * SEAM, q[1] + Math.sign(q[1] - cy) * SEAM];
-    const [g0, g1, g2] = [p0, p1, p2].map(grow);
-    g.save();
-    g.beginPath(); g.moveTo(g0[0], g0[1]); g.lineTo(g1[0], g1[1]); g.lineTo(g2[0], g2[1]); g.closePath();
-    g.clip();
-    g.globalAlpha = 1;
-    g.transform(a, b, cc, dd, e, ff);
-    g.drawImage(img, 0, 0);
-    g.restore();
-  }
-  // The lighting over the top: a face square to the eye is lit, one seen edge on falls away.
-  const light = (lit - 0.6) * 0.5;
-  const shade = Math.min(0.45, Math.abs(light));
-  if (shade > 0.02) {
-    g.save();
-    g.beginPath(); g.moveTo(s[0][0], s[0][1]); for (let i = 1; i < 4; i++) g.lineTo(s[i][0], s[i][1]); g.closePath();
-    g.globalAlpha = shade;
-    g.fillStyle = (light > 0) !== !!pale ? "#ffffff" : "#000000";
-    g.fill();
-    g.restore();
-  }
+  glCubes(g, cubes,
+    p => { const s = P(p), d = depth(p); return { x: s[0], y: s[1], z: 1 - 2 * NEAR / d, w: d }; },
+    mid => sub(eye, mid),
+    (c, f, n, mid, to) => (Math.abs(dot3(n, unit(to))) - 0.6) * 0.45,
+    state.model === "texture", p => depth(p) > NEAR);
 }
 
 function drawPov() {
@@ -6171,7 +6109,7 @@ const GROUPS = [
   { k: "engine", when: "aircraft", f: [
     R("max_thrust", 0.09, 0.001), R("throttle_rate", 0.02, 0.001),
     N("spool_rate", 0.06, 0.005), N("sea_level_density", 1.0, 0.05),
-    N("propeller_rpm", 0.0, 25)] },
+    N("propeller_rpm", 0.0, 25), VL("exhaust")] },
   { k: "engine.fuel", when: "aircraft",
     note: "Left blank the mod's own tank is used, which is enough for about an hour at full throttle. Every figure here is per tick.", f: [
     N("capacity", 1000.0, 50), N("burn_rate", 0.083, 0.005), N("idle_fraction", 0.12, 0.01),
@@ -9196,6 +9134,8 @@ function exportMachine() {
       if (p.ammo && p.ammo.length) o.ammunition = p.ammo.slice();
       if (p.internal) o.internal = true;
       if (p.wingtip) o.wingtip = true;
+      // The rack a bay station is built with. Kept as ammunition is, or a round trip strips it.
+      if (p.rack && !p.fixed && p.station !== "special") o.rack = p.rack;
       // Written on every station a player loads, and never on one with a weapon built into it: the
       // game ignores it there, and a file that says it anyway reads as though it meant something.
       if (!p.fixed) o.kind = p.station === "special" ? "special" : "weapon";
@@ -10187,6 +10127,7 @@ function takeJson(doc, name) {
       py.ammo = Array.isArray(p.ammunition) ? p.ammunition.slice() : [];
       py.internal = !!p.internal;
       py.wingtip = !!p.wingtip;
+      py.rack = p.rack || "";
       py.station = p.kind === "special" ? "special" : "weapon";
       state.items.push(py);
     });

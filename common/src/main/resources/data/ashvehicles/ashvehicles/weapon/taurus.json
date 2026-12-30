@@ -1,0 +1,45 @@
+{
+  "type": "missile",
+  "nation": "de",
+  "item": true,
+  "ammo": 1,
+  "mass": 1400,
+  "firing": {
+    "rounds_per_second": 1.0,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 700.0,
+    "speed": 0.6,
+    "thrust": 0.0065,
+    "burn_ticks": 696,
+    "spool_ticks": 40,
+    "top_speed": 13.0,
+    "gravity": 0.0004,
+    "range": 0,
+    "explosion": 9.5,
+    "tracer": "FFD0A0",
+    "trail": {
+      "colour": "FFFFFF",
+      "exhaust": "FFFFFF",
+      "density": 0.8,
+      "size": 1.6
+    },
+    "blast": 600.0,
+    "drag": 0.000387
+  },
+  "guidance": {
+    "turn_rate": 2.5,
+    "lock_angle": 15.0,
+    "lock_range": 8800.0,
+    "lock_ticks": 10,
+    "track_angle": 90.0,
+    "proximity": 0.0,
+    "seeker": "radar"
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.8
+  }
+}

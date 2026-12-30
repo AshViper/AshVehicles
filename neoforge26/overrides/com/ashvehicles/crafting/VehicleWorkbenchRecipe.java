@@ -38,13 +38,15 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     private final String group;
     private final WorkbenchTab tab;
+    private final TechNode tree;
     private final List<SizedIngredient> materials;
     private final ItemStackTemplate result;
 
-    public VehicleWorkbenchRecipe(String group, WorkbenchTab tab, List<SizedIngredient> materials,
+    public VehicleWorkbenchRecipe(String group, WorkbenchTab tab, TechNode tree, List<SizedIngredient> materials,
             ItemStackTemplate result) {
         this.group = group;
         this.tab = tab;
+        this.tree = tree;
         this.materials = List.copyOf(materials);
         this.result = result;
     }
@@ -65,6 +67,10 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     }
 
     /** どの棚に載るか。画面のタブはこれで分ける。 */
+    public TechNode tree() {
+        return this.tree;
+    }
+
     public WorkbenchTab tab() {
         return this.tab;
     }
@@ -100,12 +106,12 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     /** Not for the recipe book; without this every one of them is warned about at load. */
     @Override
     public boolean isSpecial() {
-        return true;
+        return false;
     }
 
     @Override
     public PlacementInfo placementInfo() {
-        return PlacementInfo.NOT_PLACEABLE;
+        return PlacementInfo.create(ingredients());
     }
 
     @Override
@@ -124,6 +130,8 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
                                 Codec.STRING.optionalFieldOf("group", "").forGetter(recipe -> recipe.group),
                                 WorkbenchTab.CODEC.optionalFieldOf("tab", WorkbenchTab.VEHICLE)
                                         .forGetter(recipe -> recipe.tab),
+                                TechNode.CODEC.optionalFieldOf("tree", TechNode.NONE)
+                                        .forGetter(recipe -> recipe.tree),
                                 SizedIngredient.NESTED_CODEC.listOf().fieldOf("materials")
                                         .forGetter(recipe -> recipe.materials),
                                 ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result))
@@ -133,6 +141,7 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
                 StreamCodec.composite(
                         ByteBufCodecs.STRING_UTF8, recipe -> recipe.group,
                         WorkbenchTab.STREAM_CODEC, recipe -> recipe.tab,
+                        ByteBufCodecs.fromCodec(TechNode.CODEC), recipe -> recipe.tree,
                         SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), recipe -> recipe.materials,
                         ItemStackTemplate.STREAM_CODEC, recipe -> recipe.result,
                         VehicleWorkbenchRecipe::new);

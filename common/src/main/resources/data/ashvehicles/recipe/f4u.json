@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:f4u"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "naval",
+    "row": 1,
+    "rank": 1
   }
 }

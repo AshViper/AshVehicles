@@ -4,19 +4,19 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:engine",
@@ -24,11 +24,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 2
+      "count": 3
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:grim_2"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 4,
+    "requires": "ashvehicles:tos"
   }
 }

@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:a6m2"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "fighter",
+    "row": 30,
+    "rank": 1
   }
 }

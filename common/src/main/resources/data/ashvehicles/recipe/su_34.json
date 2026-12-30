@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 7
+      "count": 12
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 3
+      "count": 5
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -20,11 +20,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 1
+      "count": 2
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:su_34"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "attacker",
+    "row": 13,
+    "rank": 4,
+    "requires": "ashvehicles:su_24"
   }
 }

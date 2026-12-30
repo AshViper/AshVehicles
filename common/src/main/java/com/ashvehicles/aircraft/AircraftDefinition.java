@@ -47,7 +47,7 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
         Engine e = this.engine;
         Engine engine = new Engine(e.maxThrust() * factor, e.throttleRate(), e.spoolRate(), e.seaLevelDensity(),
                 e.afterburner().map(a -> new Afterburner(a.thrust() * factor, a.lightRate(), a.heat(), a.nozzles())),
-                e.fuel(), e.propellerRpm());
+                e.fuel(), e.propellerRpm(), e.exhaust());
         Wing w = this.wing;
         Wing wing = new Wing(w.maxSpeed() * factor, w.stallSpeed(), w.lift(), w.liftSlope(), w.stallAngle(),
                 w.drag(), w.airBrakeDrag(), w.inducedDrag(), w.lateralDrag(), w.groundEffect(), w.span(),
@@ -165,7 +165,7 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
     public static final AircraftDefinition FALLBACK = new AircraftDefinition(
             VehicleChassis.Hitbox.DEFAULT,
             VehicleChassis.Model.DEFAULT,
-            new Engine(0.02F, 0.02F, 0.06F, 1.0F, Optional.empty(), VehicleChassis.Fuel.DEFAULT, 0.0F),
+            new Engine(0.02F, 0.02F, 0.06F, 1.0F, Optional.empty(), VehicleChassis.Fuel.DEFAULT, 0.0F, List.of()),
             new Wing(0.0F, 0.7F, 0.038F, 5.5F, 15.0F, 0.006F, 20.0F, 0.02F, 0.15F, 0.28F, 6.0F, 0.0F,
                     Optional.empty()),
             new Handling(1.5F, 3.0F, 1.0F, 0.25F, 3.0F, 0.85F, 0.06F, 0.0F),
@@ -317,7 +317,7 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
      *  @param seaLevelDensity 海面高度の空気密度。推力と揚力への倍率。推力はこれとともに落ち、それが機体の
      *                         上昇限度を作る */
     public record Engine(float maxThrust, float throttleRate, float spoolRate, float seaLevelDensity,
-            Optional<Afterburner> afterburner, VehicleChassis.Fuel fuel, float propellerRpm) {
+            Optional<Afterburner> afterburner, VehicleChassis.Fuel fuel, float propellerRpm, List<Vec3> exhaust) {
         public static final Codec<Engine> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.FLOAT.fieldOf("max_thrust").forGetter(Engine::maxThrust),
                 Codec.FLOAT.fieldOf("throttle_rate").forGetter(Engine::throttleRate),
@@ -331,7 +331,9 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
                 // プロペラの回転数（毎分）。描画専用で、0 なら回す物を持たないエンジン——ジェットはこれだ。
                 // ローターと違い飛び方には何も関与しない。プロペラ機の推力は他の機体と同じく max_thrust が
                 // 決めており、ここが決めるのは「その推力を出している間、羽根がどれだけ速く見えるか」だけ。
-                Codec.FLOAT.optionalFieldOf("propeller_rpm", 0.0F).forGetter(Engine::propellerRpm)
+                Codec.FLOAT.optionalFieldOf("propeller_rpm", 0.0F).forGetter(Engine::propellerRpm),
+                // バーナーの無いジェットの排気口（機体座標系）。陽炎にだけ使う。バーナー持ちは afterburner.nozzles。
+                Vec3.CODEC.listOf().optionalFieldOf("exhaust", List.of()).forGetter(Engine::exhaust)
         ).apply(instance, Engine::new));
 
         /** プロペラが1tickに回る角度（度）。毎秒20tick、毎分60秒。 */

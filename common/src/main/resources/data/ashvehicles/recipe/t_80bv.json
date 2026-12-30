@@ -8,11 +8,11 @@
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 9
+      "count": 13
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 5
+      "count": 7
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:t_80bv"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "armor",
+    "row": 16,
+    "rank": 3,
+    "requires": "ashvehicles:t_64bv"
   }
 }

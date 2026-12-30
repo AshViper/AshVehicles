@@ -78,6 +78,9 @@ MACHINES = {
                [('gsh_6_23', N)], {**FWD, **NOSE}, seats=2, pairs=3, sweep=True, centre=True),
     'mig_23': m('mig23_vvs', 'f_14', 'MiG-23ML', 'MiG-23ML', 'ru', 2500, 10200, 3000, 13.97,
                 [('gsh_6_23', N)], {**IN, **NOSE}, pairs=2, sweep=True, travel=56, centre=True),
+    'mig_35': m('mig35_russia', 'mig_29', 'MiG-35', 'MiG-35', 'ru', 2100, 11000, 6500, 12.0,
+                [('gsh_30_1', N)], {**IN, 'FGear': ('x', 90)}, seats=2, pairs=4, centre=True,
+                gun_at=[-1.2, 2.0, 3.2]),   # the left wing root
     'su_47': m('su47_berkut', 'su_27', 'Su-47 Berkut', 'Su-47 ベールクト', 'ru', 2500, 16380, 8000, 16.7,
                [('gsh_30_1', N)], {**FWD, **NOSE}, pairs=3, tips=True, centre=True),
     'su_75': m('su75_digital', 'su_57', 'Su-75 Checkmate', 'Su-75 チェックメイト', 'ru', 2200, 11000, 7400, 11.3,
@@ -107,6 +110,7 @@ PERF = {
     'sr_71': (0.0225, 0.6, 1.8, 3, 300, 350, 0, 0.3), 'sr_72': (0.0270, 0.65, 1.8, 3.5, 320, 420, 0, 0.15),
     'su_24': (0.0170, 0.95, 2.7, 6, 320, 270, 70, 1.6), 'su_47': (0.0235, 1.45, 4.6, 9, 300, 320, 160, 0.5),
     'mig_23': (0.0210, 1.1, 3.4, 7.5, 260, 210, 70, 1.1),
+    'mig_35': (0.0235, 1.35, 4.6, 9, 280, 310, 160, 0.6),
     'su_75': (0.0235, 1.25, 4.6, 8, 260, 300, 160, 0.15), 'tornado': (0.0180, 1.05, 3.3, 7, 300, 260, 90, 1.2),
     'ch_47': (0, 0.8, 2.8, 3, 380, 280, 0, 2.4), 'ka_52': (0, 1.25, 5.2, 3.5, 250, 260, 20, 1.2),
     'mh_6': (0, 1.5, 6.2, 3.5, 110, 80, 0, 0.5),
@@ -407,7 +411,7 @@ def build(aid, spec, ammo):
                                            *mp(0, wing_y, wing_front)[1:]], **entry))
             else:
                 x = 0.25 * len(hardpoints)
-                hardpoints.append(dict(name=f'gun_{gun}', pos=[x, mp(0, body_y, 0)[1],
+                hardpoints.append(dict(name=f'gun_{gun}', pos=spec.get('gun_at') or [x, mp(0, body_y, 0)[1],
                                        round(mp(0, 0, lo[2])[2] * 0.8, 3)], **entry))
         if spec.get('bay'):
             bay = model.box(['WeaponBay']) if 'WeaponBay' in model.nodes and model.cubes(['WeaponBay']) else None

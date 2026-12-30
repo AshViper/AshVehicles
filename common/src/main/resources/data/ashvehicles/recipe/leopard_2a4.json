@@ -8,11 +8,11 @@
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 6
+      "count": 8
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 5
+      "count": 7
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:leopard_2a4"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "armor",
+    "row": 24,
+    "rank": 3
   }
 }

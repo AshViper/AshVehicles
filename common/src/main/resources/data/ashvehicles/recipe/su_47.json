@@ -4,19 +4,19 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -24,11 +24,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 1
+      "count": 2
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:su_47"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "heavy_fighter",
+    "row": 12,
+    "rank": 4,
+    "requires": "ashvehicles:su_30sm"
   }
 }

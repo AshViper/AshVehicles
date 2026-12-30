@@ -41,6 +41,18 @@ public record Loadout(ResourceLocation vehicle, List<Entry> entries) {
     public record Entry(int slot, ResourceLocation weapon, int count) {
     }
 
+    /** 試合の機体の制限（{@code all/air/land/sea}）に合うか。出せる機体かは {@link #deployable} が別に見る。 */
+    public static boolean allowed(String kinds, ResourceLocation vehicle) {
+        boolean air = ModItems.aircraft().containsKey(vehicle);
+
+        return switch (kinds) {
+            case "air" -> air;
+            case "land" -> !air && !Definitions.VEHICLES.get(vehicle).isShip();
+            case "sea" -> !air && Definitions.VEHICLES.get(vehicle).isShip();
+            default -> true;
+        };
+    }
+
     /**
      * 試合で出してよい機体か。
      *

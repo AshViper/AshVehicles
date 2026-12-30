@@ -87,12 +87,12 @@ public final class CockpitView {
      * 何もドリフトしないし、マウス移動時とまったく同じくクランプされる——頭が回れる範囲を超えて動いたマークは、
      * 単に頭を可動端に残す。
      */
-    public static void lookAlong(Vec3 direction) {
+    public static void lookAlong(Vec3 direction, float partialTick) {
         if (!isActive() || direction.lengthSqr() < 1.0E-8) {
             return;
         }
 
-        Quaternionf attitude = aircraft.getAttitude(1.0F);
+        Quaternionf attitude = aircraft.getAttitude(partialTick);
         double ahead = direction.dot(Attitude.nose(attitude));
         double across = direction.dot(Attitude.right(attitude));
         double above = direction.dot(Attitude.up(attitude));
@@ -130,6 +130,10 @@ public final class CockpitView {
         player.setYRot(Attitude.heading(world));
         player.setXRot(Attitude.elevation(world));
         player.setYHeadRot(player.getYRot());
+        // 毎フレーム置き直す値なので補間させない。前 tick の値が残ると視点がその間を往復して揺れる。
+        player.yRotO = player.getYRot();
+        player.xRotO = player.getXRot();
+        player.yHeadRotO = player.getYRot();
     }
 
     /** パイロットの視線を方向ベクトルで。 */

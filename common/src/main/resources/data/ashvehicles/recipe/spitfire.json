@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:spitfire"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "fighter",
+    "row": 26,
+    "rank": 1
   }
 }

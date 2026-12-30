@@ -35,7 +35,6 @@
     "LateWorldTickMixin",
     "PilotTickMixin",
     "RoundChunkLoadMixin",
-    "SurfaceParallelMixin",
     "VehicleMoveCheckMixin"
   ]
 }

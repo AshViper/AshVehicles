@@ -30,5 +30,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:me_262"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "fighter",
+    "row": 21,
+    "rank": 1,
+    "requires": "ashvehicles:bf_109g"
   }
 }

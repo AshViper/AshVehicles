@@ -1,4 +1,5 @@
 {
+  "nation": "ru",
   "type": "rocket",
   "pylon": false,
   "ammo": 24,

@@ -135,14 +135,14 @@ public class DeployScreen extends Screen {
 
         // 乗れない物は一覧に出さない（{@code Loadout.deployable}）——無人機と牽引砲。
         for (ResourceLocation id : ModItems.aircraft().keySet()) {
-            if (Loadout.deployable(id)) {
+            if (Loadout.deployable(id) && Loadout.allowed(MatchView.vehicleKinds(), id)) {
                 this.byField.get(Field.AIR).add(id);
             }
         }
 
         // 浮くか走るかは車両ファイルの type が既に答えている（[[vehicle-type-field-and-ships]]）。
         for (ResourceLocation id : ModItems.vehicles().keySet()) {
-            if (Loadout.deployable(id)) {
+            if (Loadout.deployable(id) && Loadout.allowed(MatchView.vehicleKinds(), id)) {
                 this.byField.get(Definitions.VEHICLES.get(id).isShip() ? Field.SEA : Field.LAND).add(id);
             }
         }
@@ -308,7 +308,7 @@ public class DeployScreen extends Screen {
                 graphics.fill(x, top, x + LIST_W, top + ROW_H, ACCENT_HOVER);
             }
 
-            int cost = Costs.of(id);
+            int cost = machinePrice(id);
             String price = String.valueOf(cost);
             boolean afford = MatchView.purse() >= cost;
 
@@ -367,7 +367,7 @@ public class DeployScreen extends Screen {
             graphics.drawString(this.font, name, x + 6, top + 3, chosen ? ACCENT : TEXT, false);
 
             if (surcharge > 0) {
-                boolean afford = this.machine != null && MatchView.purse() >= Costs.of(this.machine) + surcharge;
+                boolean afford = this.machine != null && MatchView.purse() >= machinePrice(this.machine) + surcharge;
 
                 graphics.drawString(this.font, extra, x + width - 4 - this.font.width(extra), top + 3,
                         afford ? TEXT_DIM : SHORT, false);
@@ -450,7 +450,12 @@ public class DeployScreen extends Screen {
 
         int extra = this.presets.isEmpty() ? 0 : this.presets.get(this.presetIndex).surcharge();
 
-        return Costs.of(this.machine) + extra;
+        return machinePrice(this.machine) + extra;
+    }
+
+    /** 機体そのものの値段。殲滅戦は無料。 */
+    private static int machinePrice(ResourceLocation id) {
+        return MatchView.annihilation() ? 0 : Costs.of(id);
     }
 
     private boolean overButton(int mouseX, int mouseY) {

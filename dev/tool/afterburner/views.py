@@ -60,9 +60,9 @@ def main(ids):
         aid = os.path.basename(path)[:-5]
         d = json.load(open(path, encoding='utf-8'))
         ab = d['engine'].get('afterburner')
-        if not ab or (ids and aid not in ids):
+        nz = ab['nozzles'] if ab else d['engine'].get('exhaust')
+        if ids and aid not in ids or not (nz or ids):
             continue
-        nz = ab['nozzles']
         model = bb.Model(os.path.join(RES, 'assets/ashvehicles/bbmodel/entity', aid + '.bbmodel'))
         tex = model.texture()
         for e in model.elements:  # a box-UV cube saves its faces' uv as zeros
@@ -72,7 +72,8 @@ def main(ids):
                     if not any(fd['uv']):
                         fd['uv'] = boxed[face]
         ms = d.get('model', {}).get('scale', 1.0)
-        centre = (0.0, nz[0][1], nz[0][2])
+        centre = (0.0, nz[0][1], nz[0][2]) if nz else (0.0, 2.0, -4.0)
+        nz = nz or []
         row = Image.new('RGB', (W * 2, H))
         row.paste(panel(model, tex, ms, nz, 180, centre), (0, 0))
         row.paste(panel(model, tex, ms, nz, 90, centre), (W, 0))

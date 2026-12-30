@@ -492,22 +492,6 @@ public final class AircraftHud implements LayeredDraw.Layer {
             return;
         }
 
-        // 誘導する光線（TLS）。視野は全周なので円は描かず、照射鏡の菱形だけ。ロックすれば赤くなり、照射は相手へ向く。
-        if (type == WeaponDefinition.Type.LASER && weapon.guidance().isPresent()) {
-            int colour = aircraft.getWeapons().lock().isLocked() ? WARNING : DIM;
-
-            for (int i = 0; i <= 8; i++) {
-                graphics.fill(x - 8 + i, y - i, x - 7 + i, y - i + 1, colour);
-                graphics.fill(x + i, y - 8 + i, x + i + 1, y - 7 + i, colour);
-                graphics.fill(x + 8 - i, y + i, x + 9 - i, y + i + 1, colour);
-                graphics.fill(x - i, y + 8 - i, x - i + 1, y + 9 - i, colour);
-            }
-
-            graphics.fill(x - 1, y - 1, x + 1, y + 1, colour);
-
-            return;
-        }
-
         if (type == WeaponDefinition.Type.MISSILE && weapon.guidance().isPresent()) {
             WeaponDefinition.Guidance guidance = weapon.guidance().get();
 
@@ -605,7 +589,7 @@ public final class AircraftHud implements LayeredDraw.Layer {
             int x = at[0];
             int y = at[1];
 
-            if (weapon.type() == WeaponDefinition.Type.GUN || weapon.type() == WeaponDefinition.Type.LASER) {
+            if (weapon.type() == WeaponDefinition.Type.GUN) {
                 // ピッパー。ガンサイトが迷子の点ではなくガンサイトとして読めるように。
                 circle(graphics, x, y, 9, colour);
             } else {
@@ -1067,7 +1051,6 @@ public final class AircraftHud implements LayeredDraw.Layer {
 
         return switch (weapon.type()) {
             case GUN -> "GUN";
-            case LASER -> weapon.isGuided() ? "TLS" : "LSR";
             case MISSILE -> weapon.guidance().map(g -> g.seeker().laid()).orElse(false) ? "A-G" : "A-A";
             case BOMB, ROCKET -> "A-G";
             default -> "NAV";

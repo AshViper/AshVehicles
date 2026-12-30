@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 9
+      "count": 15
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -16,11 +16,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 1
+      "count": 2
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:f_2"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "fighter",
+    "row": 30,
+    "rank": 4,
+    "requires": "ashvehicles:a6m2"
   }
 }

@@ -435,6 +435,10 @@ public final class Bots {
                 continue;
             }
 
+            if (state.annihilation() && team.isOut()) {
+                continue;
+            }
+
             if (now < LOST.getOrDefault(team.id(), 0L)) {
                 continue;
             }
@@ -633,6 +637,9 @@ public final class Bots {
         if (pool.isEmpty()) {
             pool = usable(machines());
         }
+
+        // 登録の一覧（pool）に許された種類が無ければ、その陣営の AI は出ない。
+        pool.removeIf(id -> !Loadout.allowed(state.vehicleKinds(), id));
 
         Map<Reinforcements.Kind, List<ResourceLocation>> byKind = new EnumMap<>(Reinforcements.Kind.class);
         List<ResourceLocation> guns = new ArrayList<>();

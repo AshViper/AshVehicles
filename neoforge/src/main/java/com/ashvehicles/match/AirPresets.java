@@ -538,8 +538,7 @@ public final class AirPresets {
             case MISSILE -> weapon.guidance().map(AirLoadout::hitsAir).orElse(false) ? Kind.AAM : Kind.AGM;
             case ROCKET -> Kind.ROCKET;
             case BOMB -> weapon.isGuided() ? Kind.GUIDED_BOMB : Kind.BOMB;
-            // 光線はプリセットに入れない。吊るのは人が選んだ時だけ。
-            case GUN, TANK, LASER -> null;
+            case GUN, TANK -> null;
         };
     }
 

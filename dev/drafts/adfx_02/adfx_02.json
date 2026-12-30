@@ -1866,15 +1866,6 @@
         "ashvehicles:autocannon_he",
         "ashvehicles:autocannon_heat"
       ]
-    },
-    {
-      "name": "tls",
-      "pos": [
-        0.0,
-        4.4,
-        -0.75
-      ],
-      "fixed": "ashvehicles:tls"
     }
   ]
 }

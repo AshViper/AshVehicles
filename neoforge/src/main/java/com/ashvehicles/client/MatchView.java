@@ -103,6 +103,16 @@ public final class MatchView {
         return board == null ? 0 : board.purse();
     }
 
+    /** 殲滅戦か（出撃が無料）。 */
+    public static boolean annihilation() {
+        return board != null && board.annihilation();
+    }
+
+    /** 出撃できる機体の種類。 */
+    public static String vehicleKinds() {
+        return board == null ? "all" : board.vehicleKinds();
+    }
+
     /** 今その者が出撃を待たされている tick。0 なら出られる。 */
     public static int waitTicks() {
         return (int) Math.max(readyAt - now(), 0L);

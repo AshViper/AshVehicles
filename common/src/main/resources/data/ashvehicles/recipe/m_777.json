@@ -4,15 +4,15 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 5
+      "count": 9
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 4
+      "count": 7
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:high_explosive",
@@ -22,5 +22,11 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:m_777"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "artillery",
+    "row": 9,
+    "rank": 4
   }
 }

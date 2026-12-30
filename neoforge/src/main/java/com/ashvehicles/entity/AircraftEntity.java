@@ -287,17 +287,17 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     /**
      * シフトとコントロールが要求する昇降率（ブロック/tick）。{@link #trimCollective} 参照。
      *
-     * <p>上げ側の 0.5 は 10 m/s。<b>要求であって能力ではない</b>——空荷の UH-60 が海面高度で出せる上昇率が
+     * <p>上げ側の 0.75 は 15 m/s。<b>要求であって能力ではない</b>——空荷の UH-60 が海面高度で出せる上昇率が
      * ちょうどこの辺りなので、実際には吊り物・高度・気温のどれかで必ず下回る。つまりシフトは常に「出せるだけ
      * 上がれ」を意味し、どれだけ上がるかはローターとディスク抗力が決める。実際に出せる値を書くと、そこだけ
      * 機体が急に頭打ちになったように感じられる。
      *
-     * <p>下げ側の 0.3（6 m/s）は逆に、<b>常に達成できるので本物の制限になる</b>。重力は無料であり、
+     * <p>下げ側の 0.45（9 m/s）は逆に、<b>常に達成できるので本物の制限になる</b>。重力は無料であり、
      * コレクティブを抜けばディスク抗力の許す 19 m/s まで落ちられる。降下を制限にしておくと、コントロールは
      * 「落ちる」ではなく「降りる」になり、着陸のたびに機体を掴み直さずに済む。
      */
-    private static final double CLIMB_RATE = 0.5;
-    private static final double SINK_RATE = 0.3;
+    private static final double CLIMB_RATE = 0.75;
+    private static final double SINK_RATE = 0.45;
     /**
      * 手を離した高度へ戻る強さ（ブロック/tickの昇降率、高度1ブロックあたり）と、その上限。
      *
@@ -936,8 +936,7 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      *
      * <p>あるのは {@link #getVelocity} のためで、理由は1つ。あちらは操縦側で「どこまで進んだか」から速度を
      * 測るので、遅れて届いた地面に止められた tick は0を答える。すると回廊が縮む。{@code AircraftChunkLoader}
-     * の確保も先読みも、長さを速度に比例させているからだ——{@code LEAD_TICKS} も {@code PREFETCH_TICKS} も、
-     * 掛ける相手はこの値だ。速度0の機体は地面を1つも要求しない。
+     * の確保が、長さを速度に比例させているからだ——{@code LEAD_TICKS} を掛ける相手はこの値だ。
      *
      * <p>それが自分で自分を育てる。生成を追い越した機体は地面に止められ、止められたので0を申告し、0を申告
      * したので先読みが止まり、先読みが止まったので次の地面もまた遅れる。機体は猶予に救われて速度を取り戻し
@@ -979,13 +978,6 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     private int bareStops;
     /** 飛行中この機体が開いたまま保持しているチャンク（あれば）。 */
     private Set<ChunkPos> heldChunks = Set.of();
-    /**
-     * 先読みが今この機体のために頼んでいる chunk。{@code AircraftChunkLoader.prefetch} 参照。
-     *
-     * <p>保存しない。中身はチケットで、チケットは自分で切れる。ここが覚えているのは「前回何を頼んだか」
-     * だけで、それは次の要求との差——旋回して捨てた進路——を出すためにしか使わない。
-     */
-    private AircraftChunkLoader.Tiers prefetched = new AircraftChunkLoader.Tiers();
     /**
      * 回廊を最後に引き直した tick。{@link #claimCorridorTick} 参照。
      *
@@ -2072,7 +2064,7 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     }
 
     /**
-     * この側が機体を飛ばし始める最初の tick に、速度とスロットルを最後に届いた値から持つ。クライアントだけ。
+     * この側が機体を飛ばし始める最初の tick に、速度とスロットルを最後に届いた値から持つ。
      *
      * <p>操縦しているクライアントは速度もスロットルも自分で積み、サーバーからは受け取らない（{@link #lerpMotion} は捨て、
      * DATA_THROTTLE は読まない）。見ていた機体を引き継ぐなら、見ている間の枝が両方をそれらしく保っている——速度は見えた
@@ -2083,10 +2075,16 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * <p>引き継ぐ値として正しいのは常に DATA_VELOCITY。有人機ではサーバーがパイロットの申告値を毎 tick 流しており、それ以外は
      * サーバー自身の移動量なので、座席を替えて操縦を受け取る場合も1tick遅れの同じ値になる。
      *
-     * <p>サーバーでは何もしない。パイロットが降りてサーバーが引き継ぐ機体は、今まで通りデルタ移動0から始まる。
+     * <p>サーバーでは、操縦中のデルタ移動は0なので、パイロットが降りた機体はその最後の申告速度から飛び続ける。
+     * 申告の無い機体（置かれただけ・読み込んだだけ）は持っている移動量のまま。スロットルは非操縦の枝が持っている。
      */
     private void takeControl() {
         if (!this.level().isClientSide) {
+            if (this.pilotVelocity.lengthSqr() > 0.0) {
+                this.setDeltaMovement(this.pilotVelocity);
+                this.pilotVelocity = Vec3.ZERO;
+            }
+
             return;
         }
 
@@ -3791,6 +3789,11 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         Vec3 motion = this.getDeltaMovement();
         double speed = motion.length();
 
+        // 垂直に推力を向けたまま乗り捨てた機体は、残ったスロットルで宙に浮き続けてしまう。推力を抜いて落とす。
+        if (this.vtolProgress > 0.0F && this.getAviator() == null && !this.isBot() && !this.isUnmanned()) {
+            this.setThrottle(this.throttle - definition.engine().throttleRate());
+        }
+
         // ゲートはレバー移動より先に処理する。ゲートはレバーの脇ではなくレバーの可動域の中にあるからだ。
         // スロットルを引いたとき最初に起きるのはアフターバーナーからの離脱であり、そのtickではそれだけが起きる。
         // tickAfterburner 参照。
@@ -5330,16 +5333,6 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * ので、詰まった直後には同じ tick に数十本が着き、その1本1本がちがう位置からちがう回廊を要求する。
      * 回廊が答えるべき問いは1tick に1つなので、最初の1本に答えて残りは断る。
      */
-    /** 先読みが前回頼んだ chunk。{@code AircraftChunkLoader} 専用。 */
-    AircraftChunkLoader.Tiers getPrefetched() {
-        return this.prefetched;
-    }
-
-    /** 先読みが今回頼んだ chunk を覚える。 */
-    void setPrefetched(AircraftChunkLoader.Tiers asked) {
-        this.prefetched = asked;
-    }
-
     boolean claimCorridorTick() {
         long now = this.level().getGameTime();
 
@@ -6250,6 +6243,11 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     /** バーナーのノズル。機体座標系（+x が右）。バーナーの無い機体は空。プルームはレンダラーが描く（{@code AfterburnerPlume}）。 */
     public List<Vec3> getAfterburnerNozzles() {
         return this.getStats().engine().afterburner().map(this::nozzles).orElse(List.of());
+    }
+
+    /** 陽炎を出す排気口。バーナー持ちはノズル、他は {@code engine.exhaust}。 */
+    public List<Vec3> getExhaustNozzles() {
+        return this.getStats().engine().afterburner().map(this::nozzles).orElse(this.getStats().engine().exhaust());
     }
 
     /**

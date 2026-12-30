@@ -1,9 +1,15 @@
 package com.ashvehicles.client.screen;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
+import java.util.TreeMap;
+import net.minecraft.util.FormattedCharSequence;
 
 import com.ashvehicles.crafting.MaterialPool;
+import com.ashvehicles.crafting.TechNode;
 import com.ashvehicles.crafting.VehicleWorkbenchRecipe;
 import com.ashvehicles.crafting.WorkbenchTab;
 import com.ashvehicles.menu.VehicleWorkbenchMenu;
@@ -32,7 +38,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
  * （{@link VehicleWorkbenchMenu#indices}）で、タブの中の何行目かではない。
  */
 public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkbenchMenu> {
-    private static final int WIDTH = 264;
+    private static final int WIDTH = 420;
     private static final int HEIGHT = 242;
 
     /** 黒。外枠と、その内側に沈めた面。 */
@@ -59,18 +65,34 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
     private static final int TAB_ROW_W = WIDTH - LIST_X * 2;
 
     private static final int LIST_Y = TAB_Y + TAB_H + 2;
-    private static final int LIST_W = 104;
+    private static final int LIST_W = 228;
     private static final int ROW_H = 18;
-    private static final int ROWS = 6;
+    private static final int ROWS = 11;
     private static final int LIST_H = ROWS * ROW_H;
 
     private static final int BAR_X = LIST_X + LIST_W;
     private static final int BAR_W = 8;
 
-    private static final int DETAIL_X = 126;
+    private static final int DETAIL_X = 248;
     private static final int DETAIL_Y = LIST_Y;
-    private static final int DETAIL_W = 130;
-    private static final int DETAIL_H = LIST_H;
+    private static final int DETAIL_W = 164;
+    private static final int DETAIL_H = 108;
+
+    /* 技術ツリー(機体と車両のタブ)。一覧の場所に、国のボタン・時代の見出し・格子の順で置く */
+    private static final int TREE_W = LIST_W + BAR_W;
+    private static final int NATION_H = 13;
+    private static final int ERA_H = 11;
+    private static final int TREE_Y = LIST_Y + NATION_H + ERA_H;
+    private static final int TREE_H = LIST_H - NATION_H - ERA_H;
+    private static final int ROLE_W = 44;
+    private static final int CELL = 24;
+    private static final int NODE = 20;
+    private static final int PAD = 3;
+    private static final int LINE = 0xFF3A4A28;
+    /* 大戦・冷戦前期・冷戦後期・現代・次世代(アルファは使う所で足す) */
+    private static final int[] ERA_COLORS = {0x8A6A3A, 0x4F6E8A, 0x5E7A36, 0x2E807A, 0x76579C};
+    private static final int ERAS = 5;
+    private static final List<String> NATIONS = List.of("us", "ru", "de", "eu", "jp", "cn", "fiction");
 
     private static final int PREVIEW = 48;
     private static final int PREVIEW_X = DETAIL_X + (DETAIL_W - PREVIEW) / 2;
@@ -105,6 +127,15 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
     private int[] shown = new int[0];
 
     private boolean draggingBar;
+
+    private int nation;
+    private double panX;
+    private double panY;
+    private boolean draggingTree;
+    /* 開いている国の、shown の中の位置と格子上の座標({位置, x, y}) */
+    private final List<int[]> nodes = new ArrayList<>();
+    private final int[] eraLeft = new int[ERAS + 2];
+    private int treeHeight;
 
     /** 一覧全体の番号で引く、今の持ち物で作れるか。毎フレームではなく毎ティック数え直す。 */
     private boolean[] affordable = new boolean[0];
@@ -155,6 +186,275 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
         this.shown = this.tabs.isEmpty() ? new int[0] : this.byTab[index];
         this.selected = Mth.clamp(this.selected, 0, Math.max(this.shown.length - 1, 0));
         this.scroll = Mth.clamp(this.scroll, 0, maxScroll());
+        layoutTree();
+    }
+
+    private boolean treeOpen() {
+        return !this.tabs.isEmpty() && this.tabs.get(this.tab) == WorkbenchTab.VEHICLE;
+    }
+
+    private TechNode node(int position) {
+        return this.menu.recipes().get(this.shown[position]).value().tree();
+    }
+
+    /**
+     * 列は時代、行は鎖。同じ行に同じ時代が2機あれば横へ並べるので、時代の幅はいちばん多い行で決まる。
+     * 国の無いレシピ(パックの追加機など)は最初の国の下の段に並べる。
+     */
+    private void layoutTree() {
+        this.nodes.clear();
+        if (!treeOpen()) {
+            return;
+        }
+        String open = NATIONS.get(this.nation);
+        TreeMap<Integer, List<Integer>> rows = new TreeMap<>();
+        for (int i = 0; i < this.shown.length; i++) {
+            TechNode node = node(i);
+            boolean loose = node.nation().isEmpty();
+            if (node.nation().equals(open) || loose && this.nation == 0) {
+                rows.computeIfAbsent(loose ? Integer.MAX_VALUE : node.row(), key -> new ArrayList<>()).add(i);
+            }
+        }
+        int[] width = new int[ERAS + 1];
+        for (List<Integer> row : rows.values()) {
+            int[] count = new int[ERAS + 1];
+            for (int i : row) {
+                int era = Mth.clamp(node(i).rank(), 1, ERAS);
+                width[era] = Math.max(width[era], ++count[era]);
+            }
+        }
+        for (int era = 1; era <= ERAS; era++) {
+            this.eraLeft[era + 1] = this.eraLeft[era] + width[era] * CELL;
+        }
+        int y = 0;
+        for (List<Integer> row : rows.values()) {
+            row.sort(Comparator.comparingInt((Integer i) -> node(i).rank())
+                    .thenComparingInt(i -> depth(this.shown[i])));
+            int[] count = new int[ERAS + 1];
+            for (int i : row) {
+                int era = Mth.clamp(node(i).rank(), 1, ERAS);
+                this.nodes.add(new int[] {i, this.eraLeft[era] + count[era]++ * CELL, y});
+            }
+            y += CELL;
+        }
+        this.treeHeight = y;
+        pan(0.0, 0.0);
+    }
+
+    private int depth(int index) {
+        int depth = 0;
+        for (int at = this.menu.parent(index); at >= 0 && depth < this.menu.recipes().size();
+                at = this.menu.parent(at)) {
+            depth++;
+        }
+        return depth;
+    }
+
+    private void pan(double dx, double dy) {
+        this.panX = Mth.clamp(this.panX + dx, 0, Math.max(0, this.eraLeft[ERAS + 1] + PAD - (TREE_W - ROLE_W)));
+        this.panY = Mth.clamp(this.panY + dy, 0, Math.max(0, this.treeHeight + PAD - TREE_H));
+    }
+
+    private boolean overTree(double mouseX, double mouseY) {
+        int x = this.leftPos + LIST_X;
+        int y = this.topPos + TREE_Y;
+        return mouseX >= x && mouseX < x + TREE_W && mouseY >= y && mouseY < y + TREE_H;
+    }
+
+    /** マウスの下の機体の nodes 上の番号。無ければ null。 */
+    private int[] nodeAt(double mouseX, double mouseY) {
+        if (!treeOpen() || !overTree(mouseX, mouseY) || mouseX < this.leftPos + LIST_X + ROLE_W) {
+            return null;
+        }
+        double x = mouseX - (this.leftPos + LIST_X + ROLE_W + PAD) + (int) this.panX;
+        double y = mouseY - (this.topPos + TREE_Y + PAD) + (int) this.panY;
+        for (int[] node : this.nodes) {
+            if (x >= node[1] && x < node[1] + NODE && y >= node[2] && y < node[2] + NODE) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    private void renderTree(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
+        int x = left + LIST_X;
+        int y = top + LIST_Y;
+        graphics.fill(x, y, x + TREE_W, y + LIST_H, WELL);
+        renderNations(graphics, x, y, mouseX, mouseY);
+
+        int gridLeft = x + ROLE_W;
+        int gridTop = top + TREE_Y;
+        int bottom = gridTop + TREE_H;
+        int offsetX = gridLeft + PAD - (int) this.panX;
+        int offsetY = gridTop + PAD - (int) this.panY;
+
+        // 時代の帯。見出しは色の下線、列はうっすら同じ色
+        graphics.enableScissor(gridLeft, y + NATION_H, x + TREE_W, bottom);
+        for (int era = 1; era <= ERAS; era++) {
+            int from = offsetX + this.eraLeft[era] - PAD;
+            int to = offsetX + this.eraLeft[era + 1] - PAD;
+            if (to <= from) {
+                continue;
+            }
+            int color = ERA_COLORS[era - 1];
+            graphics.fill(from, y + NATION_H, to - 1, gridTop - 1, 0x50000000 | color);
+            graphics.fill(from, gridTop - 1, to - 1, gridTop, 0xFF000000 | color);
+            graphics.fill(from, gridTop, to - 1, bottom, 0x14000000 | color);
+            String text = this.font.plainSubstrByWidth(
+                    Component.translatable("gui.ashvehicles.tree.era." + era).getString(), to - from - 2);
+            graphics.drawString(this.font, text, from + (to - from - this.font.width(text)) / 2, y + NATION_H + 1,
+                    TEXT, false);
+        }
+        graphics.disableScissor();
+
+        // 役割の欄と、行の縞
+        graphics.enableScissor(x, gridTop, x + TREE_W, bottom);
+        graphics.fill(x, gridTop, gridLeft - 1, bottom, SLOT);
+        int row = -1;
+        int lane = 0;
+        for (int[] node : this.nodes) {
+            if (node[2] == row) {
+                continue;
+            }
+            row = node[2];
+            int laneTop = gridTop + row - (int) this.panY;
+            if (lane++ % 2 == 0) {
+                graphics.fill(gridLeft, laneTop, x + TREE_W, laneTop + CELL, 0x10FFFFFF);
+            }
+            String role = node(node[0]).role();
+            if (!role.isEmpty()) {
+                graphics.fill(x, laneTop + 3, x + 2, laneTop + CELL - 3, ACCENT_DIM);
+                Component label = Component.translatable("gui.ashvehicles.tree.role." + role);
+                graphics.drawString(this.font, this.font.plainSubstrByWidth(label.getString(), ROLE_W - 6),
+                        x + 5, laneTop + (CELL - 8) / 2, TEXT, false);
+            }
+        }
+        graphics.disableScissor();
+
+        graphics.enableScissor(gridLeft, gridTop, x + TREE_W, bottom);
+        // 選んでいる機体までの道筋は明るくする。最後に引くので他の線に隠れない
+        Set<Integer> path = new HashSet<>();
+        for (int at = chosen(); at >= 0 && path.add(at); at = this.menu.parent(at)) {
+        }
+        for (boolean onPath : new boolean[] {false, true}) {
+            for (int[] node : this.nodes) {
+                int index = this.shown[node[0]];
+                int parent = this.menu.parent(index);
+                if (path.contains(index) != onPath) {
+                    continue;
+                }
+                for (int[] from : this.nodes) {
+                    if (this.shown[from[0]] != parent) {
+                        continue;
+                    }
+                    int color = onPath ? TEXT : this.menu.built(parent) ? ACCENT : LINE;
+                    link(graphics, offsetX + from[1], offsetY + from[2], offsetX + node[1], offsetY + node[2], color);
+                }
+            }
+        }
+        int[] hovered = nodeAt(mouseX, mouseY);
+        // 作れる機体の枠はゆっくり明滅する
+        int pulse = 0x70 + (int) (0x8F * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 250.0)));
+        for (int[] node : this.nodes) {
+            int index = this.shown[node[0]];
+            int nodeX = offsetX + node[1];
+            int nodeY = offsetY + node[2];
+            boolean unlocked = this.menu.unlocked(index);
+            boolean built = this.menu.built(index);
+            boolean ready = unlocked && this.affordable[index];
+            graphics.fill(nodeX, nodeY, nodeX + NODE, nodeY + NODE,
+                    built ? 0xFF2F4314 : unlocked ? 0xFF222B1A : 0xFF11130F);
+            graphics.renderItem(this.menu.recipes().get(index).value().result(), nodeX + 2, nodeY + 2);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0.0F, 0.0F, 200.0F);
+            if (!unlocked) {
+                graphics.fill(nodeX, nodeY, nodeX + NODE, nodeY + NODE, 0xA0080A07);
+                padlock(graphics, nodeX + NODE - 7, nodeY + NODE - 8);
+            } else if (built) {
+                check(graphics, nodeX + NODE - 7, nodeY + NODE - 6);
+            }
+            if (hovered == node) {
+                graphics.fill(nodeX, nodeY, nodeX + NODE, nodeY + NODE, 0x30FFFFFF);
+            }
+            graphics.pose().popPose();
+            int edge = ready ? pulse << 24 | ACCENT & 0xFFFFFF : built ? ACCENT : unlocked ? ACCENT_DIM : EDGE;
+            outline(graphics, nodeX - 1, nodeY - 1, nodeX + NODE + 1, nodeY + NODE + 1, edge);
+            if (node[0] == this.selected) {
+                outline(graphics, nodeX - 2, nodeY - 2, nodeX + NODE + 2, nodeY + NODE + 2, TEXT);
+            }
+        }
+        graphics.disableScissor();
+
+        // はみ出している向きにだけ細いつまみ
+        thumb(graphics, gridLeft, bottom - 2, TREE_W - ROLE_W, this.panX, this.eraLeft[ERAS + 1] + PAD, false);
+        thumb(graphics, x + TREE_W - 2, gridTop, TREE_H, this.panY, this.treeHeight + PAD, true);
+    }
+
+    /** 国のボタン。下の細い棒は、その国でもう作った割合。 */
+    private void renderNations(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
+        for (int i = 0; i < NATIONS.size(); i++) {
+            int from = x + TREE_W * i / NATIONS.size();
+            int to = x + TREE_W * (i + 1) / NATIONS.size() - 1;
+            boolean open = i == this.nation;
+            boolean over = mouseX >= from && mouseX < to && mouseY >= y && mouseY < y + NATION_H;
+            graphics.fill(from, y, to, y + NATION_H - 1, open ? ACCENT_DIM : over ? 0xFF263019 : SLOT);
+            int total = 0;
+            int done = 0;
+            for (int index : this.shown) {
+                if (this.menu.recipes().get(index).value().tree().nation().equals(NATIONS.get(i))) {
+                    total++;
+                    done += this.menu.built(index) ? 1 : 0;
+                }
+            }
+            if (total > 0) {
+                graphics.fill(from, y + NATION_H - 2, from + (to - from) * done / total, y + NATION_H - 1, ACCENT);
+            }
+            String label = this.font.plainSubstrByWidth(
+                    Component.translatable("gui.ashvehicles.tree.nation." + NATIONS.get(i)).getString(), to - from);
+            graphics.drawString(this.font, label, from + (to - from - this.font.width(label)) / 2, y + 2,
+                    open ? TEXT : TEXT_DIM, open);
+        }
+    }
+
+    /** 親の右から子の左へ、直角に折れる2px の線。同じ列どうしは縦につなぐ。 */
+    private void link(GuiGraphics graphics, int fromX, int fromY, int toX, int toY, int color) {
+        int half = NODE / 2;
+        int gap = (CELL - NODE) / 2;
+        int startY = fromY + half - 1;
+        int endY = toY + half - 1;
+        // 折れる場所は子のすぐ左の隙間。親が真上なら、子の中心をまっすぐ下りる
+        int bend = toX > fromX ? toX - gap - 1 : toX + half - 1;
+        graphics.fill(Math.min(fromX + half, bend), startY, Math.max(fromX + half, bend) + 2, startY + 2, color);
+        graphics.fill(bend, Math.min(startY, endY), bend + 2, Math.max(startY, endY) + 2, color);
+        graphics.fill(Math.min(bend, toX), endY, Math.max(bend, toX) + 2, endY + 2, color);
+    }
+
+    private void padlock(GuiGraphics graphics, int x, int y) {
+        graphics.fill(x + 1, y, x + 5, y + 1, TEXT_DIM);
+        graphics.fill(x + 1, y + 1, x + 2, y + 3, TEXT_DIM);
+        graphics.fill(x + 4, y + 1, x + 5, y + 3, TEXT_DIM);
+        graphics.fill(x, y + 3, x + 6, y + 7, TEXT_DIM);
+        graphics.fill(x + 2, y + 4, x + 4, y + 6, FRAME);
+    }
+
+    private void check(GuiGraphics graphics, int x, int y) {
+        int[][] dots = {{0, 2}, {1, 3}, {2, 4}, {3, 3}, {4, 2}, {5, 1}, {6, 0}};
+        for (int[] dot : dots) {
+            graphics.fill(x + dot[0], y + dot[1], x + dot[0] + 1, y + dot[1] + 2, ACCENT);
+        }
+    }
+
+    private void thumb(GuiGraphics graphics, int x, int y, int view, double pan, int content, boolean vertical) {
+        if (content <= view) {
+            return;
+        }
+        int size = Math.max(12, view * view / content);
+        int at = (int) ((view - size) * Math.min(1.0, pan / (content - view)));
+        if (vertical) {
+            graphics.fill(x, y + at, x + 2, y + at + size, ACCENT);
+        } else {
+            graphics.fill(x + at, y, x + at + size, y + 2, ACCENT);
+        }
     }
 
     @Override
@@ -239,7 +539,17 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        if (!renderMaterialTooltip(graphics, mouseX, mouseY)) {
+        int[] hovered = nodeAt(mouseX, mouseY);
+        if (hovered != null) {
+            int index = this.shown[hovered[0]];
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            lines.add(this.menu.recipes().get(index).value().result().getHoverName().getVisualOrderText());
+            if (!this.menu.unlocked(index)) {
+                lines.add(requirement(index).copy().withStyle(style -> style.withColor(0xD9553B))
+                        .getVisualOrderText());
+            }
+            graphics.renderTooltip(this.font, lines, mouseX, mouseY);
+        } else if (!renderMaterialTooltip(graphics, mouseX, mouseY)) {
             renderTooltip(graphics, mouseX, mouseY);
         }
     }
@@ -254,7 +564,11 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
         graphics.fill(left + LIST_X, top + 15, left + WIDTH - LIST_X, top + 16, ACCENT_DIM);
 
         renderTabs(graphics, left, top, mouseX, mouseY);
-        renderList(graphics, left, top, mouseX, mouseY);
+        if (treeOpen()) {
+            renderTree(graphics, left, top, mouseX, mouseY);
+        } else {
+            renderList(graphics, left, top, mouseX, mouseY);
+        }
         renderDetail(graphics, left, top, mouseX, mouseY);
         renderInventory(graphics, left, top);
     }
@@ -433,12 +747,19 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
         graphics.fill(x, y, x + BUTTON_W, y + BUTTON_H, can ? (over ? ACCENT : ACCENT_DIM) : SLOT);
         outline(graphics, x, y, x + BUTTON_W, y + BUTTON_H, can ? ACCENT : EDGE);
 
-        Component label = Component.translatable(can
-                ? "gui.ashvehicles.workbench.craft"
-                : "gui.ashvehicles.workbench.missing");
+        Component label = chosen() >= 0 && !this.menu.unlocked(chosen())
+                ? requirement(chosen())
+                : Component.translatable(can
+                        ? "gui.ashvehicles.workbench.craft"
+                        : "gui.ashvehicles.workbench.missing");
         int color = can ? (over ? FRAME : TEXT) : TEXT_DIM;
 
         graphics.drawCenteredString(this.font, label, x + BUTTON_W / 2, y + (BUTTON_H - 8) / 2, color);
+    }
+
+    private Component requirement(int index) {
+        return Component.translatable("gui.ashvehicles.workbench.requires",
+                this.menu.recipes().get(this.menu.parent(index)).value().result().getHoverName());
     }
 
     private void renderInventory(GuiGraphics graphics, int left, int top) {
@@ -542,8 +863,32 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
 
         int listX = this.leftPos + LIST_X;
         int listY = this.topPos + LIST_Y;
+        if (treeOpen()) {
+            if (mouseX >= listX && mouseX < listX + TREE_W && mouseY >= listY && mouseY < listY + NATION_H) {
+                this.nation = Mth.clamp((int) ((mouseX - listX) * NATIONS.size() / TREE_W), 0, NATIONS.size() - 1);
+                this.panX = 0;
+                this.panY = 0;
+                layoutTree();
+                if (!this.nodes.isEmpty()) {
+                    this.selected = this.nodes.get(0)[0];
+                    refresh();
+                }
+                click(1.2F);
+                return true;
+            }
+            if (overTree(mouseX, mouseY)) {
+                int[] node = nodeAt(mouseX, mouseY);
+                if (node != null) {
+                    this.selected = node[0];
+                    refresh();
+                    click(1.0F);
+                }
+                this.draggingTree = true;
+                return true;
+            }
+        }
 
-        if (mouseX >= listX && mouseX < listX + LIST_W && mouseY >= listY && mouseY < listY + LIST_H) {
+        if (!treeOpen() && mouseX >= listX && mouseX < listX + LIST_W && mouseY >= listY && mouseY < listY + LIST_H) {
             int line = this.scroll + (int) ((mouseY - listY) / ROW_H);
 
             if (line < this.shown.length) {
@@ -558,7 +903,7 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
 
         int barX = this.leftPos + BAR_X;
 
-        if (mouseX >= barX && mouseX < barX + BAR_W && mouseY >= listY && mouseY < listY + LIST_H) {
+        if (!treeOpen() && mouseX >= barX && mouseX < barX + BAR_W && mouseY >= listY && mouseY < listY + LIST_H) {
             this.draggingBar = true;
 
             dragTo(mouseY);
@@ -599,6 +944,10 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (this.draggingTree) {
+            pan(-dragX, -dragY);
+            return true;
+        }
         if (this.draggingBar) {
             dragTo(mouseY);
 
@@ -611,6 +960,7 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         this.draggingBar = false;
+        this.draggingTree = false;
 
         return super.mouseReleased(mouseX, mouseY, button);
     }
@@ -623,6 +973,12 @@ public class VehicleWorkbenchScreen extends AbstractContainerScreen<VehicleWorkb
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (treeOpen()) {
+            // Shift を押している間の縦ホイールは横へ
+            boolean sideways = hasShiftDown();
+            pan(-(scrollX + (sideways ? scrollY : 0)) * CELL, sideways ? 0 : -scrollY * CELL);
+            return true;
+        }
         this.scroll = Mth.clamp(this.scroll - (int) Math.signum(scrollY), 0, maxScroll());
 
         return true;

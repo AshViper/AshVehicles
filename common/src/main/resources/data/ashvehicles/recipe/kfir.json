@@ -4,7 +4,7 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 7
+      "count": 10
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -22,5 +22,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:kfir"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "fighter",
+    "row": 27,
+    "rank": 3,
+    "requires": "ashvehicles:spitfire"
   }
 }

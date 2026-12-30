@@ -2113,6 +2113,7 @@
     }
   },
   "engine": {
+    "exhaust": [[4.0, 3.9, -4.5], [-4.0, 3.9, -4.5]],
     "max_thrust": 0.0105,
     "throttle_rate": 0.006,
     "spool_rate": 0.04,

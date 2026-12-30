@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 6
+      "count": 8
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:jas_39"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "fighter",
+    "row": 28,
+    "rank": 3,
+    "requires": "ashvehicles:spitfire"
   }
 }

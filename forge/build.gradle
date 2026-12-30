@@ -43,6 +43,10 @@ repositories {
         url = 'https://maven.blamejared.com/'
         content { includeGroup('mezz.jei') }
     }
+    maven {
+        url = file('run/superchunk')
+        content { includeGroup('local.superchunk') }
+    }
 }
 
 dependencies {
@@ -51,6 +55,11 @@ dependencies {
     modCompileOnly 'maven.modrinth:distanthorizons:3.2.0-b-1.20.1'
     modCompileOnly 'mezz.jei:jei-1.20.1-common-api:15.75.0.244'
     modCompileOnly 'mezz.jei:jei-1.20.1-forge-api:15.75.0.244'
+    // SuperChunk for the dev runs only; the mod does not depend on it. The release jar only loads from a
+    // mods folder and is not remapped, so this is META-INF/jarjar/superchunk-core.jar taken out of it.
+    if (file('run/superchunk').exists()) {
+        modRuntimeOnly 'local.superchunk:superchunk-core:0.7.0'
+    }
     // Shader check: ORG_GRADLE_PROJECT_shaderTest=1 adds Oculus to the dev client.
     if (project.hasProperty('shaderTest')) {
         modRuntimeOnly 'maven.modrinth:oculus:1.20.1-1.8.0'
@@ -113,7 +122,7 @@ tasks.named('processResources') {
             details.filter { String line -> line.replace('"minecraft:short_grass"', '"minecraft:grass"') }
         }
         if (details.path ==~ 'data/[^/]+/recipes/.*') {
-            details.filter { String line -> line.replace('"id":', '"item":').replace('"c:obsidians"', '"forge:obsidian"') }
+            details.filter { String line -> line.replace('"id":', '"item":').replace('"c:', '"forge:') }
         }
     }
     includeEmptyDirs = false

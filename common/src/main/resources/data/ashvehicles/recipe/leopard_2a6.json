@@ -4,19 +4,19 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:armor_plate",
-      "count": 6
+      "count": 10
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 5
+      "count": 9
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:engine",
@@ -26,5 +26,12 @@
   "result": {
     "count": 1,
     "id": "ashvehicles:leopard_2a6"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "armor",
+    "row": 24,
+    "rank": 4,
+    "requires": "ashvehicles:leopard_2a4"
   }
 }

@@ -4,11 +4,11 @@
   "materials": [
     {
       "item": "ashvehicles:steel_plate",
-      "count": 7
+      "count": 14
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:jet_engine",
@@ -16,11 +16,18 @@
     },
     {
       "item": "ashvehicles:avionics",
-      "count": 3
+      "count": 6
     }
   ],
   "result": {
     "count": 1,
     "id": "ashvehicles:sr_72"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "recon",
+    "row": 7,
+    "rank": 5,
+    "requires": "ashvehicles:x_47b"
   }
 }

@@ -36,13 +36,15 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     private final String group;
     private final WorkbenchTab tab;
+    private final TechNode tree;
     private final List<SizedIngredient> materials;
     private final ItemStack result;
 
-    public VehicleWorkbenchRecipe(String group, WorkbenchTab tab, List<SizedIngredient> materials,
+    public VehicleWorkbenchRecipe(String group, WorkbenchTab tab, TechNode tree, List<SizedIngredient> materials,
             ItemStack result) {
         this.group = group;
         this.tab = tab;
+        this.tree = tree;
         this.materials = List.copyOf(materials);
         this.result = result;
     }
@@ -63,6 +65,10 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     }
 
     /** どの棚に載るか。画面のタブはこれで分ける。 */
+    public TechNode tree() {
+        return this.tree;
+    }
+
     public WorkbenchTab tab() {
         return this.tab;
     }
@@ -128,6 +134,8 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
                                 Codec.STRING.optionalFieldOf("group", "").forGetter(recipe -> recipe.group),
                                 WorkbenchTab.CODEC.optionalFieldOf("tab", WorkbenchTab.VEHICLE)
                                         .forGetter(recipe -> recipe.tab),
+                                TechNode.CODEC.optionalFieldOf("tree", TechNode.NONE)
+                                        .forGetter(recipe -> recipe.tree),
                                 SizedIngredient.FLAT_CODEC.listOf().fieldOf("materials")
                                         .forGetter(recipe -> recipe.materials),
                                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result))
@@ -137,6 +145,7 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
                 StreamCodec.composite(
                         ByteBufCodecs.STRING_UTF8, recipe -> recipe.group,
                         WorkbenchTab.STREAM_CODEC, recipe -> recipe.tab,
+                        ByteBufCodecs.fromCodec(TechNode.CODEC), recipe -> recipe.tree,
                         SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), recipe -> recipe.materials,
                         ItemStack.STREAM_CODEC, recipe -> recipe.result,
                         VehicleWorkbenchRecipe::new);

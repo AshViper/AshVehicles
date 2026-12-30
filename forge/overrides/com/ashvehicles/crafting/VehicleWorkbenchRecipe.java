@@ -26,14 +26,16 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     private final ResourceLocation id;
     private final String group;
     private final WorkbenchTab tab;
+    private final TechNode tree;
     private final List<SizedIngredient> materials;
     private final ItemStack result;
 
-    public VehicleWorkbenchRecipe(ResourceLocation id, String group, WorkbenchTab tab,
+    public VehicleWorkbenchRecipe(ResourceLocation id, String group, WorkbenchTab tab, TechNode tree,
             List<SizedIngredient> materials, ItemStack result) {
         this.id = id;
         this.group = group;
         this.tab = tab;
+        this.tree = tree;
         this.materials = List.copyOf(materials);
         this.result = result;
     }
@@ -59,6 +61,10 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
     }
 
     /** どの棚に載るか。画面のタブはこれで分ける。 */
+    public TechNode tree() {
+        return this.tree;
+    }
+
     public WorkbenchTab tab() {
         return this.tab;
     }
@@ -129,6 +135,8 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
 
             String tab = GsonHelper.getAsString(json, "tab", WorkbenchTab.VEHICLE.getSerializedName());
             return new VehicleWorkbenchRecipe(id, GsonHelper.getAsString(json, "group", ""), WorkbenchTab.byName(tab),
+                    json.has("tree") ? TechNode.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json.get("tree"))
+                            .result().orElseThrow() : TechNode.NONE,
                     materials, ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result")));
         }
 
@@ -136,14 +144,20 @@ public class VehicleWorkbenchRecipe implements Recipe<MaterialPool> {
         public VehicleWorkbenchRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
             String group = buf.readUtf();
             WorkbenchTab tab = WorkbenchTab.byName(buf.readUtf());
+            TechNode tree = new TechNode(buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readUtf());
             List<SizedIngredient> materials = buf.readList(SizedIngredient::fromNetwork);
-            return new VehicleWorkbenchRecipe(id, group, tab, materials, buf.readItem());
+            return new VehicleWorkbenchRecipe(id, group, tab, tree, materials, buf.readItem());
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf buf, VehicleWorkbenchRecipe recipe) {
             buf.writeUtf(recipe.group);
             buf.writeUtf(recipe.tab.getSerializedName());
+            buf.writeUtf(recipe.tree.nation());
+            buf.writeUtf(recipe.tree.role());
+            buf.writeVarInt(recipe.tree.row());
+            buf.writeVarInt(recipe.tree.rank());
+            buf.writeUtf(recipe.tree.requires());
             buf.writeCollection(recipe.materials, (out, material) -> material.toNetwork(out));
             buf.writeItem(recipe.result);
         }
