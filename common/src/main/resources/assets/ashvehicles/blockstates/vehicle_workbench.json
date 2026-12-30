@@ -1,7 +1,28 @@
 {
   "variants": {
-    "": {
+    "facing=north,part=main": {
       "model": "ashvehicles:block/vehicle_workbench"
+    },
+    "facing=east,part=main": {
+      "model": "ashvehicles:block/vehicle_workbench",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "ashvehicles:block/vehicle_workbench",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "ashvehicles:block/vehicle_workbench",
+      "y": 270
+    },
+    "part=side": {
+      "model": "ashvehicles:block/vehicle_workbench_part"
+    },
+    "part=main_top": {
+      "model": "ashvehicles:block/vehicle_workbench_part"
+    },
+    "part=side_top": {
+      "model": "ashvehicles:block/vehicle_workbench_part"
     }
   }
 }

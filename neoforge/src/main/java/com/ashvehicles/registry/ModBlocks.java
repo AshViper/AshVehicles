@@ -8,6 +8,7 @@ import com.ashvehicles.block.VehicleWorkbenchBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,7 +21,7 @@ public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(AshVehicles.MODID);
 
     /**
-     * 車両工廠。鉄の卓なので石のツルハシ以上で掘れ、素手では落ちない。
+     * 車両工廠。石のツルハシ以上で掘れ、素手では落ちない。4マスで1台なのでピストンでは動かない。
      */
     public static final DeferredBlock<VehicleWorkbenchBlock> VEHICLE_WORKBENCH = BLOCKS.registerBlock(
             "vehicle_workbench",
@@ -28,7 +29,9 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(3.5F, 6.0F)
-                    .sound(SoundType.METAL)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
                     .requiresCorrectToolForDrops());
 
     /**
