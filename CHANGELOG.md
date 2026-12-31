@@ -4,7 +4,7 @@
 
 ### Added
 - Aegis destroyer DDG-125: bridge interior, VLS with the SM-2, CIWS and autocannon stations, wake foam, rudder steering with heel, navigation lights.
-- CVN-73 and Yamato (ships are still in development; only DDG-125 is listed).
+- CVN-73 and Yamato (ships are still in development; DDG-125, CVN-73 and Yamato are listed).
 - A-129, AMX, C.202, CR.42, G.55, G.91, M-346, MB-339 and SM.79.
 - Type 10, Type 90, Type 16, Type 87, M1A2, Gepard, KF41, OTOMATIC and further tanks and other ground vehicles.
 - More weapons.

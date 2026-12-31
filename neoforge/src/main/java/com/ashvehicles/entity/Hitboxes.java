@@ -166,7 +166,8 @@ public final class Hitboxes {
         // 車輪で触れるのであって、Minecraft の思う小屋で触れるのではない。それ以外の物は自分の箱そのもの
         // で、プレイヤーにとってはそれが真値。
         List<Hitbox> mine = own(mover);
-        AABB area = (mine.isEmpty() ? box : union(mine)).expandTowards(wanted);
+        // 航空機の車輪は当たり箱より下にあるので、探す範囲には素の直方体も入れる。
+        AABB area = (mine.isEmpty() ? box : union(mine).minmax(box)).expandTowards(wanted);
         List<Hitbox> theirs = near(mover, area);
 
         if (theirs.isEmpty()) {
