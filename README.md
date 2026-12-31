@@ -1,27 +1,31 @@
 # AshVehicles
 
-Minecraft の車両・航空機 MOD です。1 つの jar が **Forge 1.20.1** と **NeoForge 1.21.1** の両方に対応します。
+Minecraft の車両・航空機 MOD です。1 つの jar が **Forge 1.20.1**、**NeoForge 1.21.1**、**NeoForge 26.1** に対応します。現在のバージョンは 1.0.5 です。
 
-- 航空機・車両（艦は開発中）、兵装、弾種、レーダー、MFD/HUD
+- 航空機 78 機、車両 50 両、兵装 111 種、弾種 12 種（定義ファイルの数）
+- 艦は開発中。現在遊べるのはイージス艦 DDG-125（艦橋、VLS と SM-2、CIWS と機関砲の砲手席、舵と傾き、白波、航海灯）
+- レーダー、MFD/HUD、技術ツリー付きの作業台
 - チームデスマッチ（`/tdm`）と戦闘 AI（`/tdm ai`）
 - 機体や兵装は定義ファイル（JSON）で追加でき、コンテンツパックにも対応
 
 ## 遊ぶ（jar を入れて起動する）
 
-| | Forge 版 | NeoForge 版 |
-|---|---|---|
-| Minecraft | 1.20.1 | 1.21.1 |
-| ローダー | Forge 47 以上 | NeoForge 21.1.250 以上 |
-| Java | 17 | 21 |
-| 必須 MOD | GeckoLib (Forge) 4.8 以上 | GeckoLib (NeoForge) 4.9.2 以上 |
+| | Forge 版 | NeoForge 版 | NeoForge 26.1 版 |
+|---|---|---|---|
+| Minecraft | 1.20.1 | 1.21.1 | 26.1.2 |
+| ローダー | Forge 47 以上 | NeoForge 21.1.250 以上 | NeoForge 26.1.2.130 以上 |
+| Java | 17 | 21 | 25 |
+| 必須 MOD | GeckoLib (Forge) 4.4.6 以上 | GeckoLib (NeoForge) 4.9.2 以上 | GeckoLib (NeoForge) 5.5.3 以上 |
 
 JEI と Distant Horizons は任意です。
 
 1. 対象のローダーをインストールする。
-2. `ashvehicles-1.0.1.jar` と、そのローダー用の GeckoLib を `mods/` に入れる。
+2. `ashvehicles-1.0.5.jar` と、そのローダー用の GeckoLib を `mods/` に入れる。
 3. ゲームを起動する。サーバーで遊ぶ場合は、サーバーとクライアントの両方に同じものを入れる。
 
 > Forge 1.20.1 版は移植中です。描画・キー操作・射撃は開発環境で確認済みですが、マウス操作・GUI・音・ミサイル/爆弾・マルチプレイは未確認です。
+>
+> NeoForge 26.1 版は主要機能のみの移植です。遠景の機体は簡易表示で、体積の煙などはありません。
 
 ## 開発環境で起動する
 
@@ -48,7 +52,7 @@ JDK 21 が必要です（Forge 版用の Java 17 は Gradle が自動で取得�
 gradlew build
 ```
 
-`build/libs/ashvehicles-1.0.1.jar` が両対応版です（同じ場所の `-forge-` / `-neoforge-` 付きは結合前のもの）。
+`build/libs/ashvehicles-1.0.5.jar` が全版対応の jar です。
 
 IntelliJ IDEA では、プロジェクトを開いて Gradle を読み込み、実行構成で Gradle タスク `merged` を実行しても作れます。
 
@@ -82,7 +86,8 @@ IntelliJ IDEA では、プロジェクトを開いて Gradle を読み込み、�
 | `common/` | 両ローダー共通のコード、アセット、定義ファイル |
 | `neoforge/` | NeoForge 1.21.1 版の本体 |
 | `forge/` | Forge 1.20.1 版（NeoForge のソースを `forge/rewrites.txt` で置換してビルド） |
-| `tool/` | 機体エディタ、定義・模型の生成スクリプト |
+| `neoforge26/` | NeoForge 26.1 版 |
+| `dev/tool/` | 機体エディタ、定義・模型の生成スクリプト |
 | `docs/` | [テクスチャの書き方](docs/texture-guide.md) |
 
 ## ライセンス
