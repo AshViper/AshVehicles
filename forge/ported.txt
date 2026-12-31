@@ -161,6 +161,7 @@ com/ashvehicles/client/item/VehicleItemRenderer.java
 com/ashvehicles/client/model/AircraftAnimations.java
 com/ashvehicles/client/model/AircraftModel.java
 com/ashvehicles/client/model/BakedGeometry.java
+com/ashvehicles/client/model/BoneMesh.java
 com/ashvehicles/client/model/FoldingWings.java
 com/ashvehicles/client/model/GroundVehicleModel.java
 com/ashvehicles/client/model/TrackBelt.java
@@ -194,6 +195,7 @@ com/ashvehicles/client/renderer/MountedStore.java
 com/ashvehicles/client/renderer/NavLights.java
 com/ashvehicles/client/renderer/ParachuteRenderer.java
 com/ashvehicles/client/renderer/RocketRenderer.java
+com/ashvehicles/client/renderer/ShipWake.java
 com/ashvehicles/client/renderer/SmokeCloud.java
 com/ashvehicles/client/renderer/SmokeVolume.java
 com/ashvehicles/client/renderer/TargetDroneRenderer.java
@@ -252,6 +254,7 @@ com/ashvehicles/data/Definitions.java
 com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
+com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/AircraftProfile.java
 com/ashvehicles/entity/BlockCrusher.java
 com/ashvehicles/entity/BulletEntity.java

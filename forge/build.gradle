@@ -51,7 +51,7 @@ repositories {
 
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    modImplementation 'software.bernie.geckolib:geckolib-forge-1.20.1:4.8.6'
+    modImplementation 'software.bernie.geckolib:geckolib-forge-1.20.1:4.4.6'
     modCompileOnly 'maven.modrinth:distanthorizons:3.2.0-b-1.20.1'
     modCompileOnly 'mezz.jei:jei-1.20.1-common-api:15.75.0.244'
     modCompileOnly 'mezz.jei:jei-1.20.1-forge-api:15.75.0.244'
@@ -82,9 +82,9 @@ def relocate = tasks.register('relocateSources', Sync) {
     def ported = file('ported.txt').readLines('UTF-8').findAll { it }
     // Shared mixins that Forge applies are the ones ashvehicles_forge.mixins.json names.
     def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/ashvehicles_forge.mixins.json'))
-    from(rootProject.file('neoforge/src/main/java')) {
-        include(((mixins.mixins ?: []) + (mixins.client ?: [])).collect { "com/ashvehicles/mixin/${it}.java".toString() })
-    }
+    def mixinFiles = ((mixins.mixins ?: []) + (mixins.client ?: [])).collect { "com/ashvehicles/mixin/${it}.java".toString() }
+    from('overrides') { include mixinFiles }
+    from(rootProject.file('neoforge/src/main/java')) { include mixinFiles }
     if (ported) {
         from('overrides') { include ported }
         from(rootProject.file('neoforge/src/main/java')) { include ported }

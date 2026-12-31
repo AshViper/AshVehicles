@@ -31,6 +31,7 @@
     "nation": "ru",
     "role": "armor",
     "row": 16,
-    "rank": 3
+    "rank": 3,
+    "requires": "ashvehicles:is_2"
   }
 }

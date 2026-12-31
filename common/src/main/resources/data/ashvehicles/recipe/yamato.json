@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 48
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:yamato"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "ship",
+    "row": 45,
+    "rank": 1
+  }
+}

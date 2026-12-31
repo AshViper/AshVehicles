@@ -2038,6 +2038,8 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         }
     }
 
+    private final CarrierDeck carrierDeck = new CarrierDeck();
+
     public float getThrottle() {
         return this.throttle;
     }
@@ -2806,6 +2808,9 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
                 this.lastSpin = this.turning.add(this.tipSpin);
                 this.tipSpin = Vec3.ZERO;
             }
+
+            // 空母のカタパルトと制動索は甲板に対する速度を決め直す。
+            this.setDeltaMovement(this.carrierDeck.apply(this, this.getDeltaMovement()));
 
             Vec3 impactVelocity = this.getDeltaMovement();
 
@@ -5227,11 +5232,12 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         BlockHitResult hit = WorldShape.clip(this.level(),
                 new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
 
-        if (hit.getType() == HitResult.Type.MISS) {
-            return Double.NaN;
-        }
+        double ground = hit.getType() == HitResult.Type.MISS ? Double.NaN : hit.getLocation().y;
+        double deck = Hitboxes.deckUnder(this, from, to);
 
-        double ground = hit.getLocation().y;
+        if (!Double.isNaN(deck)) {
+            ground = Double.isNaN(ground) ? deck : Math.max(ground, deck);
+        }
 
         return ground > this.getY() + this.getStats().landingGear().climbHeight() ? Double.NaN : ground;
     }

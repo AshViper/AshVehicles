@@ -2,6 +2,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.ashvehicles_forge.compat.net.ByteBufCodecs;
+import com.ashvehicles_forge.compat.net.PayloadRegistrar;
 import com.ashvehicles_forge.compat.net.RegistryFriendlyByteBuf;
 import com.ashvehicles_forge.compat.net.StreamCodec;
 import com.mojang.serialization.Codec;
@@ -36,6 +37,15 @@ public final class NetCheck {
         same(ByteBufCodecs.INT.map(String::valueOf, Integer::parseInt), "42");
         same(ByteBufCodecs.idMapper(i -> Thread.State.values()[i], Thread.State::ordinal), Thread.State.WAITING);
         same(ByteBufCodecs.fromCodec(Codec.STRING.listOf()), List.of("p", "q"));
+        byte[] big = new byte[3_000_000];
+        new java.util.Random(1).nextBytes(big);
+        java.io.ByteArrayOutputStream joined = new java.io.ByteArrayOutputStream();
+        PayloadRegistrar.split(big, 1_000_000).forEach(joined::writeBytes);
+
+        if (!java.util.Arrays.equals(big, PayloadRegistrar.inflate(joined.toByteArray()))) {
+            throw new AssertionError("split payload came back different");
+        }
+
         System.out.println("net stand-ins ok");
     }
 }

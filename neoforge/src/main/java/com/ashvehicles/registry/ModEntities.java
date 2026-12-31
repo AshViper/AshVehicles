@@ -140,7 +140,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<TargetDroneEntity>> TARGET_DRONE =
             ENTITY_TYPES.register("target_drone",
                     () -> EntityType.Builder.<TargetDroneEntity>of(TargetDroneEntity::new, MobCategory.MISC)
-                            .sized(2.2F, 1.0F)
+                            .sized(3.5F, 1.5F)
                             .clientTrackingRange(128)
                             .updateInterval(5)
                             .setShouldReceiveVelocityUpdates(false)

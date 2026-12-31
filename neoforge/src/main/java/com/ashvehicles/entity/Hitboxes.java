@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import com.ashvehicles.compat.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
@@ -173,7 +174,14 @@ public final class Hitboxes {
         }
 
         if (!mine.isEmpty()) {
-            return resolve(theirs, mine, wanted);
+            Vec3 allowed = resolve(theirs, mine, wanted);
+
+            // 航空機の車輪は箱に無い。素の直方体の底が車輪の位置なので、縦だけそれでも測る（甲板への着艦）。
+            if (mover instanceof AircraftEntity && allowed.y < 0.0) {
+                return new Vec3(allowed.x, along(theirs, box, allowed.y, 1), allowed.z);
+            }
+
+            return allowed;
         }
 
         Vec3 allowed = resolve(theirs, box, wanted);
@@ -603,6 +611,42 @@ public final class Hitboxes {
                 machine.level().getEntities(machine, bounds.inflate(1.0), Hitboxes::carriable));
     }
 
+    private record Carry(VehicleEntityBase machine, Vec3 from, Vec3 shift, float turn) {
+    }
+
+    private static final Map<Level, List<Carry>> PENDING = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * 運搬をレベルの tick の終わりまで待たせる。機体の tick の中で運ぶと、先に tick した者と後に tick する者で
+     * 描画の補間も足元の判定も食い違う。全員が自分の tick を終えた後なら順番に依らない。
+     */
+    static void carryLater(VehicleEntityBase machine, Vec3 from, Vec3 shift, float turn) {
+        PENDING.computeIfAbsent(machine.level(), ignored -> new ArrayList<>())
+                .add(new Carry(machine, from, shift, turn));
+    }
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        Level level = event.getLevel();
+        List<Carry> pending = PENDING.remove(level);
+
+        if (pending != null) {
+            for (Carry carry : pending) {
+                if (!carry.machine().isRemoved()) {
+                    carry(carry.machine(), carry.from(), carry.shift(), carry.turn());
+                }
+            }
+        }
+
+        Set<VehicleEntityBase> machines = MACHINES.get(level);
+
+        if (machines != null) {
+            for (VehicleEntityBase machine : machines) {
+                machine.followDeck();
+            }
+        }
+    }
+
     /**
      * 運搬と轢きを、周りの物の検索1回で済ませる。
      *
@@ -685,6 +729,10 @@ public final class Hitboxes {
 
             rider.resetFallDistance();
 
+            if (rider instanceof VehicleEntityBase parked && !machine.level().isClientSide) {
+                parked.standOnDeck(machine);
+            }
+
             if (!owns(rider)) {
                 continue;
             }
@@ -698,7 +746,11 @@ public final class Hitboxes {
             CARRYING.set(machine);
 
             try {
-                rider.move(MoverType.SELF, want.subtract(at));
+                // SELF はしゃがみの縁止めと航空機の飛行用の判定を通る。運搬はどちらでもない。
+                // 水平だけの移動はバニラに接地フラグを消されるので、元に戻す。
+                boolean grounded = rider.onGround();
+                rider.move(MoverType.SHULKER, want.subtract(at));
+                rider.setOnGround(grounded || rider.onGround());
             } finally {
                 CARRYING.remove();
             }
@@ -953,6 +1005,17 @@ public final class Hitboxes {
     // ------------------------------------------------------------------
 
     /**
+     * 呼び出し側のフィルタから、この MOD の箱だけを先に落とした物。{@code HitScanMixin} がゲームの走査へ渡し、
+     * {@link #pick} は中身の方に訊く。箱を先に見るのが要点で、元のフィルタは高くつくことがある。
+     */
+    public record WithoutParts(Predicate<Entity> inner) implements Predicate<Entity> {
+        @Override
+        public boolean test(Entity entity) {
+            return !(entity instanceof VehiclePart) && this.inner.test(entity);
+        }
+    }
+
+    /**
      * 世界を貫いて狙った線が、この MOD の機体のうち最初に当たる物。どれにも当たらなければ null。
      *
      * <p>全ての射撃、全ての十字線が通る。機体の箱はゲーム自身の探索へそもそも提供されていない
@@ -968,6 +1031,10 @@ public final class Hitboxes {
 
         if (machines == null || machines.isEmpty()) {
             return null;
+        }
+
+        while (filter instanceof WithoutParts wrapped) {
+            filter = wrapped.inner();
         }
 
         // 余裕は線の側に一度だけ乗せる。{@code A.inflate(m).intersects(B)} と {@code A.intersects(B.inflate(m))}
@@ -995,7 +1062,7 @@ public final class Hitboxes {
             for (VehiclePart part : machine.getParts()) {
                 Hitbox box = part.hitbox();
 
-                if (box == null || !box.reach().intersects(along) || !filter.test(part)) {
+                if (box == null || !box.reach().intersects(along)) {
                     continue;
                 }
 
@@ -1007,7 +1074,8 @@ public final class Hitboxes {
 
                 double distance = from.distanceToSqr(hit);
 
-                if (distance < closest) {
+                // フィルタは最後に訊く。他の MOD のフィルタは周囲の全エンティティを歩くことがある。
+                if (distance < closest && filter.test(part)) {
                     closest = distance;
                     nearest = part;
                     where = hit;
@@ -1044,13 +1112,13 @@ public final class Hitboxes {
         for (VehiclePart part : machine.getParts()) {
             Hitbox box = part.hitbox();
 
-            if (box == null || part.isPylon() || !filter.test(part)) {
+            if (box == null || part.isPylon()) {
                 continue;
             }
 
             double distance = box.reach().distanceToSqr(at);
 
-            if (distance < closest) {
+            if (distance < closest && filter.test(part)) {
                 closest = distance;
                 nearest = part;
             }

@@ -1,0 +1,25 @@
+{
+  "nation": "jp",
+  "type": "gun",
+  "item": false,
+  "ammo": 1200,
+  "gun_class": "autocannon",
+  "firing": {
+    "rounds_per_second": 10,
+    "automatic": true,
+    "spread": 0.9
+  },
+  "projectile": {
+    "damage": 9.0,
+    "speed": 45.0,
+    "gravity": 0.0245,
+    "drag": 0.00045,
+    "range": 3000.0,
+    "ricochet": 25.0,
+    "tracer": "FFD27A"
+  },
+  "sound": {
+    "volume": 2.0,
+    "pitch": 1.2
+  }
+}

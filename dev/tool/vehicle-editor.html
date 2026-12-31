@@ -9115,6 +9115,7 @@ function exportMachine() {
     doc.turret = Object.assign({}, doc.turret, {
       traverse_rate: round3(c.traverse), elevation_rate: round3(c.elevate),
       depression: round3(c.depression), elevation: round3(c.elevation),
+      ...(c.hullElevation && { hull_elevation: true }),
       ring: point("ring").pos.map(round3),
     });
     doc.armament = Object.assign({}, doc.armament, {
@@ -10081,6 +10082,7 @@ function takeJson(doc, name) {
     if (typeof doc.turret.traverse_rate === "number") c.traverse = doc.turret.traverse_rate;
     if (typeof doc.turret.elevation_rate === "number") c.elevate = doc.turret.elevation_rate;
     if (typeof doc.turret.depression === "number") c.depression = doc.turret.depression;
+    c.hullElevation = doc.turret.hull_elevation === true;
     if (typeof doc.turret.elevation === "number") c.elevation = doc.turret.elevation;
     point("ring").pos = vec(doc.turret.ring, point("ring").pos);
   }

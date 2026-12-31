@@ -6,7 +6,7 @@ import com.ashvehicles.AshVehicles;
 import com.ashvehicles.client.ghost.EntityGhost;
 import com.ashvehicles.client.ghost.GhostRenderContext;
 import com.ashvehicles.client.ghost.GhostSnapshot;
-import com.ashvehicles.client.model.obj.MeshBone;
+import com.ashvehicles.client.model.BoneMesh;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -167,11 +167,11 @@ public final class GhostGeoRenderer extends GeoObjectRenderer<GhostAnimatable> {
         poseStack.translate(-0.5F, -0.51F, -0.5F);
     }
 
-    /** OBJ から焼いたボーンは頂点ごとの法線で描く。{@link MeshBone} 参照。 */
+    /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour) {
-        if (!MeshBone.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
             super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         }
     }

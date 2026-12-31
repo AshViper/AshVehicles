@@ -2,6 +2,7 @@ package com.ashvehicles.weapon;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.vehicle.Attitude;
 import com.ashvehicles.data.Definitions;
 import com.ashvehicles.entity.BulletEntity;
 import com.ashvehicles.entity.GroundVehicleEntity;
@@ -121,9 +122,15 @@ public final class TurretLauncher {
         return this.vehicle.getStats().launcher().missile().map(Definitions::weapon).orElse(null);
     }
 
-    /** 満載時の筒の数。ミサイル自身のファイルから。 */
+    /** 満載時の筒の数。垂直発射機は蓋の数、それ以外はミサイル自身のファイルから。 */
     public int capacity() {
-        return this.vehicle.getStats().launcher().missile()
+        GroundVehicleDefinition.Launcher tubes = this.vehicle.getStats().launcher();
+
+        if (!tubes.cells().isEmpty()) {
+            return tubes.cells().size();
+        }
+
+        return tubes.missile()
                 .map(id -> Definitions.weapon(id).ammo())
                 .orElse(0);
     }
@@ -184,7 +191,7 @@ public final class TurretLauncher {
 
         WeaponDefinition missile = Definitions.weapon(weapon);
 
-        int taken = Math.min(offered, missile.ammo() - this.vehicle.getMissiles());
+        int taken = Math.min(offered, this.capacity() - this.vehicle.getMissiles());
 
         if (taken <= 0) {
             return 0;
@@ -433,11 +440,17 @@ public final class TurretLauncher {
         WeaponDefinition.Projectile round = Definitions.round(missile, ammunition);
         GroundVehicleDefinition.Launcher tubes = this.vehicle.getStats().launcher();
         // 後付けの弾はレールの上に見えているので、そのレールから出る。撃つのは最後に積んだ1発。
-        Vec3 rail = tubes.attached()
+        boolean vertical = !tubes.cells().isEmpty();
+        // 蓋は残弾の数で順に巡る。
+        Vec3 rail = vertical
+                ? this.vehicle.position().add(Attitude.toWorld(this.vehicle.getAttitude(),
+                        tubes.cells().get(this.vehicle.getMissiles() % tubes.cells().size())))
+                : tubes.attached()
                 ? this.vehicle.gunToWorld(tubes.mounts().get(
                         Math.clamp(this.vehicle.getMissiles() - 1, 0, tubes.mounts().size() - 1)), 1.0F)
                 : this.vehicle.turretToWorld(tubes.rail(), 1.0F);
-        Vec3 bore = this.vehicle.getAimDirection(1.0F);
+        Vec3 bore = vertical ? Attitude.toWorld(this.vehicle.getAttitude(), new Vec3(0.0, 1.0, 0.0))
+                : this.vehicle.getAimDirection(1.0F);
         Vec3 right = BuiltInGun.across(bore);
         Vec3 up = right.cross(bore).normalize();
         LivingEntity crew = this.vehicle.getControllingPassenger();
@@ -466,7 +479,11 @@ public final class TurretLauncher {
             shot.setPos(rail);
             // setDeltaMovement ではなく launch。速度がクライアントへ届く必要があり、通常それを運ぶ
             // パケットではこの速さを表現できないから。VehicleProjectile 参照。
-            shot.launch(direction.scale(round.speed()));
+            if (vertical && shot instanceof RocketEntity rocket) {
+                rocket.verticalLaunch();
+            }
+
+            shot.launch(direction.scale(vertical ? Math.min(round.speed(), 1.0) : round.speed()));
 
             if (shot instanceof RocketEntity rocket && locked != null) {
                 rocket.setTarget(locked);

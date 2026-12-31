@@ -21,17 +21,3 @@ d = json.load(open(p))
 d['camera']['displays'] = [s for s in d['camera'].get('displays', []) if s.get('seat', 0) < 2]
 json.dump(d, open(p, 'w', newline=chr(10)), indent=2)
 P
-# the black MH-6 has a bare instrument panel (no screen cubes) that mfd/place.py finds too small: four on its face
-python - <<'Q'
-import json
-p = 'common/src/main/resources/data/ashvehicles/ashvehicles/aircraft/mh_6.json'
-d = json.load(open(p))
-out = []
-for seat in (0, 1):
-    for x, page in ((-0.255, 'radar'), (-0.085, 'pfd'), (0.085, 'sms'), (0.255, 'eng')):
-        keys = [[round(x + dx, 3), y, 1.494] for y in (1.442, 1.254) for dx in (-0.05, -0.025, 0, 0.025, 0.05)]
-        out.append({'pos': [x, 1.348, 1.494], 'width': 0.16, 'height': 0.16, 'tilt': 0, 'page': page,
-                    'buttons': keys, 'seat': seat})
-d['camera']['displays'] = out
-json.dump(d, open(p, 'w', newline=chr(10)), indent=2)
-Q

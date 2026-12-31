@@ -148,10 +148,11 @@ public final class HeatHaze {
                 continue;
             }
 
-            // 乗っていればアイドルでも薄く出る。燃料切れやエンジン全損は getEngineNote が 0。
-            float strength = aircraft.getEngineNote() * 0.45F + (aircraft.isVehicle() ? 0.55F : 0.0F);
+            // 乗員の有無は見ない。音と同じく getEngineNote が回っているかを決める（燃料切れ・全損は 0）。
+            float note = aircraft.getEngineNote();
+            float strength = Math.min(1.0F, note * 10.0F) * 0.55F + note * 0.45F;
 
-            if (strength <= 0.01F || aircraft.isOutOfFuel() || aircraft.isEngineDead()) {
+            if (note <= 0.001F) {
                 continue;
             }
 

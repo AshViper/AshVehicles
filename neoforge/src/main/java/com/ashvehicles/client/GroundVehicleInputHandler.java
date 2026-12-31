@@ -88,7 +88,7 @@ public final class GroundVehicleInputHandler {
         // 車体・速度・砲塔も同送する。サーバーはそのどれも見られないからだ。ここから運転される車両はサーバー上で
         // tickの合間に届くパケットによって動かされるが、バニラの移動パケットは方位と仰角しか運ばない。
         PacketDistributor.sendToServer(new GroundVehicleInputPayload(input, vehicle.getAttitude(),
-                vehicle.getSpeed(), vehicle.getTurretYaw(1.0F), vehicle.getGunPitch(1.0F), cycleWeapon,
+                vehicle.getSpeed(), vehicle.getTurretYaw(1.0F), vehicle.getElevation(1.0F), cycleWeapon,
                 tilt));
     }
 

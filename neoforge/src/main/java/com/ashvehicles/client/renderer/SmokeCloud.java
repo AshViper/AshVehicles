@@ -183,6 +183,8 @@ public final class SmokeCloud {
         final float seed;
         /** 混み具合による濃さの係数。tick ごとに数え直す。 */
         float thin = 1.0F;
+        /** 水の泡。煙と違い、互いに影を落とさず混み具合でも薄くならない。 */
+        boolean foam;
         /** 並べ替えの鍵。視線方向の奥行き。 */
         double depth;
         /** カメラからの距離の2乗。遠方の引き寄せに使う。 */
@@ -246,6 +248,15 @@ public final class SmokeCloud {
             int life, float opacity, int colour) {
         add(new Puff(Kind.SMOKE, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z, 0.0, 0.0, size, growth,
                 friction, gravity, opacity, colour, 0, 0.0F, life));
+    }
+
+    /** 白波の泡を1つ足す。水面に留まり、重なっても黒ずまない。 */
+    static void foam(Vec3 at, Vec3 velocity, float size, float growth, float friction, float gravity,
+            int life, float opacity, int colour) {
+        Puff puff = new Puff(Kind.SMOKE, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z, 0.0, 0.0, size, growth,
+                friction, gravity, opacity, colour, 0, 0.0F, life);
+        puff.foam = true;
+        add(puff);
     }
 
     private static void add(Puff puff) {
@@ -365,7 +376,10 @@ public final class SmokeCloud {
                 float light = 0.12F + 0.88F * Math.max(block, daylight);
                 puff.light = puff.light < 0.0F ? light : Mth.lerp(LIGHT_EASE, puff.light, light);
                 puff.open = Mth.lerp(LIGHT_EASE, puff.open, LightTexture.sky(packed) / 15.0F);
-                crowd.addTo(cell(puff), 1);
+
+                if (!puff.foam) {
+                    crowd.addTo(cell(puff), 1);
+                }
             } else {
                 flames.addTo(cell(puff), 1.0F - (float) puff.age / puff.life);
             }
@@ -374,7 +388,7 @@ public final class SmokeCloud {
         });
 
         for (Puff puff : PUFFS) {
-            if (puff.kind == Kind.SMOKE) {
+            if (puff.kind == Kind.SMOKE && !puff.foam) {
                 puff.thin = 1.0F / (1.0F + (crowd.get(cell(puff)) - 1) * CROWDING);
                 puff.shadow = Mth.lerp(LIGHT_EASE, puff.shadow, shadowAbove(puff, crowd));
                 puff.fire = Mth.lerp(0.5F, puff.fire, fireAround(puff, flames));

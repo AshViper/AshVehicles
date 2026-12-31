@@ -2,7 +2,7 @@ package com.ashvehicles.client.renderer;
 
 import com.ashvehicles.client.ThermalTargets;
 import com.ashvehicles.client.ghost.GhostRenderDispatcher;
-import com.ashvehicles.client.model.obj.MeshBone;
+import com.ashvehicles.client.model.BoneMesh;
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -146,11 +146,11 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
         super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
-    /** OBJ から焼いたボーンは頂点ごとの法線で描く。{@link MeshBone} 参照。 */
+    /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour) {
-        if (!MeshBone.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
             super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         }
     }

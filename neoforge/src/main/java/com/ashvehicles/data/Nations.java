@@ -20,13 +20,17 @@ public final class Nations {
             Map.entry("cv_90", "se"), Map.entry("d_30", "ru"), Map.entry("grim_2", "ru"),
             Map.entry("kamaz_5350", "ru"), Map.entry("kf41", "it"), Map.entry("leopard_2a4", "de"), Map.entry("leopard_2a6", "de"),
             Map.entry("m3a3_bradley", "us"), Map.entry("m_777", "us"), Map.entry("mt_lb", "ru"),
-            Map.entry("otomatic", "it"),
+            Map.entry("otomatic", "it"), Map.entry("freccia", "it"), Map.entry("of40", "it"),
+            Map.entry("ariete", "it"), Map.entry("centauro", "it"),
             Map.entry("p_1000", "de"), Map.entry("pantsir_s1", "ru"), Map.entry("pt_boat", "us"),
             Map.entry("pzh_2000", "de"), Map.entry("t_64bv", "ru"), Map.entry("t_80bv", "ru"),
-            Map.entry("t_80u", "ru"), Map.entry("tos", "ru"), Map.entry("type81", "jp"), Map.entry("type10", "jp"),
+            Map.entry("t_80u", "ru"), Map.entry("t_90m", "ru"), Map.entry("tos", "ru"), Map.entry("type81", "jp"), Map.entry("type10", "jp"),
             Map.entry("type16", "jp"), Map.entry("type90", "jp"),
             Map.entry("type87", "jp"), Map.entry("m1a2", "us"), Map.entry("gepard", "de"),
-            Map.entry("zu_23", "ru"), Map.entry("zumwalt", "us"));
+            Map.entry("zu_23", "ru"), Map.entry("zumwalt", "us"), Map.entry("ddg125", "us"), Map.entry("cvn73", "us"), Map.entry("yamato", "jp"),
+            Map.entry("tiger_1", "de"), Map.entry("panther", "de"), Map.entry("m4_sherman", "us"),
+            Map.entry("t_34_85", "ru"), Map.entry("kv_1", "ru"), Map.entry("kv_2", "ru"), Map.entry("is_2", "ru"), Map.entry("strv_103", "se"), Map.entry("leclerc", "fr"), Map.entry("challenger_2", "gb"),
+            Map.entry("chi_ha", "jp"), Map.entry("churchill", "gb"), Map.entry("merkava", "il"));
 
     /** 国のコード。国を持たない物は {@code null}。 */
     public static String of(ResourceLocation id) {

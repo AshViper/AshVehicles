@@ -262,11 +262,16 @@ public abstract class VehicleGeoModel<T extends Entity & GeoEntity> extends GeoM
      * それは Blockbench で直す模型である。
      */
     protected static void elevate(GeoModel<?> model, String bone, float degrees) {
+        elevate(model, bone, degrees, false);
+    }
+
+    /** @param aft 砲身が模型の中で後ろを向いている。横を向いた砲身は自分の形から向きが分かるので関係ない */
+    protected static void elevate(GeoModel<?> model, String bone, float degrees, boolean aft) {
         pose(model, bone, found -> {
             float across = signs(found).elevateAboutZ();
 
             if (across == 0.0F) {
-                turnAboutX(found, degrees);
+                turnAboutX(found, aft ? -degrees : degrees);
 
                 return;
             }

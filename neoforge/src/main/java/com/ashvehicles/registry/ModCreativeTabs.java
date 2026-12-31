@@ -107,11 +107,9 @@ public final class ModCreativeTabs {
         shelf.heading("vehicles");
         vehicles(shelf, false);
 
-        // 艦艇は作りかけで外してある間、見出しごと出さない（GroundVehicleDefinition.SHIPS_HIDDEN）。
-        if (!GroundVehicleDefinition.SHIPS_HIDDEN) {
-            shelf.heading("ships");
-            vehicles(shelf, true);
-        }
+        // 作りかけの艦艇は外してある（GroundVehicleDefinition.SHIPS_HIDDEN）。何も並ばなければ見出しも出ない。
+        shelf.heading("ships");
+        vehicles(shelf, true);
 
         // 翼下の金具と、そこに載る箱。兵装より先に置くのは、積む順がラック→兵装だからだ。
         shelf.heading("mounts");
@@ -147,7 +145,10 @@ public final class ModCreativeTabs {
     /** 地上車両か艦艇か、片方だけを国順・ID 順に。こちらも決めるのは車両ファイルの {@code type}。 */
     private static void vehicles(Shelf shelf, boolean ships) {
         byNation(ModItems.vehicles()).forEach((id, item) -> {
-            if (Definitions.VEHICLES.get(id).isShip() == ships) {
+            GroundVehicleDefinition definition = Definitions.VEHICLES.get(id);
+
+            // イージス艦だけは隠し艦艇の中から出す。
+            if (definition.isShip() == ships && (!definition.isHidden() || id.getPath().equals("ddg125") || id.getPath().equals("cvn73") || id.getPath().equals("yamato"))) {
                 shelf.item(id, item);
             }
         });

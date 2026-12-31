@@ -3,7 +3,7 @@ package com.ashvehicles.client.renderer;
 import com.ashvehicles.client.ghost.GhostRenderContext;
 import com.ashvehicles.client.ghost.geo.GhostGeoRenderer;
 import com.ashvehicles.client.model.WeaponModel;
-import com.ashvehicles.client.model.obj.MeshBone;
+import com.ashvehicles.client.model.BoneMesh;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -137,11 +137,11 @@ public final class MountedStore implements GeoAnimatable {
             poseStack.translate(-0.5F, -0.51F, -0.5F);
         }
 
-        /** OBJ から焼いたボーンは頂点ごとの法線で描く。{@link MeshBone} 参照。 */
+        /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
         @Override
         public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
                 int packedOverlay, int colour) {
-            if (!MeshBone.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+            if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
                 super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
             }
         }

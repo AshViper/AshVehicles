@@ -77,6 +77,9 @@ RADARS = {
     'aircraft/mig_21mf': 30,     # RP-22 Sapfir
     'aircraft/mq_9': 25,         # Lynx
     'vehicle/zumwalt': 150,      # AN/SPY-3
+    'vehicle/ddg125': 150,      # AN/SPY-6(V)1
+    'vehicle/cvn73': 150,       # AN/SPS-48 / SPS-49
+    'vehicle/yamato': 70,        # Type 21
     'vehicle/pantsir_s1': 36,    # 1RS2 search radar
     'vehicle/type81': 30,
     'vehicle/otomatic': 20,      # VPS-A05 search radar
@@ -118,6 +121,7 @@ MISSILES = {
     'taurus': (500, None),
     'r60': (8, None),
     'irist': (25, None),
+    'sm2': (167, None),      # SM-2MR
     'x4': (3.5, None),
     'fritzx': (5, None),
     'hs293': (8, None),
@@ -129,7 +133,7 @@ SLOWEST = 16.0
 SLOW_SHARE = 0.6
 # Speed of the launching aircraft added to the rail speed (blocks/tick); ground launchers add nothing.
 CARRIER = 8.0
-GROUND_LAUNCHED = {'57e6', 'type81sam', 'tow'}
+GROUND_LAUNCHED = {'sm2', '57e6', 'type81sam', 'tow'}
 # Share of the range flown under power. Fast missiles boost early and coast; slow ones sustain to the end.
 POWERED_FAST = 0.6
 POWERED_SLOW = 0.85

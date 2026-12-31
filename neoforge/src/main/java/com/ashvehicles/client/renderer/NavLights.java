@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 
 import com.ashvehicles.aircraft.AircraftDefinition;
 import com.ashvehicles.entity.AircraftEntity;
+import com.ashvehicles.entity.GroundVehicleEntity;
 import com.ashvehicles.vehicle.VehicleShape;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,6 +15,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
@@ -61,6 +63,50 @@ public final class NavLights {
     }
 
     private NavLights() {
+    }
+
+    /**
+     * 艦の灯火。舷灯は艦橋の両脇、マスト頂と艦尾は白の常時点灯、マストの赤と帆桁の信号灯は点滅。
+     *
+     * <p>shortcut: 位置は DDG-125 の模型から測った決め打ち。灯火の付く艦が2隻目になったら定義ファイルへ移す。
+     */
+    public static void draw(GroundVehicleEntity ship, float partialTick, PoseStack poseStack,
+            MultiBufferSource buffers) {
+        if (ship.isWrecked()
+                || !BuiltInRegistries.ENTITY_TYPE.getKey(ship.getType()).getPath().equals("ddg125")) {
+            return;
+        }
+
+        float time = (ship.level().getGameTime() % 100000L) + partialTick + (ship.getId() & 15);
+        Quaternionf attitude = new Quaternionf(ship.getAttitude(partialTick));
+        LateGlow.draw(poseStack, buffers, (ps, bufs) -> drawShip(time, attitude, ps, bufs));
+    }
+
+    private static void drawShip(float time, Quaternionf attitude, PoseStack poseStack, MultiBufferSource buffers) {
+        poseStack.pushPose();
+        float distance = poseStack.last().pose().getTranslation(new Vector3f()).length();
+        float core = CORE * 1.5F + distance * GROWTH;
+        poseStack.mulPose(attitude);
+        Matrix4f m = poseStack.last().pose();
+        VertexConsumer vc = buffers.getBuffer(LightRenderType.LIGHT);
+        Quaternionf facing = new Quaternionf(attitude).conjugate()
+                .mul(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+
+        // x は右が正、z は艦首が正。
+        glow(vc, m, facing, new Vector3f(-10.0F, 17.5F, 23.0F), RED, core, 1.0F);
+        glow(vc, m, facing, new Vector3f(10.0F, 17.5F, 23.0F), GREEN, core, 1.0F);
+        glow(vc, m, facing, new Vector3f(0.0F, 44.3F, 11.75F), WHITE, core, 1.0F);
+        glow(vc, m, facing, new Vector3f(0.0F, 9.5F, -77.5F), WHITE, core * 0.8F, 0.8F);
+        glow(vc, m, facing, new Vector3f(0.0F, 41.0F, 11.75F), RED, core * 1.2F, pulse(time, BEACON_PERIOD, 0.0F));
+
+        float flash = flash(time, STROBE_PERIOD);
+
+        if (flash > 0.0F) {
+            glow(vc, m, facing, new Vector3f(-5.0F, 38.6F, 11.75F), WHITE, core, flash);
+            glow(vc, m, facing, new Vector3f(5.0F, 38.6F, 11.75F), WHITE, core, flash);
+        }
+
+        poseStack.popPose();
     }
 
     /** 機体の原点に置かれた {@code poseStack} へ、点いている灯火を描く。 */

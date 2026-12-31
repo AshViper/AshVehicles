@@ -1,0 +1,44 @@
+{
+  "nation": "us",
+  "type": "missile",
+  "pylon": false,
+  "ammo": 1,
+  "firing": {
+    "rounds_per_second": 1.0,
+    "spread": 0.0
+  },
+  "projectile": {
+    "damage": 320.0,
+    "speed": 10.0,
+    "thrust": 0.4901,
+    "burn_ticks": 103,
+    "spool_ticks": 4,
+    "top_speed": 59.5,
+    "gravity": 0.0004,
+    "range": 0,
+    "explosion": 4.5,
+    "tracer": "FFE0A0",
+    "trail": {
+      "colour": "FFFFFF",
+      "exhaust": "FFFFFF",
+      "density": 2.4,
+      "size": 1.1
+    },
+    "drag": 0.000537
+  },
+  "guidance": {
+    "turn_rate": 5.0,
+    "lock_angle": 30.0,
+    "lock_range": 6000.0,
+    "lock_ticks": 8,
+    "track_angle": 60.0,
+    "proximity": 7.0,
+    "seeker": "radar",
+    "homing": "command"
+  },
+  "sound": {
+    "volume": 2.2,
+    "pitch": 0.95
+  },
+  "mass": 708
+}

@@ -143,7 +143,7 @@ public final class GunCrewHud implements LayeredDraw.Layer {
         // ——Minecraft のヨーは南が 0 だ。
         int compass = Math.floorMod(Math.round(Attitude.heading(gun.getAttitude(partialTick))
                 + gun.getTurretYaw(partialTick)) + 180, 360);
-        int elevation = Math.round(gun.getGunPitch(partialTick));
+        int elevation = Math.round(gun.getElevation(partialTick));
 
         panel.pair("BRG", AircraftHud.DIM, compass + "  " + AircraftHud.cardinal(compass),
                 AircraftHud.GREEN);

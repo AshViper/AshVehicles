@@ -20,5 +20,5 @@ versionRange="[1.20.1]"
 [[dependencies.${mod_id}]]
 modId="geckolib"
 mandatory=true
-versionRange="[4.8,)"
+versionRange="[4.4.6,)"
 ordering="AFTER"

@@ -108,6 +108,13 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
     private static final EntityDataAccessor<Boolean> DATA_WRECKED =
             SynchedEntityData.defineId(VehicleEntityBase.class, EntityDataSerializers.BOOLEAN);
 
+    /** 乗って運ばれている機体の ID（無ければ -1）と、その機体から見た自分の位置。{@link #followDeck} 参照。 */
+    private static final EntityDataAccessor<Integer> DATA_CARRIER =
+            SynchedEntityData.defineId(VehicleEntityBase.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> DATA_CARRIER_AT =
+            SynchedEntityData.defineId(VehicleEntityBase.class, EntityDataSerializers.VECTOR3);
+    private long deckSeen;
+
     /** 鎖で引いている機体のエンティティ番号。居なければ -1。描く側が鎖を引くために（{@link TowChain}）。 */
     private static final EntityDataAccessor<Integer> DATA_TOWED =
             SynchedEntityData.defineId(VehicleEntityBase.class, EntityDataSerializers.INT);
@@ -1129,6 +1136,8 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         builder.define(DATA_HEALTH, DEFAULT_HEALTH);
         builder.define(DATA_WRECKED, false);
         builder.define(DATA_TOWED, -1);
+        builder.define(DATA_CARRIER, -1);
+        builder.define(DATA_CARRIER_AT, new Vector3f());
         builder.define(DATA_SEATS, "");
         builder.define(DATA_HOLD, new Vector3f());
         builder.define(DATA_HOLD_YAW, 0.0F);
@@ -2436,9 +2445,44 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         boolean carry = shift.lengthSqr() <= CARRY_LIMIT * CARRY_LIMIT
                 && (shift.lengthSqr() > 1.0E-12 || Math.abs(turn) > 1.0E-4F);
 
-        // 2つの判定は別物だが、周りの物を探す検索は1回で済む。Hitboxes.carryAndRunOver 参照。
-        if (runOver || carry) {
-            Hitboxes.carryAndRunOver(this, before, shift, turn, runOver, carry);
+        if (runOver) {
+            Hitboxes.runOver(this, shift);
+        }
+
+        if (carry) {
+            Hitboxes.carryLater(this, before, shift, turn);
+        }
+    }
+
+    /** サーバー: この tick、{@code deck} に運ばれている。 */
+    final void standOnDeck(VehicleEntityBase deck) {
+        this.deckSeen = this.level().getGameTime();
+        this.entityData.set(DATA_CARRIER, deck.getId());
+        this.entityData.set(DATA_CARRIER_AT, Hitboxes.turned(this.position().subtract(deck.position()),
+                -Attitude.heading(deck.attitude)).toVector3f());
+    }
+
+    /**
+     * レベルの tick の終わりに呼ばれる。サーバーは運ばれなくなった物の印を消す。クライアントは自分が
+     * 動かしていない機体を、届いた座標ではなく<em>手元の</em>甲板の上に置き直す。届く座標は遅れて来るので、
+     * 艦を操縦している画面では駐機した機体が後ろへ取り残される（Sable の「船から見た座標」と同じ考え）。
+     */
+    final void followDeck() {
+        int id = this.entityData.get(DATA_CARRIER);
+
+        if (id < 0) {
+            return;
+        }
+
+        if (!this.level().isClientSide) {
+            if (this.deckSeen != this.level().getGameTime()) {
+                this.entityData.set(DATA_CARRIER, -1);
+            }
+        } else if (!this.isControlledByLocalInstance() && !this.isPassenger()
+                && this.level().getEntity(id) instanceof VehicleEntityBase deck) {
+            Vector3f local = this.entityData.get(DATA_CARRIER_AT);
+            this.setPos(deck.position().add(Hitboxes.turned(new Vec3(local.x, local.y, local.z),
+                    Attitude.heading(deck.attitude))));
         }
     }
 

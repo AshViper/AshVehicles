@@ -743,6 +743,72 @@
         ]
       },
       {
+        "name": "barrel",
+        "offset": [
+          0,
+          1.919,
+          2.188
+        ],
+        "size": [
+          0.6,
+          0.207,
+          0.5
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "barrel_2",
+        "offset": [
+          0,
+          1.919,
+          2.188
+        ],
+        "size": [
+          0.6,
+          0.5,
+          0.207
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "barrel_3",
+        "offset": [
+          0,
+          1.919,
+          2.188
+        ],
+        "size": [
+          0.6,
+          0.5,
+          0.207
+        ],
+        "rotation": [
+          45,
+          0,
+          0
+        ],
+        "mount": "gun"
+      },
+      {
+        "name": "barrel_4",
+        "offset": [
+          0,
+          1.919,
+          2.188
+        ],
+        "size": [
+          0.6,
+          0.5,
+          0.207
+        ],
+        "rotation": [
+          -45,
+          0,
+          0
+        ],
+        "mount": "gun"
+      },
+      {
         "name": "body_22",
         "offset": [
           0,
@@ -876,6 +942,20 @@
       {
         "name": "turret_19",
         "offset": [
+          0.16,
+          1.672,
+          1.869
+        ],
+        "size": [
+          2.028,
+          0.05,
+          0.482
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_20",
+        "offset": [
           -0.409,
           2.348,
           -1.438
@@ -888,7 +968,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_20",
+        "name": "turret_21",
         "offset": [
           0.447,
           2.348,
@@ -938,7 +1018,7 @@
         ]
       },
       {
-        "name": "turret_21",
+        "name": "turret_22",
         "offset": [
           -1.302,
           2.135,
@@ -1019,21 +1099,21 @@
         ]
       },
       {
-        "name": "turret_22",
+        "name": "turret_23",
         "offset": [
-          0.329,
+          0.192,
           1.672,
-          1.787
+          1.776
         ],
         "size": [
-          2.419,
+          2.78,
           0.05,
-          0.318
+          0.296
         ],
         "mount": "turret"
       },
       {
-        "name": "turret_23",
+        "name": "turret_24",
         "offset": [
           -1.384,
           2.363,
@@ -1047,7 +1127,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_24",
+        "name": "turret_25",
         "offset": [
           1.53,
           1.768,
@@ -2802,7 +2882,7 @@
         ]
       },
       {
-        "name": "turret_25",
+        "name": "turret_26",
         "offset": [
           -0.559,
           2.259,
@@ -2821,7 +2901,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_26",
+        "name": "turret_27",
         "offset": [
           1.39,
           2.363,
@@ -2998,6 +3078,25 @@
         ]
       },
       {
+        "name": "turret_28",
+        "offset": [
+          -0.942,
+          1.97,
+          1.912
+        ],
+        "size": [
+          1.008,
+          0.66,
+          0.05
+        ],
+        "rotation": [
+          29.345,
+          -39.448,
+          4.022
+        ],
+        "mount": "turret"
+      },
+      {
         "name": "body_33",
         "offset": [
           1.031,
@@ -3024,7 +3123,7 @@
         ]
       },
       {
-        "name": "turret_27",
+        "name": "turret_29",
         "offset": [
           0.673,
           2.251,
@@ -3043,35 +3142,21 @@
         "mount": "turret"
       },
       {
-        "name": "turret_28",
+        "name": "turret_30",
         "offset": [
-          0.187,
-          1.672,
-          1.864
+          0.918,
+          2.004,
+          2.042
         ],
         "size": [
-          1.593,
-          0.05,
-          0.343
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_29",
-        "offset": [
-          -0.871,
-          2.043,
-          1.917
-        ],
-        "size": [
-          1.112,
-          0.484,
+          1.011,
+          0.539,
           0.05
         ],
         "rotation": [
-          29.345,
-          -39.448,
-          4.022
+          26.452,
+          27.234,
+          -2.825
         ],
         "mount": "turret"
       },
@@ -3089,7 +3174,7 @@
         ]
       },
       {
-        "name": "barrel",
+        "name": "barrel_5",
         "offset": [
           0,
           1.919,
@@ -3103,7 +3188,7 @@
         "mount": "gun"
       },
       {
-        "name": "barrel_2",
+        "name": "barrel_6",
         "offset": [
           0,
           1.919,
@@ -3117,7 +3202,7 @@
         "mount": "gun"
       },
       {
-        "name": "barrel_3",
+        "name": "barrel_7",
         "offset": [
           0,
           1.919,
@@ -3136,7 +3221,7 @@
         "mount": "gun"
       },
       {
-        "name": "barrel_4",
+        "name": "barrel_8",
         "offset": [
           0,
           1.919,
@@ -3173,7 +3258,7 @@
         ]
       },
       {
-        "name": "turret_30",
+        "name": "turret_31",
         "offset": [
           0.475,
           2.351,
@@ -3187,7 +3272,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_31",
+        "name": "turret_32",
         "offset": [
           0.475,
           2.351,
@@ -3201,7 +3286,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_32",
+        "name": "turret_33",
         "offset": [
           0.475,
           2.351,
@@ -3220,7 +3305,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_33",
+        "name": "turret_34",
         "offset": [
           0.475,
           2.351,
@@ -3239,7 +3324,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_34",
+        "name": "turret_35",
         "offset": [
           -1.443,
           1.672,
@@ -3254,20 +3339,6 @@
           0,
           -0.487,
           0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_35",
-        "offset": [
-          0.244,
-          1.672,
-          1.779
-        ],
-        "size": [
-          2.738,
-          0.05,
-          0.174
         ],
         "mount": "turret"
       },
@@ -3292,25 +3363,6 @@
       },
       {
         "name": "turret_37",
-        "offset": [
-          0.859,
-          2.057,
-          2.042
-        ],
-        "size": [
-          1.111,
-          0.414,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          -2.825
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_38",
         "offset": [
           1.5,
           1.878,
@@ -3360,26 +3412,7 @@
         ]
       },
       {
-        "name": "turret_39",
-        "offset": [
-          0.89,
-          1.919,
-          2.104
-        ],
-        "size": [
-          1.288,
-          0.331,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          12.913
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_40",
+        "name": "turret_38",
         "offset": [
           1.15,
           2.331,
@@ -3398,7 +3431,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_41",
+        "name": "turret_39",
         "offset": [
           1.233,
           2.283,
@@ -3479,7 +3512,7 @@
         ]
       },
       {
-        "name": "turret_42",
+        "name": "turret_40",
         "offset": [
           1.452,
           1.884,
@@ -3534,26 +3567,21 @@
         ]
       },
       {
-        "name": "turret_43",
+        "name": "turret_41",
         "offset": [
-          0.733,
-          1.959,
-          2.162
+          0,
+          1.947,
+          1.912
         ],
         "size": [
-          0.944,
-          0.378,
+          0.65,
+          0.556,
           0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          12.913
         ],
         "mount": "turret"
       },
       {
-        "name": "turret_44",
+        "name": "turret_42",
         "offset": [
           0.846,
           1.971,
@@ -3572,7 +3600,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_45",
+        "name": "turret_43",
         "offset": [
           -0.845,
           1.97,
@@ -3591,7 +3619,7 @@
         "mount": "turret"
       },
       {
-        "name": "barrel_5",
+        "name": "barrel_9",
         "offset": [
           0,
           1.958,
@@ -3636,7 +3664,7 @@
         ]
       },
       {
-        "name": "turret_46",
+        "name": "turret_44",
         "offset": [
           0.475,
           2.6,
@@ -3646,6 +3674,39 @@
           0.9,
           0.05,
           0.373
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_45",
+        "offset": [
+          0.475,
+          2.6,
+          -0.225
+        ],
+        "size": [
+          0.9,
+          0.05,
+          0.373
+        ],
+        "rotation": [
+          0,
+          45,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_46",
+        "offset": [
+          0.475,
+          2.6,
+          -0.225
+        ],
+        "size": [
+          0.373,
+          0.05,
+          0.9
         ],
         "mount": "turret"
       },
@@ -3663,46 +3724,13 @@
         ],
         "rotation": [
           0,
-          45,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_48",
-        "offset": [
-          0.475,
-          2.6,
-          -0.225
-        ],
-        "size": [
-          0.373,
-          0.05,
-          0.9
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_49",
-        "offset": [
-          0.475,
-          2.6,
-          -0.225
-        ],
-        "size": [
-          0.9,
-          0.05,
-          0.373
-        ],
-        "rotation": [
-          0,
           -45,
           0
         ],
         "mount": "turret"
       },
       {
-        "name": "turret_50",
+        "name": "turret_48",
         "offset": [
           -0.475,
           2.351,
@@ -3716,7 +3744,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_51",
+        "name": "turret_49",
         "offset": [
           -0.475,
           2.351,
@@ -3735,7 +3763,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_52",
+        "name": "turret_50",
         "offset": [
           -0.475,
           2.351,
@@ -3754,7 +3782,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_53",
+        "name": "turret_51",
         "offset": [
           -0.475,
           2.351,
@@ -3768,39 +3796,20 @@
         "mount": "turret"
       },
       {
-        "name": "turret_54",
+        "name": "turret_52",
         "offset": [
-          -0.636,
-          1.934,
-          2.203
+          -0.872,
+          1.672,
+          1.87
         ],
         "size": [
-          0.808,
-          0.379,
-          0.05
-        ],
-        "rotation": [
-          29.345,
-          -39.448,
-          -21.961
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_55",
-        "offset": [
-          -0.001,
-          1.8,
-          2.251
-        ],
-        "size": [
-          0.675,
+          1.417,
           0.05,
-          0.453
+          0.217
         ],
         "rotation": [
-          30.442,
-          6.849,
+          0,
+          -28.448,
           0
         ],
         "mount": "turret"
@@ -4040,7 +4049,26 @@
         ]
       },
       {
-        "name": "turret_56",
+        "name": "turret_53",
+        "offset": [
+          0.924,
+          1.672,
+          1.991
+        ],
+        "size": [
+          1.393,
+          0.05,
+          0.196
+        ],
+        "rotation": [
+          0,
+          18.311,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_54",
         "offset": [
           0.018,
           1.862,
@@ -4090,7 +4118,7 @@
         ]
       },
       {
-        "name": "turret_57",
+        "name": "turret_55",
         "offset": [
           -0.007,
           2.222,
@@ -4109,7 +4137,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_58",
+        "name": "turret_56",
         "offset": [
           -1.542,
           2.363,
@@ -4164,7 +4192,7 @@
         ]
       },
       {
-        "name": "turret_59",
+        "name": "turret_57",
         "offset": [
           1.577,
           1.91,
@@ -4183,7 +4211,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_60",
+        "name": "turret_58",
         "offset": [
           -1.577,
           1.91,
@@ -4202,7 +4230,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_61",
+        "name": "turret_59",
         "offset": [
           1.546,
           2.363,
@@ -4221,7 +4249,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_62",
+        "name": "turret_60",
         "offset": [
           0,
           2.019,
@@ -4235,7 +4263,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_63",
+        "name": "turret_61",
         "offset": [
           -0.475,
           2.367,
@@ -4254,7 +4282,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_64",
+        "name": "turret_62",
         "offset": [
           -0.475,
           2.367,
@@ -4268,7 +4296,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_65",
+        "name": "turret_63",
         "offset": [
           -0.475,
           2.367,
@@ -4287,7 +4315,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_66",
+        "name": "turret_64",
         "offset": [
           -0.475,
           2.367,
@@ -4301,7 +4329,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_67",
+        "name": "turret_65",
         "offset": [
           1.476,
           1.806,
@@ -4320,7 +4348,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_68",
+        "name": "turret_66",
         "offset": [
           -1.436,
           1.805,
@@ -4335,6 +4363,25 @@
           -7.471,
           -4.719,
           29.675
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_67",
+        "offset": [
+          -1.077,
+          1.739,
+          1.969
+        ],
+        "size": [
+          1.069,
+          0.217,
+          0.05
+        ],
+        "rotation": [
+          29.345,
+          -39.448,
+          0
         ],
         "mount": "turret"
       },
@@ -4365,7 +4412,7 @@
         ]
       },
       {
-        "name": "turret_69",
+        "name": "turret_68",
         "offset": [
           -1.386,
           1.75,
@@ -4380,20 +4427,6 @@
           -7.471,
           -4.719,
           0.615
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_70",
-        "offset": [
-          0.088,
-          1.672,
-          1.727
-        ],
-        "size": [
-          3.05,
-          0.05,
-          0.071
         ],
         "mount": "turret"
       },
@@ -4434,25 +4467,6 @@
         ]
       },
       {
-        "name": "turret_71",
-        "offset": [
-          -1.191,
-          1.776,
-          1.847
-        ],
-        "size": [
-          0.696,
-          0.304,
-          0.05
-        ],
-        "rotation": [
-          29.345,
-          -39.448,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
         "name": "body_55",
         "offset": [
           1.431,
@@ -4489,7 +4503,40 @@
         ]
       },
       {
-        "name": "turret_72",
+        "name": "turret_69",
+        "offset": [
+          0.051,
+          1.672,
+          2.204
+        ],
+        "size": [
+          1.12,
+          0.05,
+          0.187
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_70",
+        "offset": [
+          1.117,
+          1.737,
+          2.088
+        ],
+        "size": [
+          0.986,
+          0.204,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_71",
         "offset": [
           1.432,
           1.931,
@@ -4534,7 +4581,7 @@
         ]
       },
       {
-        "name": "turret_73",
+        "name": "turret_72",
         "offset": [
           1.437,
           1.922,
@@ -4553,7 +4600,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_74",
+        "name": "turret_73",
         "offset": [
           0.475,
           2.616,
@@ -4572,7 +4619,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_75",
+        "name": "turret_74",
         "offset": [
           0.475,
           2.616,
@@ -4586,7 +4633,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_76",
+        "name": "turret_75",
         "offset": [
           0.475,
           2.616,
@@ -4605,7 +4652,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_77",
+        "name": "turret_76",
         "offset": [
           0.475,
           2.616,
@@ -4619,7 +4666,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_78",
+        "name": "turret_77",
         "offset": [
           -1.044,
           2.303,
@@ -4652,7 +4699,7 @@
         "mount": "turret"
       },
       {
-        "name": "barrel_6",
+        "name": "barrel_10",
         "offset": [
           0,
           1.697,
@@ -4689,7 +4736,7 @@
         ]
       },
       {
-        "name": "turret_79",
+        "name": "turret_78",
         "offset": [
           0.025,
           2.644,
@@ -4703,7 +4750,7 @@
         "mount": "turret"
       },
       {
-        "name": "barrel_7",
+        "name": "barrel_11",
         "offset": [
           0,
           1.913,
@@ -4741,6 +4788,25 @@
           0.099,
           1.581
         ]
+      },
+      {
+        "name": "turret_79",
+        "offset": [
+          1.038,
+          1.806,
+          2.09
+        ],
+        "size": [
+          1.089,
+          0.144,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
+          -2.825
+        ],
+        "mount": "turret"
       },
       {
         "name": "turret_80",
@@ -4846,7 +4912,7 @@
         ]
       },
       {
-        "name": "barrel_8",
+        "name": "barrel_12",
         "offset": [
           0,
           2.125,
@@ -4966,6 +5032,25 @@
       {
         "name": "turret_91",
         "offset": [
+          -0.945,
+          1.672,
+          2.021
+        ],
+        "size": [
+          0.79,
+          0.05,
+          0.158
+        ],
+        "rotation": [
+          0,
+          -39.448,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_92",
+        "offset": [
           1.063,
           2.019,
           -2.638
@@ -4978,7 +5063,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_92",
+        "name": "turret_93",
         "offset": [
           -1.063,
           2.019,
@@ -4992,7 +5077,7 @@
         "mount": "turret"
       },
       {
-        "name": "barrel_9",
+        "name": "barrel_13",
         "offset": [
           0,
           1.741,
@@ -5011,7 +5096,7 @@
         "mount": "gun"
       },
       {
-        "name": "turret_93",
+        "name": "turret_94",
         "offset": [
           1.596,
           1.881,
@@ -5025,25 +5110,6 @@
         "rotation": [
           -2.688,
           2.577,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_94",
-        "offset": [
-          -1.596,
-          1.881,
-          -0.759
-        ],
-        "size": [
-          0.05,
-          0.05,
-          2.399
-        ],
-        "rotation": [
-          -2.688,
-          -2.577,
           0
         ],
         "mount": "turret"
@@ -5051,6 +5117,25 @@
       {
         "name": "turret_95",
         "offset": [
+          -1.596,
+          1.881,
+          -0.759
+        ],
+        "size": [
+          0.05,
+          0.05,
+          2.399
+        ],
+        "rotation": [
+          -2.688,
+          -2.577,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_96",
+        "offset": [
           1.596,
           2.05,
           -0.759
@@ -5063,25 +5148,6 @@
         "rotation": [
           -1.793,
           2.577,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_96",
-        "offset": [
-          -1.596,
-          2.05,
-          -0.759
-        ],
-        "size": [
-          0.05,
-          0.05,
-          2.397
-        ],
-        "rotation": [
-          -1.793,
-          -2.577,
           0
         ],
         "mount": "turret"
@@ -5090,6 +5156,25 @@
         "name": "turret_97",
         "offset": [
           -1.596,
+          2.05,
+          -0.759
+        ],
+        "size": [
+          0.05,
+          0.05,
+          2.397
+        ],
+        "rotation": [
+          -1.793,
+          -2.577,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_98",
+        "offset": [
+          -1.596,
           2.219,
           -0.759
         ],
@@ -5106,7 +5191,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_98",
+        "name": "turret_99",
         "offset": [
           1.596,
           2.219,
@@ -5125,7 +5210,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_99",
+        "name": "turret_100",
         "offset": [
           1.596,
           2.359,
@@ -5144,7 +5229,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_100",
+        "name": "turret_101",
         "offset": [
           -1.596,
           2.359,
@@ -5163,7 +5248,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_101",
+        "name": "turret_102",
         "offset": [
           1.467,
           1.75,
@@ -5178,25 +5263,6 @@
           -7.467,
           5.065,
           -0.66
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_102",
-        "offset": [
-          -0.847,
-          1.672,
-          1.933
-        ],
-        "size": [
-          0.791,
-          0.05,
-          0.142
-        ],
-        "rotation": [
-          0,
-          -18.217,
-          0
         ],
         "mount": "turret"
       },
@@ -5237,7 +5303,7 @@
         ]
       },
       {
-        "name": "barrel_10",
+        "name": "barrel_14",
         "offset": [
           0,
           2.216,
@@ -5326,43 +5392,24 @@
       {
         "name": "turret_106",
         "offset": [
-          1.393,
-          1.957,
-          1.823
-        ],
-        "size": [
-          0.151,
-          0.682,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          -17.792
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_107",
-        "offset": [
-          -1.149,
+          1.115,
           1.672,
-          1.866
+          2.067
         ],
         "size": [
-          0.723,
+          1.007,
           0.05,
-          0.138
+          0.1
         ],
         "rotation": [
           0,
-          -39.448,
+          27.234,
           0
         ],
         "mount": "turret"
       },
       {
-        "name": "turret_108",
+        "name": "turret_107",
         "offset": [
           1.28,
           2.256,
@@ -5575,7 +5622,7 @@
         ]
       },
       {
-        "name": "turret_109",
+        "name": "turret_108",
         "offset": [
           1.188,
           3.438,
@@ -5594,7 +5641,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_110",
+        "name": "turret_109",
         "offset": [
           -1.063,
           3.438,
@@ -5649,7 +5696,7 @@
         ]
       },
       {
-        "name": "turret_111",
+        "name": "turret_110",
         "offset": [
           -1.346,
           1.966,
@@ -5668,25 +5715,6 @@
         "mount": "turret"
       },
       {
-        "name": "turret_112",
-        "offset": [
-          -0.856,
-          1.965,
-          1.986
-        ],
-        "size": [
-          0.089,
-          0.689,
-          0.05
-        ],
-        "rotation": [
-          29.345,
-          -39.448,
-          -21.961
-        ],
-        "mount": "turret"
-      },
-      {
         "name": "body_81",
         "offset": [
           0,
@@ -5700,7 +5728,7 @@
         ]
       },
       {
-        "name": "turret_113",
+        "name": "turret_111",
         "offset": [
           -0.756,
           2.232,
@@ -5719,78 +5747,78 @@
         "mount": "turret"
       },
       {
-        "name": "turret_114",
+        "name": "turret_112",
         "offset": [
-          -1.07,
-          1.945,
-          1.824
+          -0.879,
+          1.672,
+          2.011
         ],
         "size": [
-          1.182,
+          1.156,
+          0.05,
+          0.05
+        ],
+        "rotation": [
+          0,
+          -28.448,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_113",
+        "offset": [
+          0.802,
+          2.223,
+          1.979
+        ],
+        "size": [
+          1.136,
+          0.05,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
+          -2.825
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_114",
+        "offset": [
+          -1.125,
+          1.653,
+          1.992
+        ],
+        "size": [
+          1.115,
           0.05,
           0.05
         ],
         "rotation": [
           29.345,
           -39.448,
-          -34.079
+          0
         ],
         "mount": "turret"
       },
       {
         "name": "turret_115",
         "offset": [
-          0.924,
+          -1.109,
           1.672,
-          1.976
+          1.968
         ],
         "size": [
-          1.17,
+          1.109,
           0.05,
           0.05
         ],
         "rotation": [
           0,
-          7.379,
+          -39.448,
           0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_116",
-        "offset": [
-          1.146,
-          1.948,
-          1.955
-        ],
-        "size": [
-          1.105,
-          0.05,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          34.612
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_117",
-        "offset": [
-          1.203,
-          1.972,
-          1.912
-        ],
-        "size": [
-          0.086,
-          0.643,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          12.913
         ],
         "mount": "turret"
       },
@@ -5821,7 +5849,7 @@
         ]
       },
       {
-        "name": "turret_118",
+        "name": "turret_116",
         "offset": [
           1.063,
           2.087,
@@ -5835,7 +5863,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_119",
+        "name": "turret_117",
         "offset": [
           1.063,
           2.188,
@@ -5849,10 +5877,38 @@
         "mount": "turret"
       },
       {
-        "name": "turret_120",
+        "name": "turret_118",
         "offset": [
           1.063,
           2.306,
+          -2.638
+        ],
+        "size": [
+          0.05,
+          0.05,
+          1.1
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_119",
+        "offset": [
+          -1.063,
+          2.087,
+          -2.638
+        ],
+        "size": [
+          0.05,
+          0.05,
+          1.1
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_120",
+        "offset": [
+          -1.063,
+          2.188,
           -2.638
         ],
         "size": [
@@ -5866,34 +5922,6 @@
         "name": "turret_121",
         "offset": [
           -1.063,
-          2.087,
-          -2.638
-        ],
-        "size": [
-          0.05,
-          0.05,
-          1.1
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_122",
-        "offset": [
-          -1.063,
-          2.188,
-          -2.638
-        ],
-        "size": [
-          0.05,
-          0.05,
-          1.1
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_123",
-        "offset": [
-          -1.063,
           2.306,
           -2.638
         ],
@@ -5905,7 +5933,7 @@
         "mount": "turret"
       },
       {
-        "name": "turret_124",
+        "name": "turret_122",
         "offset": [
           -1.489,
           1.809,
@@ -5919,6 +5947,44 @@
         "rotation": [
           -7.021,
           -4.46,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_123",
+        "offset": [
+          1.428,
+          1.957,
+          1.805
+        ],
+        "size": [
+          0.075,
+          0.707,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
+          -17.792
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_124",
+        "offset": [
+          1.162,
+          1.654,
+          2.111
+        ],
+        "size": [
+          1.045,
+          0.05,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
           0
         ],
         "mount": "turret"
@@ -5964,6 +6030,25 @@
       {
         "name": "turret_127",
         "offset": [
+          0.878,
+          1.672,
+          2.134
+        ],
+        "size": [
+          0.976,
+          0.05,
+          0.05
+        ],
+        "rotation": [
+          0,
+          18.311,
+          0
+        ],
+        "mount": "turret"
+      },
+      {
+        "name": "turret_128",
+        "offset": [
           -0.896,
           2.292,
           1.298
@@ -5981,39 +6066,20 @@
         "mount": "turret"
       },
       {
-        "name": "turret_128",
-        "offset": [
-          1.036,
-          1.672,
-          1.993
-        ],
-        "size": [
-          0.836,
-          0.05,
-          0.05
-        ],
-        "rotation": [
-          0,
-          7.379,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
         "name": "turret_129",
         "offset": [
-          -1.117,
+          -0.797,
           1.672,
-          -0.849
+          2.03
         ],
         "size": [
-          0.823,
+          0.869,
           0.05,
           0.05
         ],
         "rotation": [
           0,
-          7.379,
+          -39.448,
           0
         ],
         "mount": "turret"
@@ -6021,62 +6087,24 @@
       {
         "name": "turret_130",
         "offset": [
-          -1.221,
+          -1.174,
           1.672,
-          1.878
+          -0.784
         ],
         "size": [
-          0.82,
+          0.734,
           0.05,
           0.05
         ],
         "rotation": [
           0,
-          -39.448,
+          18.311,
           0
         ],
         "mount": "turret"
       },
       {
         "name": "turret_131",
-        "offset": [
-          -1.255,
-          1.663,
-          1.877
-        ],
-        "size": [
-          0.757,
-          0.05,
-          0.05
-        ],
-        "rotation": [
-          29.345,
-          -39.448,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_132",
-        "offset": [
-          1.268,
-          1.969,
-          1.881
-        ],
-        "size": [
-          0.057,
-          0.666,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          12.913
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_133",
         "offset": [
           -1.185,
           2.291,
@@ -6095,6 +6123,25 @@
         "mount": "turret"
       },
       {
+        "name": "turret_132",
+        "offset": [
+          1.381,
+          1.955,
+          1.83
+        ],
+        "size": [
+          0.05,
+          0.718,
+          0.05
+        ],
+        "rotation": [
+          26.452,
+          27.234,
+          -17.792
+        ],
+        "mount": "turret"
+      },
+      {
         "name": "mg_2",
         "offset": [
           0.475,
@@ -6109,45 +6156,26 @@
         "mount": "turret"
       },
       {
+        "name": "turret_133",
+        "offset": [
+          0.011,
+          1.789,
+          2.384
+        ],
+        "size": [
+          0.664,
+          0.05,
+          0.05
+        ],
+        "rotation": [
+          -25.581,
+          6.849,
+          22.78
+        ],
+        "mount": "turret"
+      },
+      {
         "name": "turret_134",
-        "offset": [
-          -0.841,
-          1.672,
-          1.904
-        ],
-        "size": [
-          0.676,
-          0.05,
-          0.05
-        ],
-        "rotation": [
-          0,
-          -39.448,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_135",
-        "offset": [
-          -0.872,
-          1.672,
-          2.012
-        ],
-        "size": [
-          0.671,
-          0.05,
-          0.05
-        ],
-        "rotation": [
-          0,
-          -18.217,
-          0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_136",
         "offset": [
           1.481,
           1.709,
@@ -6192,40 +6220,21 @@
         ]
       },
       {
-        "name": "turret_137",
+        "name": "turret_135",
         "offset": [
-          -0.784,
-          1.672,
-          1.915
+          -0.001,
+          1.903,
+          2.44
         ],
         "size": [
-          0.635,
+          0.629,
           0.05,
           0.05
         ],
         "rotation": [
-          0,
-          -39.448,
+          -25.581,
+          6.849,
           0
-        ],
-        "mount": "turret"
-      },
-      {
-        "name": "turret_138",
-        "offset": [
-          1.307,
-          1.947,
-          1.873
-        ],
-        "size": [
-          0.05,
-          0.634,
-          0.05
-        ],
-        "rotation": [
-          26.452,
-          27.234,
-          12.913
         ],
         "mount": "turret"
       },

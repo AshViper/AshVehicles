@@ -362,7 +362,16 @@
   "mh_6": {
     "seats": 2,
     "pairs": 0,
-    "span": 8.33,
+    "span": 9.163,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": true
+  },
+  "ah_1s": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 13.4,
     "tips": null,
     "centre": null,
     "update": null,

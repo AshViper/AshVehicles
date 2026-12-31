@@ -29,10 +29,11 @@ for (const arg of process.argv.slice(2)) {
   ctx.__def = def;
   ctx.__bb = JSON.parse(fs.readFileSync(res + `assets/ashvehicles/bbmodel/entity/${id}.bbmodel`, "utf8"));
   ctx.__name = id + ".json";
+  ctx.__minCube = process.env.MIN_CUBE || 0.6;
   const r = vm.runInContext(`(()=>{
     forgetMachine(); state.scale = __def.model.scale; loadGeo(bbmodelToGeo(__bb).geo); takeJson(__def, __name);
     autoCameras(); const chase = point("chase") && point("chase").pos.slice();
-    state.auto.raw = true; state.auto.skip = true; state.auto.minCube = 0.6;
+    state.auto.raw = true; state.auto.skip = true; state.auto.minCube = +__minCube;
     const plan = planBoxes();
     const items = state.items.filter(i => i.kind !== "box");
     const made = plan.boxes.map(b => { const nb = newBox(b.name, b.offset.slice(), b.size.slice());

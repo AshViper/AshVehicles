@@ -72,6 +72,7 @@ SPEC = {
                    note='CPG in front; works the M230 (stations seat 1). Eye as placed by hand: the CPG '
                         'looks into the sight, and at the design-eye 2.69 the three screens no longer fit '
                         'the panel under it (dev/tool/mfd)')],
+    'mh_6': [dict(role=P), dict(role=C)],
     'rah_66': [dict(role=P, z=3.45, note='pilot in front, as built (the file had him behind)'),
                dict(role=C, z=2.3, note='WSO behind; works the 20 mm (stations seat 1)')],
     'ju_87d': [dict(role=P), dict(role=B, y=1.75, note='radio operator / rear gunner, facing aft, on a seat the model does not have (1.95 before the 0.2 rider lift)')],

@@ -230,7 +230,8 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
             turnAboutY(model, station.bone(), TURRET_SIGN * Mth.wrapDegrees(yaw - station.rest()));
             // 俯仰は turnAboutX ではない。横向きに作られた砲塔の砲は、自分の X 軸周りでは上がらず
             // 転がる。{@link VehicleGeoModel#elevate} 参照。
-            elevate(model, station.elevates(), GUN_SIGN * pitch);
+            // 砲身が後ろ向きに作られた砲塔は、X 軸回りの俯仰も逆になる。
+            elevate(model, station.elevates(), GUN_SIGN * pitch, Math.abs(Mth.wrapDegrees(station.rest())) > 90.0F);
         }
 
         for (String wheel : setup.roadWheels()) {

@@ -9,9 +9,11 @@ import com.ashvehicles.entity.VehicleProjectile;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * 弾が着く先の chunk を、着く前に生成させない。
@@ -43,8 +45,11 @@ public abstract class RoundChunkLoadMixin {
     /**
      * この MOD の空を飛ぶ物なら chunk を要求せず null を返す。戻り値は捨てられるので null で構わない。
      *
-     * <p>{@code @Redirect} を使うのは、消したいのがメソッド全体ではなく最後の1行だから。位置の更新も
-     * セクションの移動も今まで通り走る。
+     * <p>差し替えるのは最後の1行だけで、位置の更新もセクションの移動も今まで通り走る。
+     *
+     * <p>{@code @Redirect} ではなく {@code @WrapOperation} なのは、Superb Warfare が同じ呼び出しを
+     * {@code @Redirect} していて起動時に落ちたから（{@link PilotChunkGateMixin} と同じ事情）。対象外の
+     * エンティティは {@code original} を通すので、相手の差し替えもそのまま効く。
      *
      * <p><b>名簿にしてあるのは、条件が2つに分かれるからだ。</b>
      *
@@ -79,11 +84,12 @@ public abstract class RoundChunkLoadMixin {
      * <p>地上車両も入れていない。回廊を持たず、運転手のすぐ隣を数ブロック/tick で進むだけなので、
      * 未生成の地形へ自分から突っ込むことがない——この行が本当に保険として働く唯一の場所だ。
      */
-    @Redirect(method = "setPosRaw",
+    @WrapOperation(method = "setPosRaw",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;getChunk(II)"
                             + "Lnet/minecraft/world/level/chunk/LevelChunk;"))
-    private LevelChunk ashvehicles$leaveTheSkyAlone(Level level, int chunkX, int chunkZ) {
+    private LevelChunk ashvehicles$leaveTheSkyAlone(Level level, int chunkX, int chunkZ,
+            Operation<LevelChunk> original) {
         Object self = this;
 
         if (self instanceof VehicleProjectile || self instanceof CountermeasureEntity
@@ -92,6 +98,6 @@ public abstract class RoundChunkLoadMixin {
             return null;
         }
 
-        return level.getChunk(chunkX, chunkZ);
+        return original.call(level, chunkX, chunkZ);
     }
 }

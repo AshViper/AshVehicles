@@ -359,6 +359,20 @@ public class RocketEntity extends VehicleProjectile implements GeoEntity {
      *
      * @param down 機体の下方向（単位ベクトル）。射出ラックが押し出す向き
      */
+    public void verticalLaunch() {
+        this.climbTicks = VERTICAL_CLIMB_TICKS;
+    }
+
+    /** 垂直発射の1発。0 ならレールから撃った普通の弾。 */
+    private int climbTicks;
+
+    /** 真上へ上がっている時間と、そこから目標へ倒れる速さ（度/tick）。 */
+    private static final int VERTICAL_CLIMB_TICKS = 4;
+    private static final double VERTICAL_TURNOVER = 12.0;
+
+    /** 倒れ終わったか。終わるまではシーカーの視野の外でも見失わない。 */
+    private boolean turnedOver;
+
     public void dropLaunch(WeaponDefinition.Drop drop, Vec3 down) {
         this.dropTicks = Math.max(0, drop.ticks());
         this.eject = this.dropTicks > 0 ? down.scale(drop.eject()) : Vec3.ZERO;
@@ -413,6 +427,7 @@ public class RocketEntity extends VehicleProjectile implements GeoEntity {
     public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
         super.writeSpawnData(buffer);
         buffer.writeVarInt(this.dropTicks);
+        buffer.writeVarInt(this.climbTicks);
         buffer.writeFloat((float) this.eject.x);
         buffer.writeFloat((float) this.eject.y);
         buffer.writeFloat((float) this.eject.z);
@@ -422,6 +437,7 @@ public class RocketEntity extends VehicleProjectile implements GeoEntity {
     public void readSpawnData(RegistryFriendlyByteBuf buffer) {
         super.readSpawnData(buffer);
         this.dropTicks = buffer.readVarInt();
+        this.climbTicks = buffer.readVarInt();
         this.eject = new Vec3(buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
 
         // 発射速度（DATA_LAUNCH）が先に届いていたら、落とし方を知った今もう一度当て直す。届く順番に
@@ -1143,6 +1159,22 @@ public class RocketEntity extends VehicleProjectile implements GeoEntity {
         // 据えた点は「見失う」対象ではない。座標は視野から出て行かないし、失探させたところで捜索する物も
         // 無い。弾道弾は真上へ上がってから倒し込むので、上昇中の視線角は平気で90度を超える——ここで捨てて
         // いたら、上がりきった瞬間に誘導を失って落ちるだけの物になる。諦めるかどうかは follow の管轄だ。
+        if (this.climbTicks > 0 && !this.turnedOver) {
+            if (this.age <= this.climbTicks) {
+                return heading;
+            }
+
+            if (off > guidance.trackAngle() * 0.5) {
+                Vec3 axis = heading.cross(losDirection);
+
+                // 真後ろはどちらへ倒れても同じ。
+                return rotateAbout(heading, axis.lengthSqr() < 1.0E-8 ? new Vec3(1.0, 0.0, 0.0) : axis.normalize(),
+                        Math.toRadians(Math.min(off, VERTICAL_TURNOVER)));
+            }
+
+            this.turnedOver = true;
+        }
+
         if (laid == null && cue == null && off > guidance.trackAngle()) {
             this.lose();
 

@@ -280,18 +280,21 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
      *             bone — but they need it exactly: a box marked {@code "turret"} in the collision
      *             file is swung about this point, and a ring half a block out puts the gun's box
      *             half a block off the gun at every angle but dead ahead
+     * @param hullElevation the gun is fixed in the hull, and laying it in elevation tips the whole
+     *                      hull on its suspension (Strv 103)
      */
     public record Turret(float traverseRate, float elevationRate, float depression, float elevation,
-            Vec3 ring) {
+            Vec3 ring, boolean hullElevation) {
         /** A vehicle with no turret at all: nothing traverses and nothing elevates. */
-        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO);
+        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO, false);
 
         public static final Codec<Turret> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.FLOAT.optionalFieldOf("traverse_rate", 1.8F).forGetter(Turret::traverseRate),
                 Codec.FLOAT.optionalFieldOf("elevation_rate", 1.2F).forGetter(Turret::elevationRate),
                 Codec.FLOAT.optionalFieldOf("depression", 9.0F).forGetter(Turret::depression),
                 Codec.FLOAT.optionalFieldOf("elevation", 20.0F).forGetter(Turret::elevation),
-                Vec3.CODEC.optionalFieldOf("ring", Vec3.ZERO).forGetter(Turret::ring)
+                Vec3.CODEC.optionalFieldOf("ring", Vec3.ZERO).forGetter(Turret::ring),
+                Codec.BOOL.optionalFieldOf("hull_elevation", false).forGetter(Turret::hullElevation)
         ).apply(instance, Turret::new));
 
         /** Whether this vehicle has a turret worth turning. */
@@ -679,10 +682,10 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
      *                  at that end. Left out, nothing does. See {@link Backblast}
      */
     public record Launcher(Optional<ResourceLocation> missile, Vec3 rail,
-            List<ResourceLocation> ammunition, Optional<Backblast> backblast, List<Vec3> mounts) {
+            List<ResourceLocation> ammunition, Optional<Backblast> backblast, List<Vec3> mounts, List<Vec3> cells) {
         /** A vehicle with no missiles. */
         public static final Launcher NONE =
-                new Launcher(Optional.empty(), Vec3.ZERO, List.of(), Optional.empty(), List.of());
+                new Launcher(Optional.empty(), Vec3.ZERO, List.of(), Optional.empty(), List.of(), List.of());
 
         public static final Codec<Launcher> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.optionalFieldOf("missile").forGetter(Launcher::missile),
@@ -690,7 +693,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                 ResourceLocation.CODEC.listOf().optionalFieldOf("ammunition", List.of())
                         .forGetter(Launcher::ammunition),
                 Backblast.CODEC.optionalFieldOf("backblast").forGetter(Launcher::backblast),
-                Vec3.CODEC.listOf().optionalFieldOf("mounts", List.of()).forGetter(Launcher::mounts)
+                Vec3.CODEC.listOf().optionalFieldOf("mounts", List.of()).forGetter(Launcher::mounts),
+                // 垂直発射機の蓋（車体座標）。書けばミサイルはここから真上へ出て、上がってから目標へ倒れる。
+                Vec3.CODEC.listOf().optionalFieldOf("cells", List.of()).forGetter(Launcher::cells)
         ).apply(instance, Launcher::new));
 
         /** Whether there are any tubes at all. */

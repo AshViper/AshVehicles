@@ -30,7 +30,7 @@ sound: another tank's reload would play as if inside your own turret.
 Run it again whenever a main gun's rounds_per_second changes, or a new
 vehicle with a slow main gun is added.
 
-Usage: python dev/tool/reload/build.py
+Usage: python dev/tool/reload/build.py [--missing]
 """
 
 import glob
@@ -39,6 +39,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SOURCE = os.path.join(ROOT, 'dev', 'tool', 'reload', 'source.ogg')
@@ -94,8 +95,14 @@ def encode(target_seconds, out_path, source_seconds):
     samples = int(round(target_seconds * RATE))
     chain = ['aformat=channel_layouts=mono', 'aresample=%d' % RATE]
     if target_seconds is not None and abs(target_seconds - source_seconds) > 1e-3:
-        chain.append('rubberband=tempo=%.6f:pitchq=quality:transients=crisp'
-                     % (source_seconds / target_seconds))
+        tempo = source_seconds / target_seconds
+        if b'rubberband' in subprocess.run(['ffmpeg', '-v', 'quiet', '-filters'], capture_output=True).stdout:
+            chain.append('rubberband=tempo=%.6f:pitchq=quality:transients=crisp' % tempo)
+        else:  # atempo takes 0.5 and up per step, so slow reloads chain it
+            while tempo < 0.5:
+                chain.append('atempo=0.5')
+                tempo /= 0.5
+            chain.append('atempo=%.6f' % tempo)
     chain += ['apad', 'atrim=end_sample=%d' % samples]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SOURCE, '-af', ','.join(chain),
                     '-c:a', 'libvorbis', '-q:a', '6', out_path], check=True)
@@ -123,7 +130,10 @@ def rewrite_sounds_json(names):
 
 def main():
     source_seconds = duration(SOURCE)
-    encode(source_seconds, os.path.join(SOUNDS, 'breechsound.ogg'), source_seconds)
+    # --missing keeps the recordings already there and only writes the new guns'.
+    missing = '--missing' in sys.argv
+    if not missing:
+        encode(source_seconds, os.path.join(SOUNDS, 'breechsound.ogg'), source_seconds)
     print('%-16s %6.2f s  (reload.default, unstretched)' % ('breechsound', source_seconds))
 
     found = guns()
@@ -133,6 +143,8 @@ def main():
     for gun, ticks in sorted(found.items()):
         seconds = ticks / 20.0
         out = os.path.join(SOUNDS, 'reload_%s.ogg' % gun)
+        if missing and os.path.exists(out):
+            continue
         encode(seconds, out, source_seconds)
         print('%-16s %6.2f s  (%d ticks, x%.2f)  -> %.3f s'
               % (gun, seconds, ticks, seconds / source_seconds, duration(out)))

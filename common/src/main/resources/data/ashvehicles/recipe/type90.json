@@ -30,7 +30,8 @@
   "tree": {
     "nation": "jp",
     "role": "armor",
-    "row": 38,
-    "rank": 3
+    "row": 44,
+    "rank": 3,
+    "requires": "ashvehicles:chi_ha"
   }
 }

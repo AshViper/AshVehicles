@@ -289,7 +289,7 @@ public ParticleRenderType getRenderType\(\) \{\s*return ParticleRenderType\.NO_R
 \.matches\(key, scan\) => .matches(event.getKeyEvent())
 \bscreen\.init\(minecraft, => screen.init(
 # A living render event carries a render state, not the entity; players' states carry the id.
-if \(event\.getEntity\(\) == Minecraft\.getInstance\(\)\.player && isShowing\(\)\) => if (event.getRenderState() instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState rider\n                && Minecraft.getInstance().player != null && rider.id == Minecraft.getInstance().player.getId() && isShowing())
+Entity entity = event\.getEntity\(\); => Entity entity = event.getRenderState() instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState rider\n                && Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getEntity(rider.id) : null;
 onRenderRider\(RenderLivingEvent\.Pre<\?, \?> event\) => onRenderRider(RenderLivingEvent.Pre<?, ?, ?> event)
 \(VertexConsumer buffer, PoseStack\.Pose pose,(?=\s*float x0) => (com.ashvehicles.compat.GuiQuads buffer, org.joml.Matrix3x2f pose,
 (public final class PlainVertices implements VertexConsumer \{) => $1\n    @Override\n    public VertexConsumer setColor(int colour) {\n        return this.setColor((colour >> 16) & 0xFF, (colour >> 8) & 0xFF, colour & 0xFF, colour >>> 24);\n    }\n\n    @Override\n    public VertexConsumer setLineWidth(float width) {\n        this.target.setLineWidth(width);\n        return this;\n    }\n
@@ -324,7 +324,7 @@ material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toAr
 \bpublic void renderBackground\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, float partialTick\) => public void extractBackground(GuiGraphicsExtractor $1, int mouseX, int mouseY, float partialTick)
 
 # Exhaust plumes and navigation lights: drawn straight away, with the game's additive type (no late pass here).
-LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> draw\((.*), ps, bufs\)\); => draw($1, poseStack, buffers);
+LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> (draw|drawShip)\((.*), ps, bufs\)\); => $1($2, poseStack, buffers);
 \b(PlumeRenderType\.PLUME|LightRenderType\.LIGHT|LightRenderType\.GLOW)\b => net.minecraft.client.renderer.rendertype.RenderTypes.lightning()
 private static final class (PlumeRenderType|LightRenderType) extends RenderType \{[\s\S]*\n    \}(?=\s*\n\}) => 
 # 26.1 moved the modifier keys onto Minecraft.

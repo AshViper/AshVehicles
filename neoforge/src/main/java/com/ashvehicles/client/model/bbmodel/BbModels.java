@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 
+import com.ashvehicles.client.model.BoneMesh;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -209,6 +210,8 @@ public final class BbModels {
             Model raw = KeyFramesAdapter.GEO_GSON.fromJson(geometry.json(), Model.class);
             BakedGeoModel model = BakedModelFactory.getForNamespace(file.getNamespace())
                     .constructGeoModel(GeometryTree.fromModel(raw));
+
+            BoneMesh.flatten(model.topLevelBones());
 
             for (BbModelFile.Mesh mesh : geometry.meshes()) {
                 GeoBone bone = model.getBone(mesh.bone()).orElseThrow();

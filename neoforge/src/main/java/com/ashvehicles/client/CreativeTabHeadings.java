@@ -147,14 +147,13 @@ public final class CreativeTabHeadings {
         Minecraft minecraft = Minecraft.getInstance();
 
         ModCreativeTabs.nation = nation;
-        // このタブの中身は権限を見ないので false でよい。
-        ModCreativeTabs.MAIN.get().buildContents(new CreativeModeTab.ItemDisplayParameters(
-                minecraft.player.connection.enabledFeatures(), false, minecraft.level.registryAccess()));
+        // ModernFix は引数が前回と同じ組み立てを飛ばす。このタブは権限を見ないので、権限を変えて2回呼べば必ず作り直される。
+        for (boolean permissions : new boolean[] {true, false}) {
+            ModCreativeTabs.MAIN.get().buildContents(new CreativeModeTab.ItemDisplayParameters(
+                    minecraft.player.connection.enabledFeatures(), permissions, minecraft.level.registryAccess()));
+        }
         // 画面を組み直すと、今のタブを選び直して先頭から並べる。
         screen.init(minecraft, screen.width, screen.height);
-        // 一時的な調査用ログ: jar で絞れない原因が分かったら消す。
-        AshVehicles.LOGGER.info("nation filter {}: tab={} screen={}", nation,
-                ModCreativeTabs.MAIN.get().getDisplayItems().size(), screen.getMenu().items.size());
     }
 
     /** 選択中のタブは非公開なので中身で見分ける。先頭が仕切りなのはこの MOD のタブだけ（検索には仕切りが出ない）。 */

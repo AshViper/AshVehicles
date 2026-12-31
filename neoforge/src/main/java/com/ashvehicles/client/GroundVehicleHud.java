@@ -688,7 +688,7 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
             // 同じに見えるし、頭上の機体に対しては「砲架がストッパーに当たるまであとどれだけか」が、掃射できるか1秒を
             // 無駄にするかの違いになる。
             panel.pair("ELV", AircraftHud.DIM,
-                    String.format("%+d°", Math.round(vehicle.getGunPitch(partialTick))), AircraftHud.GREEN);
+                    String.format("%+d°", Math.round(vehicle.getElevation(partialTick))), AircraftHud.GREEN);
             // 山なりに撃つ砲では、その仰角が何ブロック先を意味するかが仰角自身からは読めない。reach 参照。
             reach(panel, vehicle);
         }

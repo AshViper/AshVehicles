@@ -85,7 +85,7 @@ def recipes = tasks.register('recipes261') {
     outputs.dir(out)
     doLast {
         def root = out.get().asFile
-        delete(root)
+        root.deleteDir()
         def folder = new File(root, 'data_261/data/ashvehicles/recipe')
         folder.mkdirs()
         new File(root, 'data_261/pack.mcmeta').text =

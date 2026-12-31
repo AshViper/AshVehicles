@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.google.common.collect.MapMaker;
@@ -163,7 +164,7 @@ public final class BakedGeometry {
     }
 
     /** 立方体は描画前に自身の支点周りに回される。これがその回転だ。 */
-    private static Matrix4f cubeTransform(GeoCube cube, Matrix4f into) {
+    static Matrix4f cubeTransform(GeoCube cube, Matrix4f into) {
         return new Matrix4f(into)
                 .translate((float) cube.pivot().x() / UNITS, (float) cube.pivot().y() / UNITS,
                         (float) cube.pivot().z() / UNITS)
@@ -205,7 +206,8 @@ public final class BakedGeometry {
 
     /** Z→Y→X の順。GeckoLib がボーンも立方体もこの順で回す。 */
     public static Matrix4f rotation(float x, float y, float z) {
-        return new Matrix4f().rotateZ(z).rotateY(y).rotateX(x);
+        // 行列の rotateZ などは cos を sin から出すので、90 度の近くで 0.001 ブロックずれる。
+        return new Matrix4f().rotation(new Quaternionf().rotationZYX(z, y, x));
     }
 
     /**

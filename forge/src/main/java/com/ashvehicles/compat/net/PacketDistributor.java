@@ -27,6 +27,6 @@ public final class PacketDistributor {
 
     private static void send(net.minecraftforge.network.PacketDistributor.PacketTarget target,
             CustomPacketPayload payload) {
-        PayloadRegistrar.channel.send(target, PayloadRegistrar.envelope(payload));
+        PayloadRegistrar.toClient(payload).forEach(message -> PayloadRegistrar.channel.send(target, message));
     }
 }

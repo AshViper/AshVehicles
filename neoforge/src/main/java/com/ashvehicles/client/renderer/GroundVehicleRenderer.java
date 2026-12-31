@@ -44,6 +44,7 @@ public class GroundVehicleRenderer extends VehicleRenderer<GroundVehicleEntity> 
             MultiBufferSource bufferSource, int packedLight) {
         super.render(vehicle, yaw, partialTick, poseStack, bufferSource, packedLight);
         this.drawAttachedMissiles(vehicle, partialTick, poseStack, bufferSource, packedLight);
+        NavLights.draw(vehicle, partialTick, poseStack, bufferSource);
     }
 
     /**

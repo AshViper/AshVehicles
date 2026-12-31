@@ -568,6 +568,9 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * まで拾ってしまう。
      */
     private float turned;
+    /** 船の舵角（-1〜1）と回頭の速さ（度/tick）。舵は一気に切れず、船体の向きも慣性で遅れて付いてくる。 */
+    private float rudder;
+    private float yawRate;
 
     /** 操舵輪の切れ角（度）と、その前tick値。 */
     private float steerAngle;
@@ -1112,6 +1115,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * <p>渡すのは<b>角度ではなく点</b>だ。人の砲手が視線という点を持つのと同じで、そこから角度を出すのは
      * 砲塔の側の仕事——見越しも弾道の落ちも AI が点に織り込んでおり、機械の限界と制動はここから下が掛ける。
      */
+    @Nullable
+    public Vec3 getBotAim() {
+        return this.botAim;
+    }
+
     public void aimAt(@Nullable Vec3 point) {
         this.botAim = point;
     }
@@ -1710,6 +1718,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.speed = travelSpeed;
         this.entityData.set(DATA_SPEED, travelSpeed);
         this.setTurret(turret, gun);
+        this.hullPitch -= this.hullLay();
     }
 
     /** 同上に砲塔と砲を加えた版。戦車で見える物の大半はこれ。 */
@@ -1728,7 +1737,18 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     }
 
     public float getGunPitch(float partialTick) {
+        // 車体固定の砲は車体に対して動かない。俯仰は buildAttitude が車体の傾きとして出す。
+        return this.getStats().turret().hullElevation() ? 0.0F : this.getElevation(partialTick);
+    }
+
+    /** 照準が今取っている俯仰角。車体で俯仰する車両では砲ではなく車体の傾き。 */
+    public float getElevation(float partialTick) {
         return Mth.lerp(partialTick, this.gunPitchO, this.gunPitch);
+    }
+
+    /** 車体の傾きのうち、地面ではなく照準が作っている分（度）。 */
+    private float hullLay() {
+        return this.getStats().turret().hullElevation() ? this.gunPitch : 0.0F;
     }
 
     /**
@@ -2259,6 +2279,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
                     + Mth.wrapDegrees(reportedYaw - this.turretYaw) * TURRET_CATCH_UP);
             this.gunPitch += (reportedPitch - this.gunPitch) * TURRET_CATCH_UP;
             // この側へ通知された速度から進める。運転側が自分の車輪を回しているのと同じ値だ。
+            this.hullPitch -= this.hullLay();
             this.windTrack(this.speed);
         }
 
@@ -2432,6 +2453,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.kickCooldown = Math.max(this.kickCooldown - 1, 0);
         this.steer(definition.powertrain());
         this.accelerate(definition.powertrain(), definition.suspension());
+
+        if (definition.isShip()) {
+            this.dragInTurn(definition.powertrain());
+        }
+
         this.travel();
 
         // 船が戦車と異なるのは車体の支えられ方だけで、違いはそれが全てだ。戦車は履帯下の地面に沿って寝、
@@ -2483,27 +2509,68 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             return;
         }
 
+        if (this.getStats().isShip()) {
+            this.steerShip(powertrain);
+            return;
+        }
+
         if (this.input.steer() == 0.0F) {
             return;
         }
 
         float top = Math.max(powertrain.maxSpeed(), STANDSTILL);
         float fraction = Mth.clamp(Math.abs(this.speed) / top, 0.0F, 1.0F);
-        float rate = powertrain.pivotRate() <= 0.0F && !this.getStats().isShip()
+        float rate = powertrain.pivotRate() <= 0.0F
                 ? wheeledSteerRate(fraction, powertrain.steerRate())
                 : Mth.lerp(fraction, powertrain.pivotRate(), powertrain.steerRate());
         // 大きさは速度から、符号は進行方向から取る。大きさだけを取ると——上の abs が残すのがそれだ——後進中の
         // 車両が前進時と同じ向きに曲がってしまい、後退でコーナーを回ると舵が逆になる。
         float astern = this.speed < -STANDSTILL ? -1.0F : 1.0F;
-        float turn = this.input.steer() * rate * astern;
+        this.turnHull(this.input.steer() * rate * astern);
+    }
 
+    /** 舵が端から端の半分を動く速さ（1 tick）。中立から一杯まで2秒。 */
+    private static final float RUDDER_RATE = 0.025F;
+
+    /** 回頭が舵の求める速さへ近づく割合（1 tick）。 */
+    private static final float YAW_RESPONSE = 0.035F;
+
+    /** 一杯に舵を切って回っている間に出せる速度の割合の落ち込みと、そこへ落ちる速さ。 */
+    private static final float TURN_DRAG = 0.3F;
+    private static final float TURN_BRAKING = 0.003F;
+
+    /** 傾き（度）＝これ × 速度 × 角速度（ラジアン）。全速の急旋回で約8度。 */
+    private static final float HEEL_GAIN = 1200.0F;
+
+    /** 舵は水の流れが当たって初めて効く。停まった船は回らず、速いほどよく回る。 */
+    private void steerShip(GroundVehicleDefinition.Powertrain powertrain) {
+        this.rudder = Mth.approach(this.rudder, this.input.steer(), RUDDER_RATE);
+        float flow = Mth.clamp(this.speed / Math.max(powertrain.maxSpeed(), STANDSTILL), -1.0F, 1.0F);
+        float asked = this.rudder * powertrain.steerRate() * Math.signum(flow) * Mth.sqrt(Math.abs(flow));
+        this.yawRate = Mth.lerp(YAW_RESPONSE, this.yawRate, asked);
+        this.turnHull(this.yawRate);
+    }
+
+    /** 回頭で食われる行き足。 */
+    private void dragInTurn(GroundVehicleDefinition.Powertrain powertrain) {
+        float hard = Math.min(Math.abs(this.yawRate) / Math.max(powertrain.steerRate(), 0.001F), 1.0F);
+        float limit = powertrain.maxSpeed() * (1.0F - TURN_DRAG * hard);
+
+        if (this.speed > limit) {
+            this.speed = Math.max(limit, this.speed - TURN_BRAKING);
+        }
+    }
+
+    private void turnHull(float turn) {
         this.turned = turn;
         this.heading = Mth.wrapDegrees(this.heading + turn);
         this.setYRot(this.heading);
         // 砲塔が照準するのは車体ではなくワールドなので、車体が今行った回転を——どちら向きであれ——巻き戻す。
         // これがスタビライザーの全てだ。無ければ車体が曲がるたび砲が目標から外れ、砲手は戦闘中ずっと据え直す
         // ことになる。
-        this.turretYaw = Mth.wrapDegrees(this.turretYaw - turn);
+        if (!this.getStats().turret().hullElevation()) {
+            this.turretYaw = Mth.wrapDegrees(this.turretYaw - turn);
+        }
     }
 
     /** 装輪車両の旋回率が最大になる速度（最高速に対する比）。 */
@@ -3848,7 +3915,9 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         // 平らな水面に傾斜は無いので、船は傾けた物の角度を保たず常に水平へ戻る。
         float trim = Mth.clamp(buoyancy.trimRate(), 0.0F, 1.0F);
         this.hullPitch = Mth.lerp(trim, this.hullPitch, 0.0F);
-        this.hullBank = Mth.lerp(trim, this.hullBank, 0.0F);
+        // 旋回中は遠心力で外側へ傾く。正のバンクは右舷下げなので、右回頭では負。
+        float heel = -HEEL_GAIN * this.speed * this.yawRate * DEG_TO_RAD;
+        this.hullBank = Mth.lerp(trim, this.hullBank, this.afloat ? heel : 0.0F);
         this.setXRot(-this.hullPitch);
 
         double surface = this.waterSurfaceUnder(this.position());
@@ -4019,8 +4088,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
                 float[] angles = Attitude.mountAngles(this.getAttitude(1.0F), want);
 
                 this.setTurret(
-                        this.slewYaw(angles[0], turret.traverseRate()),
-                        this.slewPitch(Mth.clamp(angles[1], -turret.depression(), turret.elevation()),
+                        this.slewYaw(turret.hullElevation() ? 0.0F : angles[0], turret.traverseRate()),
+                        this.slewPitch(Mth.clamp(angles[1] + this.hullLay(), -turret.depression(), turret.elevation()),
                                 turret.elevationRate()));
             }
 
@@ -4031,7 +4100,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             return;
         }
 
-        float wantYaw = Mth.wrapDegrees(crew.getYRot() - this.heading);
+        // 車体固定の砲は左右に振れない。向けるのは車体の旋回だけ。
+        float wantYaw = turret.hullElevation() ? 0.0F : Mth.wrapDegrees(crew.getYRot() - this.heading);
         float wantPitch = Mth.clamp(-(crew.getXRot() + this.sightTilt) - this.hullPitch,
                 -turret.depression(), turret.elevation());
 
@@ -4234,7 +4304,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
 
     /** 車体の回転。運転手が操る方位＋地面が与える2角から組む。 */
     private Quaternionf buildAttitude() {
-        float pitch = this.hullPitch + (float) Math.toDegrees(this.tipPitch.angle());
+        float pitch = this.hullPitch + this.hullLay() + (float) Math.toDegrees(this.tipPitch.angle());
         float bank = this.hullBank - (float) Math.toDegrees(this.tipRoll.angle());
 
         return Attitude.of(this.heading, -pitch).rotateZ(bank * DEG_TO_RAD);
@@ -4467,7 +4537,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      */
     private boolean looksTipped() {
         float bank = Attitude.bank(this.attitude);
-        float pitch = -Attitude.elevation(this.attitude);
+        float pitch = -Attitude.elevation(this.attitude) - this.hullLay();
         float keptBank = this.hullBank;
         float keptPitch = this.hullPitch;
         this.hullBank = bank;
@@ -4490,7 +4560,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         }
 
         float bank = Attitude.bank(this.attitude);
-        float pitch = -Attitude.elevation(this.attitude);
+        float pitch = -Attitude.elevation(this.attitude) - this.hullLay();
         // 角度だけでは斜面と転倒を分けられない。45 度の階段では車体の傾きが 39〜50 度を振れるので、降りた
         // 瞬間に 48 度の車体を転倒と読み、Tumble の持ち上げで車体ごと宙に浮かせてから後ろへ倒していた。
         // 履帯の両端がその傾きで地面に着いていれば、それは斜面の姿勢であってばねの物。
@@ -4606,7 +4676,9 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
                 * YAW_GIVE;
         this.heading = Mth.wrapDegrees(this.heading + swing);
         this.setYRot(this.heading);
-        this.turretYaw = Mth.wrapDegrees(this.turretYaw - swing);
+        if (!this.getStats().turret().hullElevation()) {
+            this.turretYaw = Mth.wrapDegrees(this.turretYaw - swing);
+        }
     }
 
     /** 車体の指向を水平面上の単位ベクトルで。 */

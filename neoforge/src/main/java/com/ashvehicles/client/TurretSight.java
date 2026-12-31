@@ -2,9 +2,11 @@ package com.ashvehicles.client;
 
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.entity.GroundVehicleEntity;
+import com.ashvehicles.vehicle.VehicleType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import com.ashvehicles.compat.EventBusSubscriber;
@@ -114,15 +116,20 @@ public final class TurretSight {
     }
 
     /**
-     * 照準を覗いている本人は描かない。
+     * 戦車の乗員は描かない。車体の中にいるので、描くと装甲から頭や体がはみ出す。艦と据付砲、砲塔の無い車両
+     * （トラック）の乗員は見えたままにする。
      *
-     * <p>接眼部は砲塔上面にあり、乗員自身は車体の中——その1ブロックほど下に座っている。一人称ではそもそも
-     * 描かれないので何も起きないが、三人称のまま右クリックした乗員には自分の後頭部が画面の下半分に映る。
-     * 描かないのが正しい：覗いている本人は、覗いている物の後ろにはいない。
+     * <p>照準を覗いている本人も描かない。接眼部は砲塔上面にあり、三人称のまま右クリックした乗員には自分の
+     * 後頭部が画面の下半分に映る。
      */
     @SubscribeEvent
     public static void onRenderRider(RenderLivingEvent.Pre<?, ?> event) {
-        if (event.getEntity() == Minecraft.getInstance().player && isShowing()) {
+        Entity entity = event.getEntity();
+        boolean inTank = entity != null && entity.getVehicle() instanceof GroundVehicleEntity vehicle
+                && vehicle.getStats().type() == VehicleType.GROUND_VEHICLE
+                && vehicle.getStats().turret().exists();
+
+        if (inTank || entity == Minecraft.getInstance().player && isShowing()) {
             event.setCanceled(true);
         }
     }

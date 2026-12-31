@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.ashvehicles.entity.GroundVehicleEntity;
 import com.ashvehicles.entity.GroundVehicleInput;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -15,6 +16,11 @@ import net.minecraft.world.phys.Vec3;
  * ない（[[bots-are-a-pilot-object-on-the-vehicle]]）。
  */
 public final class GroundVehicleController implements VehicleController {
+    /** 舵いっぱいになる方位差（度）。 */
+    private static final float FULL_STEER = 20.0F;
+    /** これ以下のスロットルは撃つために止まっているとみなす（Navigator の hold は 0 か 0.25）。 */
+    private static final float AIMING_THROTTLE = 0.25F;
+
     private final GroundVehicleEntity vehicle;
 
     public GroundVehicleController(GroundVehicleEntity vehicle) {
@@ -23,7 +29,17 @@ public final class GroundVehicleController implements VehicleController {
 
     @Override
     public void apply(DriveCommand drive, FireCommand fire) {
-        this.vehicle.setInput(new GroundVehicleInput(drive.throttle(), drive.steer(), drive.brake(), fire.main(),
+        float steer = drive.steer();
+        Vec3 aim = this.vehicle.getBotAim();
+
+        // 車体固定の砲は車体を向けないと当たらない。止まっている（向き直りの微速を含む）間は舵を狙いへ回す。
+        if (aim != null && this.vehicle.getStats().turret().hullElevation() && Math.abs(drive.throttle()) <= AIMING_THROTTLE) {
+            Vec3 to = aim.subtract(this.vehicle.position());
+            float error = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - this.vehicle.getYRot());
+            steer = Mth.clamp(error / FULL_STEER, -1.0F, 1.0F);
+        }
+
+        this.vehicle.setInput(new GroundVehicleInput(drive.throttle(), steer, drive.brake(), fire.main(),
                 fire.coax(), fire.lock()));
     }
 

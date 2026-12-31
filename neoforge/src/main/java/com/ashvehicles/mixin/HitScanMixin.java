@@ -1,6 +1,5 @@
 package com.ashvehicles.mixin;
 
-import java.util.List;
 import java.util.function.Predicate;
 
 import com.ashvehicles.entity.Hitboxes;
@@ -15,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -41,8 +40,12 @@ public abstract class HitScanMixin {
      * ため。ゲームは見つけた最も近い1つしか返さないので、線分が直立した箱を横切っただけで実際の翼面には
      * 当たっていない主翼が、その奥の相手に向けた射撃を飲み込んでしまう。探索から外しておけば、機体の箱は
      * 誤って当たることも、何かの前に立ちはだかることもできず、下の走査が本来の位置へ戻す。
+     *
+     * <p>走査の呼び出しではなく入口でフィルタを包むのは、他の MOD がこのメソッドに足した走査にも効かせる
+     * ため。Superb Warfare のフィルタは1つ訊かれるたびに周囲の全エンティティ（この MOD の箱を含む）を
+     * 歩くので、箱に訊かせると箱の数の2乗になり、機体を見ただけで画面が止まる。
      */
-    @Redirect(method = {
+    @ModifyVariable(method = {
             "getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;"
                     + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;"
                     + "Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;",
@@ -50,12 +53,9 @@ public abstract class HitScanMixin {
                     + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;"
                     + "Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;F)"
                     + "Lnet/minecraft/world/phys/EntityHitResult;"},
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;getEntities(Lnet/minecraft/world/entity/Entity;"
-                            + "Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
-    private static List<Entity> ashvehicles$leaveTheBoxesToUs(Level level, Entity shooter, AABB area,
-            Predicate<? super Entity> filter) {
-        return level.getEntities(shooter, area, filter.and(found -> !(found instanceof VehiclePart)));
+            at = @At("HEAD"), argsOnly = true)
+    private static Predicate<Entity> ashvehicles$leaveTheBoxesToUs(Predicate<Entity> filter) {
+        return new Hitboxes.WithoutParts(filter);
     }
 
     /**

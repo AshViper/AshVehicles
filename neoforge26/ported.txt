@@ -248,6 +248,7 @@ com/ashvehicles/data/Definitions.java
 com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
+com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/AircraftInput.java
 com/ashvehicles/entity/AircraftInterpolation.java
 com/ashvehicles/entity/AircraftProfile.java

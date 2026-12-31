@@ -210,15 +210,15 @@ def build(vid, m, source):
                       contact_width=round((max(track_x) - min(track_x)) * k, 3))
     t = at(trunnion)
     definition = {
-        "hitbox": {"width": round((hi[0] - lo[0]) * k, 3), "height": round(hi[1] * k * 0.85, 3),
+        "hitbox": {"width": round((hi[0] - lo[0]) * k, 3), "height": m.get("height", round(hi[1] * k * 0.85, 3)),
                    "tracking_range": 10, "boxes": []},
         "model": dict({"scale": scale}, **m["model"]),
         "powertrain": m["powertrain"],
         "suspension": suspension,
-        "turret": dict(m["turret"], ring=at(bones["turret"][0])),
+        "turret": dict(m["turret"], ring=at(bones.get("turret", bones["barrel"])[0])),
         "armament": {"main": "ashvehicles:" + m["gun"], "ammunition": m.get("ammunition", TANK_AMMO), "trunnion": t,
                      "barrel_length": round((trunnion[2] - muzzle) * k, 3), "recoil": 0.4, "recoil_ticks": 16},
-        "coaxial": {"gun": "ashvehicles:mg3", "ammunition": MG_AMMO,
+        "coaxial": {"gun": "ashvehicles:" + m.get("coax_gun", "mg3"), "ammunition": MG_AMMO,
                     "muzzle": [round(a + b, 3) for a, b in zip(t, m.get("coax", (0, 0, 0)))]},
         "hull": dict(m["hull"], seats=[at(s) for s in m["seats"]]),
         "camera": {"pos": [0.0, 1.444, -9.88], "tilt": 10, "cockpit": at(m["eye"])},
