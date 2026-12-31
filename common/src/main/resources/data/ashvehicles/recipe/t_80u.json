@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 14
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:t_80u"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "armor",
+    "row": 16,
+    "rank": 3,
+    "requires": "ashvehicles:t_80bv"
+  }
+}

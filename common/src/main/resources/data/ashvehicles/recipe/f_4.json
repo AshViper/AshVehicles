@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:f_4"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "naval",
+    "row": 1,
+    "rank": 2,
+    "requires": "ashvehicles:f4u"
+  }
+}

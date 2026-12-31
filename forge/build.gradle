@@ -1,0 +1,161 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-forge-1.20.1"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    version = '1.20.1-47.4.29'
+
+    runs {
+        // Scripted screenshots (tools/autoshot, the mc-autoshot skill).
+        autoshot {
+            client()
+            gameDirectory = file('run/autoshot')
+        }
+    }
+    mixin {
+        // Mixins into Minecraft need SRG names at runtime.
+        add sourceSets.main, 'ashvehicles_forge.refmap.json'
+        config 'ashvehicles_forge.mixins.json'
+    }
+    mods {
+        ashvehicles {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroupAndSubgroups('software.bernie') }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup('maven.modrinth') }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup('mezz.jei') }
+    }
+    maven {
+        url = file('run/superchunk')
+        content { includeGroup('local.superchunk') }
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    modImplementation 'software.bernie.geckolib:geckolib-forge-1.20.1:4.4.6'
+    modCompileOnly 'maven.modrinth:distanthorizons:3.2.0-b-1.20.1'
+    modCompileOnly 'mezz.jei:jei-1.20.1-common-api:15.75.0.244'
+    modCompileOnly 'mezz.jei:jei-1.20.1-forge-api:15.75.0.244'
+    // SuperChunk for the dev runs only; the mod does not depend on it. The release jar only loads from a
+    // mods folder and is not remapped, so this is META-INF/jarjar/superchunk-core.jar taken out of it.
+    if (file('run/superchunk').exists()) {
+        modRuntimeOnly 'local.superchunk:superchunk-core:0.7.0'
+    }
+    // Shader check: ORG_GRADLE_PROJECT_shaderTest=1 adds Oculus to the dev client.
+    if (project.hasProperty('shaderTest')) {
+        modRuntimeOnly 'maven.modrinth:oculus:1.20.1-1.8.0'
+        modRuntimeOnly 'maven.modrinth:embeddium:0.3.31+mc1.20.1'
+    }
+}
+
+// The NeoForge sources are the master copy. Forge compiles common/, plus the NeoForge files listed in
+// ported.txt (kept by tool/port.py) with rewrites.txt applied; a file in forge/overrides wins.
+// Everything moves to com.ashvehicles_forge so both versions can sit in one jar.
+def rewrites = file('rewrites.txt').readLines('UTF-8')
+        .findAll { it.contains(' => ') && !it.startsWith('#') }
+        .collect { def (from, to) = it.split(' => ', 2); [java.util.regex.Pattern.compile(from, java.util.regex.Pattern.MULTILINE), to.replace('\\n', '\n')] }
+def relocate = tasks.register('relocateSources', Sync) {
+    inputs.files('rewrites.txt', 'ported.txt')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('src/main/java')
+    from(rootProject.file('common/src/main/java'))
+    // overrides/ replaces a NeoForge file of the same path, and only once ported.txt says it compiles.
+    def ported = file('ported.txt').readLines('UTF-8').findAll { it }
+    // Shared mixins that Forge applies are the ones ashvehicles_forge.mixins.json names.
+    def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/ashvehicles_forge.mixins.json'))
+    def mixinFiles = ((mixins.mixins ?: []) + (mixins.client ?: [])).collect { "com/ashvehicles/mixin/${it}.java".toString() }
+    from('overrides') { include mixinFiles }
+    from(rootProject.file('neoforge/src/main/java')) { include mixinFiles }
+    if (ported) {
+        from('overrides') { include ported }
+        from(rootProject.file('neoforge/src/main/java')) { include ported }
+    }
+    into(layout.buildDirectory.dir('relocated'))
+    filteringCharset = 'UTF-8'
+    eachFile { it.path = it.path.replaceFirst('^com/ashvehicles/', 'com/ashvehicles_forge/') }
+    includeEmptyDirs = false
+    // Whole files, not lines: some rules span several lines.
+    def out = layout.buildDirectory.dir('relocated')
+    def own = file('src/main/java')
+    doLast {
+        out.get().asFileTree.visit { entry ->
+            if (entry.directory) return
+            def source = entry.file
+            def text = source.getText('UTF-8').replace('\r\n', '\n')
+            // forge/src is already 1.20.1 code.
+            if (!new File(own, entry.relativePath.pathString.replace('ashvehicles_forge', 'ashvehicles')).exists()) {
+                rewrites.each { text = it[0].matcher(text).replaceAll(it[1]) }
+            }
+            source.write(text.replace('com.ashvehicles', 'com.ashvehicles_forge'), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDirs = [relocate]
+sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+
+tasks.named('processResources') {
+    // 1.20.1 reads plural data folders, names a recipe result "item", and has its own common tags.
+    eachFile { details ->
+        details.path = details.path
+                .replaceFirst('^(data/[^/]+)/(recipe|loot_table)/', '$1/$2s/')
+                .replaceFirst('^(data/[^/]+/tags)/(item|block|entity_type)/', '$1/$2s/')
+        if (details.path ==~ 'data/[^/]+/tags/.*') {
+            details.filter { String line -> line.replace('"minecraft:short_grass"', '"minecraft:grass"') }
+        }
+        if (details.path ==~ 'data/[^/]+/recipes/.*') {
+            details.filter { String line -> line.replace('"id":', '"item":').replace('"c:', '"forge:') }
+        }
+    }
+    includeEmptyDirs = false
+    inputs.file(buildFile) // Gradle does not notice edits to the eachFile rules above on its own
+    def props = [mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('writeClasspath') {
+    def cp = configurations.compileClasspath
+    def out = layout.buildDirectory.file('compile-classpath.txt')
+    inputs.files(cp)
+    outputs.file(out)
+    doLast { out.get().asFile.text = cp.files.join('\n') }
+}
+
+// Not a test source set: these are plain main() checks and Gradle's test task would find no tests in them.
+sourceSets {
+    netCheck {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+    }
+}
+tasks.register('netCheck', JavaExec) {
+    classpath = sourceSets.netCheck.output + sourceSets.main.runtimeClasspath
+    mainClass = 'NetCheck'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.named('jar', Jar) {
+    exclude '**/devtest/**'
+}

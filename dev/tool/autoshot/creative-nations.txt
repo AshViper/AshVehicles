@@ -1,0 +1,38 @@
+# クリエイティブタブの国ボタン。窓は 854x480・GUI 2 倍(画面 427x240)の前提で、ボタンは x=90..114、y=52 から 14 刻み。
+/gamerule doMobSpawning false
+/time set noon
+/weather clear
+/gamemode creative
+/tp @s 0 -60 0 0 0
+/clear
+wait 40
+key key.inventory 2
+wait 20
+shot vanilla_tab
+click 0.703 0.047
+wait 10
+click 0.30 0.167
+wait 10
+shot all
+click 0.241 0.304
+wait 10
+shot us
+scroll -5
+wait 5
+shot us_scrolled
+click 0.241 0.479
+wait 10
+shot jp_from_scrolled
+click 0.241 0.771
+wait 10
+shot il
+click 0.241 0.596
+wait 10
+shot gb
+close
+key key.inventory 2
+wait 20
+shot reopened_gb
+click 0.241 0.246
+wait 10
+shot all_again

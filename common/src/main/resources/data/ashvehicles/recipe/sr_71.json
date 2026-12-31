@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:sr_71"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "recon",
+    "row": 7,
+    "rank": 2,
+    "requires": "ashvehicles:f_100d"
+  }
+}

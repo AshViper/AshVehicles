@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 5
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:mh_60m"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "heli",
+    "row": 5,
+    "rank": 4,
+    "requires": "ashvehicles:uh_60"
+  }
+}

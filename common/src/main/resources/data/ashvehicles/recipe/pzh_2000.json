@@ -1,0 +1,36 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 9
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:pzh_2000"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "artillery",
+    "row": 25,
+    "rank": 4
+  }
+}

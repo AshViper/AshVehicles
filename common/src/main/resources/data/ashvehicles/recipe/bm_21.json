@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:mo_1_01",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:bm_21"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 2,
+    "requires": "ashvehicles:d_30"
+  }
+}

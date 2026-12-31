@@ -1,0 +1,84 @@
+# Both loaders: screens (workbench, creative tab, livery, drone terminal, deploy) and stores (mount, select, release).
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 0
+/give @s ashvehicles:steel_plate 64
+/setblock 0 -60 2 ashvehicles:vehicle_workbench
+wait 20
+/tp @s 0 -60 0 0 35
+wait 20
+key key.use 2
+wait 20
+shot workbench
+click 0.3 0.35
+wait 10
+shot workbench_clicked
+close
+/setblock 0 -60 2 air
+key key.inventory 2
+wait 20
+shot inventory
+close
+/summon ashvehicles:a_10 0 -60 10
+wait 60
+/item replace entity @s weapon.mainhand with minecraft:red_dye
+/tp @s 0 -60 4 0 0
+wait 20
+key key.use 2
+wait 20
+shot livery
+close
+/tp @s 100 -60 100 0 -60
+wait 20
+/item replace entity @s weapon.mainhand with ashvehicles:drone_terminal
+wait 5
+key key.use 2
+wait 20
+shot drone_terminal
+close
+/item replace entity @s weapon.mainhand with ashvehicles:blast_wand
+wait 5
+down key.sneak
+wait 5
+key key.use 2
+wait 20
+up key.sneak
+shot blast_wand
+close
+# stores: hand a rocket pod, a bomb and two missiles to the pylons of a fresh aircraft
+/tp @s 0 -60 0 0 0
+/summon ashvehicles:a_10 40 -60 10 {Tags:["armed"]}
+/summon ashvehicles:2s1_gvozdika 40 -60 200 {Tags:["target"]}
+wait 40
+/data merge entity @e[tag=armed,limit=1] {Weapons:{Mounts:[{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:ubs",Ammo:16}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:ubs",Ammo:16}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:fab_250",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:fab_250",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm114",Ammo:4}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm114",Ammo:4}]},{Loads:[]},{Loads:[]},{Loads:[]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:aim9",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:aim9",Ammo:1}]},{Loads:[{Weapon:"ashvehicles:gau8",Ammo:500}]}],Selected:"ashvehicles:ubs"}}
+wait 60
+/data get entity @e[tag=armed,limit=1] Weapons
+/ride @s mount @e[tag=armed,limit=1]
+wait 40
+camera back
+shot armed_parked
+down key.ashvehicles.throttle_up
+wait 400
+down key.ashvehicles.pitch_up
+wait 60
+up key.ashvehicles.pitch_up
+wait 40
+shot armed_airborne
+scroll -1
+wait 10
+shot weapon_next
+key key.attack 6
+wait 5
+shot release_1
+wait 40
+scroll -1
+wait 10
+key key.ashvehicles.radar_lock 4
+key key.attack 6
+wait 5
+shot release_2
+wait 100
+shot impact
+up key.ashvehicles.throttle_up

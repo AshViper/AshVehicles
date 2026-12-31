@@ -1,0 +1,36 @@
+{
+  "type": "bomb",
+  "nation": "us",
+  "item": true,
+  "ammo": 1,
+  "mass": 340,
+  "firing": {
+    "rounds_per_second": 2.0,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 150.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 0.00015,
+    "range": 4000.0,
+    "explosion": 1.5,
+    "blast": 40.0,
+    "tracer": "FF8A2A",
+    "trail": false
+  },
+  "napalm": {
+    "length": 70,
+    "width": 22,
+    "seconds": 30,
+    "burn": 8,
+    "damage": 4,
+    "machine": 25,
+    "cover": 0.08
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.7
+  }
+}

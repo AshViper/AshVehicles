@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 10
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:mig_31"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "fighter",
+    "row": 11,
+    "rank": 3,
+    "requires": "ashvehicles:mig_29"
+  }
+}

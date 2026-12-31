@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 6
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 9
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 11
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:kf41"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "armor",
+    "row": 34,
+    "rank": 4,
+    "requires": "ashvehicles:cv_90"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 7
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:rah_66"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "attack_heli",
+    "row": 4,
+    "rank": 4,
+    "requires": "ashvehicles:ah-64"
+  }
+}

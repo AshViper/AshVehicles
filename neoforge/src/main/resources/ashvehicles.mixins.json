@@ -1,0 +1,40 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.ashvehicles.mixin",
+  "plugin": "com.ashvehicles.loader.ModernOff",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkStallMixin",
+    "CorridorTicketMixin",
+    "EntityCollisionMixin",
+    "EntityTrackingMixin",
+    "FlightChunkCentreMixin",
+    "FlightChunkSendMixin",
+    "HitScanMixin",
+    "LateWorldChunkTickMixin",
+    "LateWorldMixin",
+    "LateWorldSpawnMixin",
+    "LateWorldTickMixin",
+    "PilotTickMixin",
+    "RoundChunkLoadMixin",
+    "VehicleMoveCheckMixin"
+  ],
+  "client": [
+    "CameraMixin",
+    "GhostOutlineMixin",
+    "HitboxMixin",
+    "MatchGlowColourMixin",
+    "MatchGlowMixin",
+    "MountHintMixin",
+    "MouseLookMixin",
+    "NarratorHotkeyMixin",
+    "ObjModelLoadMixin",
+    "PilotChunkGateMixin",
+    "PlayerDrawDistanceMixin",
+    "SectionCompileOrderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

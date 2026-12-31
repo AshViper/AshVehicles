@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 6
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 14
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:tos"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 3,
+    "requires": "ashvehicles:2s1_gvozdika"
+  }
+}

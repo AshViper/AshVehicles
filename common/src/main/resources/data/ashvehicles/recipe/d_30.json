@@ -1,0 +1,28 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:high_explosive",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:d_30"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "artillery",
+    "row": 18,
+    "rank": 2
+  }
+}

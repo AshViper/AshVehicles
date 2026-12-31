@@ -1,0 +1,92 @@
+# Imported weapon models as item displays, then pylons and firing
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/gamemode spectator
+/tp @s 0 -40 0 0 0
+wait 100
+hud off
+/kill @e[type=item_display]
+/summon item_display 6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:agm65",count:1}}
+/summon item_display 0 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:agm84",count:1}}
+/summon item_display -6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:agm86",count:1}}
+/summon item_display 6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:agm88",count:1}}
+/summon item_display 0 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:agm154",count:1}}
+/summon item_display -6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:ataka",count:1}}
+/summon item_display 6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh22",count:1}}
+/summon item_display 0 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh29t",count:1}}
+/summon item_display -6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh31",count:1}}
+/summon item_display 6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh58",count:1}}
+/summon item_display 0 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh101",count:1}}
+/summon item_display -6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kinzhal",count:1}}
+/summon item_display 6 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:taurus",count:1}}
+/summon item_display 0 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:r60",count:1}}
+/summon item_display -6 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:irist",count:1}}
+/tp @s 0 -42 -1 0 0
+wait 60
+shot models1
+/kill @e[type=item_display]
+/summon item_display 6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:x4",count:1}}
+/summon item_display 0 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:fritzx",count:1}}
+/summon item_display -6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:hs293",count:1}}
+/summon item_display 6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:mk82",count:1}}
+/summon item_display 0 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:mk83",count:1}}
+/summon item_display -6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:mk84",count:1}}
+/summon item_display 6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:gbu31",count:1}}
+/summon item_display 0 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:gbu39",count:1}}
+/summon item_display -6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:fab1500",count:1}}
+/summon item_display 6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:fab3000",count:1}}
+/summon item_display 0 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:sc50",count:1}}
+/summon item_display -6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:sc250",count:1}}
+/summon item_display 6 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:sc500",count:1}}
+/summon item_display 0 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:sc1000",count:1}}
+/summon item_display -6 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:rbk500",count:1}}
+/tp @s 0 -42 -1 0 0
+wait 60
+shot models2
+/kill @e[type=item_display]
+/summon item_display 6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:b61",count:1}}
+/summon item_display 0 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:lau3",count:1}}
+/summon item_display -6 -36 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:m260",count:1}}
+/summon item_display 6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:lau10",count:1}}
+/summon item_display 0 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:ub32",count:1}}
+/summon item_display -6 -38.2 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:b13l",count:1}}
+/summon item_display 6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:s8_pod",count:1}}
+/summon item_display 0 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:kh25",count:1}}
+/summon item_display -6 -40.4 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:type81sam",count:1}}
+/summon item_display 6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:tow",count:1}}
+/summon item_display 0 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:57e6",count:1}}
+/summon item_display -6 -42.6 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:mo_1_01",count:1}}
+/summon item_display 6 -44.8 8 {Rotation:[90f,0f],transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"ashvehicles:grim_2_missile",count:1}}
+/tp @s 0 -42 -1 0 0
+wait 60
+shot models3
+/kill @e[type=item_display]
+/forceload add -16 0 15 799
+/summon ashvehicles:f_16 0 -60 30 {Tags:["armed"]}
+wait 40
+/data merge entity @e[tag=armed,limit=1] {Weapons:{Mounts:[{Loads:[{Weapon:"ashvehicles:irist",Ammo:1}],Rack:"ashvehicles:single_rail"},{Loads:[{Weapon:"ashvehicles:r60",Ammo:1}],Rack:"ashvehicles:single_rail"},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm65",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm88",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:mk84",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:gbu39",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:lau3",Ammo:19}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:ub32",Ammo:32}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm154",Ammo:1}]}],Selected:"ashvehicles:lau3"}}
+wait 40
+/tp @s 0 -59 44 180 0
+wait 40
+shot pylons_front
+/tp @s 9 -58 24 55 10
+wait 40
+shot pylons_side
+/gamemode creative
+/tp @s 0 -59 26 0 0
+/ride @s mount @e[tag=armed,limit=1]
+wait 40
+hud on
+camera back
+down key.ashvehicles.throttle_up
+wait 280
+down key.ashvehicles.pitch_up
+wait 50
+up key.ashvehicles.pitch_up
+wait 40
+key key.attack 10
+wait 3
+shot fire_rocket
+/execute if entity @e[type=ashvehicles:rocket] run say ROCKET_OK

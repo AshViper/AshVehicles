@@ -1,0 +1,28 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:kamaz_5350"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "transport",
+    "row": 20,
+    "rank": 4
+  }
+}

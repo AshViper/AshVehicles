@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:su_30sm"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "heavy_fighter",
+    "row": 12,
+    "rank": 4,
+    "requires": "ashvehicles:su_33"
+  }
+}

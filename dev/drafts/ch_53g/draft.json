@@ -1,0 +1,376 @@
+{
+  "type": "helicopter",
+  "hitbox": {
+    "width": 5.0,
+    "height": 4.5,
+    "tracking_range": 12,
+    "boxes": []
+  },
+  "model": {
+    "scale": 0.94,
+    "bones": {
+      "rotor": "rotor",
+      "tail_rotor": "tail_rotor",
+      "nose_gear": "gear_nose",
+      "left_gear": "gear_left",
+      "right_gear": "gear_right",
+      "ramp": "ramp"
+    },
+    "ramp_travel": 30
+  },
+  "engine": {
+    "max_thrust": 0,
+    "throttle_rate": 0.018,
+    "spool_rate": 0.22,
+    "sea_level_density": 1,
+    "fuel": {
+      "capacity": 2400,
+      "burn_rate": 0.07,
+      "idle_fraction": 0.25,
+      "refuel_rate": 200
+    }
+  },
+  "wing": {
+    "max_speed": 2.15,
+    "stall_speed": 0.375,
+    "lift": 0,
+    "lift_slope": 5.5,
+    "stall_angle": 15,
+    "drag": 0.0026,
+    "induced_drag": 0,
+    "lateral_drag": 0.14,
+    "ground_effect": 0.25,
+    "span": 22
+  },
+  "handling": {
+    "pitch_rate": 0.9,
+    "roll_rate": 3.3,
+    "yaw_rate": 2.2,
+    "control_lag": 0.3,
+    "weathervane": 2,
+    "alpha_limit": 1,
+    "aero_damping": 0.05
+  },
+  "airframe": {
+    "nation": "de",
+    "cost": 300,
+    "mass": 19050,
+    "payload": 5400,
+    "health": 340,
+    "crash_speed": 0.3,
+    "explosion_power": 4,
+    "max_g": 3,
+    "hold": {
+      "anchor": [
+        0.0,
+        2.0,
+        -0.2
+      ],
+      "size": [
+        2.1,
+        2.0,
+        6.6
+      ]
+    },
+    "seats": [
+      {
+        "pos": [
+          0.558,
+          0.963,
+          4.306
+        ],
+        "eye": [
+          0.558,
+          2.409,
+          4.406
+        ]
+      },
+      {
+        "pos": [
+          -0.558,
+          0.963,
+          4.306
+        ],
+        "eye": [
+          -0.558,
+          2.409,
+          4.406
+        ]
+      },
+      {
+        "pos": [
+          -0.62,
+          0.75,
+          3.043
+        ],
+        "eye": [
+          -0.866,
+          2.117,
+          3.043
+        ]
+      },
+      {
+        "pos": [
+          0.62,
+          0.75,
+          3.043
+        ],
+        "eye": [
+          0.866,
+          2.117,
+          3.043
+        ]
+      },
+      {
+        "pos": [
+          -0.8,
+          0.75,
+          1.9
+        ],
+        "eye": [
+          -0.8,
+          1.97,
+          1.9
+        ]
+      },
+      {
+        "pos": [
+          0.8,
+          0.75,
+          1.9
+        ],
+        "eye": [
+          0.8,
+          1.97,
+          1.9
+        ]
+      },
+      {
+        "pos": [
+          -0.8,
+          0.75,
+          0.9
+        ],
+        "eye": [
+          -0.8,
+          1.97,
+          0.9
+        ]
+      },
+      {
+        "pos": [
+          0.8,
+          0.75,
+          0.9
+        ],
+        "eye": [
+          0.8,
+          1.97,
+          0.9
+        ]
+      },
+      {
+        "pos": [
+          -0.8,
+          0.75,
+          -0.1
+        ],
+        "eye": [
+          -0.8,
+          1.97,
+          -0.1
+        ]
+      },
+      {
+        "pos": [
+          0.8,
+          0.75,
+          -0.1
+        ],
+        "eye": [
+          0.8,
+          1.97,
+          -0.1
+        ]
+      },
+      {
+        "pos": [
+          -0.8,
+          0.75,
+          -1.1
+        ],
+        "eye": [
+          -0.8,
+          1.97,
+          -1.1
+        ]
+      },
+      {
+        "pos": [
+          0.8,
+          0.75,
+          -1.1
+        ],
+        "eye": [
+          0.8,
+          1.97,
+          -1.1
+        ]
+      },
+      {
+        "pos": [
+          -0.8,
+          0.75,
+          -2.1
+        ],
+        "eye": [
+          -0.8,
+          1.97,
+          -2.1
+        ]
+      },
+      {
+        "pos": [
+          0.8,
+          0.75,
+          -2.1
+        ],
+        "eye": [
+          0.8,
+          1.97,
+          -2.1
+        ]
+      }
+    ]
+  },
+  "rotor": {
+    "lift": 0.03,
+    "spool_ticks": 110,
+    "translational_lift": 0.15,
+    "translational_speed": 0.2,
+    "authority": 0.8,
+    "max_tilt": 18,
+    "trim": 0.5,
+    "stability": 0.2,
+    "hover_drag": 0.025,
+    "disc_drag": 0.027,
+    "bluff_drag": 12,
+    "torque": 0.15,
+    "rpm": 185,
+    "tail_rpm": 699
+  },
+  "landing_gear": {
+    "cycle_ticks": 60,
+    "drag_penalty": 0.3,
+    "rolling_friction": 0.98,
+    "brake_friction": 0.96,
+    "lateral_friction": 0.4,
+    "steer_rate": 1.5,
+    "steer_fade": 0.25,
+    "climb_height": 1.05
+  },
+  "flaps": {
+    "cycle_ticks": 1,
+    "drag_penalty": 0,
+    "lift_bonus": 0
+  },
+  "camera": {
+    "pos": [
+      0.0,
+      4.5,
+      -18.0
+    ],
+    "cockpit": [
+      0.558,
+      2.409,
+      4.406
+    ]
+  },
+  "sound": {
+    "volume": 1.1,
+    "idle_volume": 0.4,
+    "pitch_min": 0.6,
+    "pitch_max": 1.1,
+    "range": 1100
+  },
+  "radar": {
+    "range": 0,
+    "arc": 0,
+    "sweep_ticks": 14,
+    "warning_range": 2400
+  },
+  "signature": {
+    "radar": 2.2,
+    "store": 0.2,
+    "heat": 2.2
+  },
+  "countermeasures": {
+    "flares": 120,
+    "chaff": 120,
+    "interval_ticks": 8,
+    "reload_ticks": 320,
+    "speed": 0.35,
+    "salvo": 6,
+    "spread": 140
+  },
+  "hardpoints": [
+    {
+      "name": "left_door",
+      "pos": [
+        -1.35,
+        2.047,
+        3.043
+      ],
+      "fixed": "ashvehicles:mg3",
+      "ammunition": [
+        "ashvehicles:machine_gun_ap",
+        "ashvehicles:machine_gun_ball"
+      ]
+    },
+    {
+      "name": "right_door",
+      "pos": [
+        1.35,
+        2.047,
+        3.043
+      ],
+      "fixed": "ashvehicles:mg3",
+      "ammunition": [
+        "ashvehicles:machine_gun_ap",
+        "ashvehicles:machine_gun_ball"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "name": "left door",
+      "pylons": [
+        "left_door"
+      ],
+      "seat": 2,
+      "bearing": -90,
+      "traverse": 70,
+      "elevation": 15,
+      "depression": 60,
+      "traverse_rate": 6,
+      "elevation_rate": 6,
+      "bone": "gun_left",
+      "barrel": "gun_left_barrel"
+    },
+    {
+      "name": "right door",
+      "pylons": [
+        "right_door"
+      ],
+      "seat": 3,
+      "bearing": 90,
+      "traverse": 70,
+      "elevation": 15,
+      "depression": 60,
+      "traverse_rate": 6,
+      "elevation_rate": 6,
+      "bone": "gun_right",
+      "barrel": "gun_right_barrel"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 6
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 9
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:is_2"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "armor",
+    "row": 16,
+    "rank": 1,
+    "requires": "ashvehicles:kv_2"
+  }
+}

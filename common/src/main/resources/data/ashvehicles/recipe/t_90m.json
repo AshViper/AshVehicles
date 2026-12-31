@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 12
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 9
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:t_90m"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "armor",
+    "row": 16,
+    "rank": 4,
+    "requires": "ashvehicles:t_80u"
+  }
+}

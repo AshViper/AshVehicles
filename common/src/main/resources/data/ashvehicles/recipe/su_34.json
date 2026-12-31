@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 12
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:su_34"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "attacker",
+    "row": 13,
+    "rank": 4,
+    "requires": "ashvehicles:su_24"
+  }
+}

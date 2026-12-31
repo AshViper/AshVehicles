@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 15
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:f_2"
+  },
+  "tree": {
+    "nation": "jp",
+    "role": "fighter",
+    "row": 41,
+    "rank": 4,
+    "requires": "ashvehicles:a6m2"
+  }
+}

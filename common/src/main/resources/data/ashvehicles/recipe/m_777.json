@@ -1,0 +1,32 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 9
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:high_explosive",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:m_777"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "artillery",
+    "row": 9,
+    "rank": 4
+  }
+}

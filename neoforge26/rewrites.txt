@@ -1,0 +1,331 @@
+# NeoForge 1.21.1 -> NeoForge 26.1, applied to the shared sources. <regex> => <replacement>
+\bResourceLocation\b => Identifier
+# Moved or renamed classes (found by simple name in the 26.1 jars).
+net\.minecraft\.client\.renderer\.RenderType(?![\w]) => net.minecraft.client.renderer.rendertype.RenderType
+software\.bernie\.geckolib\.cache\.object\.GeoBone(?![\w]) => com.geckolib.cache.model.GeoBone
+software\.bernie\.geckolib\.cache\.object\.BakedGeoModel(?![\w]) => com.geckolib.cache.model.BakedGeoModel
+software\.bernie\.geckolib\.cache\.object\.GeoCube(?![\w]) => com.geckolib.cache.model.cuboid.GeoCube
+software\.bernie\.geckolib\.cache\.object\.GeoQuad(?![\w]) => com.geckolib.cache.model.GeoQuad
+software\.bernie\.geckolib\.cache\.object\.GeoVertex(?![\w]) => com.geckolib.cache.model.GeoVertex
+software\.bernie\.geckolib\.animation\.AnimatableManager(?![\w]) => com.geckolib.animatable.manager.AnimatableManager
+software\.bernie\.geckolib\.animation\.PlayState(?![\w]) => com.geckolib.animation.object.PlayState
+software\.bernie\.geckolib\.loading\.object\.BakedAnimations(?![\w]) => com.geckolib.cache.animation.BakedAnimations
+software\.bernie\.geckolib\.animation\.Animation(?![\w]) => com.geckolib.cache.animation.Animation
+software\.bernie\.geckolib\.loading\.json\.raw\.ModelProperties(?![\w]) => com.geckolib.cache.model.ModelProperties
+net\.minecraft\.world\.level\.GameRules(?![\w]) => net.minecraft.world.level.gamerules.GameRules
+net\.minecraft\.Util(?![\w]) => net.minecraft.util.Util
+net\.minecraft\.world\.item\.ArmorMaterial(?![\w]) => net.minecraft.world.item.equipment.ArmorMaterial
+net\.minecraft\.client\.RecipeBookCategories(?![\w]) => net.minecraft.world.item.crafting.RecipeBookCategories
+net\.minecraft\.client\.renderer\.FogRenderer(?![\w]) => net.minecraft.client.renderer.fog.FogRenderer
+net\.neoforged\.neoforge\.client\.model\.data\.ModelData(?![\w]) => net.neoforged.neoforge.model.data.ModelData
+# Every other GeckoLib class kept its place under the new root.
+software\.bernie\.geckolib\. => com.geckolib.
+# Fields that became accessors.
+\.isClientSide\b(?!\s*\() => .isClientSide()
+\b(\w*[cC]hunk\w*(?:\(\))?)\.([xz])\b(?!\s*\() => $1.$2()
+\b(level(?:\(\))?)\.random\b => $1.getRandom()
+# NBT getters return Optional now; the Or forms keep the old defaults.
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getInt\((\w+|"[^"\n]*")\) => $1.getIntOr($2, 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getFloat\((\w+|"[^"\n]*")\) => $1.getFloatOr($2, 0.0F)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getDouble\((\w+|"[^"\n]*")\) => $1.getDoubleOr($2, 0.0D)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getBoolean\((\w+|"[^"\n]*")\) => $1.getBooleanOr($2, false)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getLong\((\w+|"[^"\n]*")\) => $1.getLongOr($2, 0L)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getByte\((\w+|"[^"\n]*")\) => $1.getByteOr($2, (byte) 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getShort\((\w+|"[^"\n]*")\) => $1.getShortOr($2, (short) 0)
+\b(\w*(?:[tT]ag|nbt|compound|[sS]aved)\b(?:\(\))?)\.getString\((\w+|"[^"\n]*")\) => $1.getStringOr($2, "")
+# Renamed methods (checked against the 26.1 jar with javap).
+\bChunkPos\.asLong\b => ChunkPos.pack
+\.isControlledByLocalInstance\(\) => .isLocalInstanceAuthoritative()
+\.getMinBuildHeight\(\) => .getMinY()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getPosition\(\) => $1.position()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getEntity\(\) => $1.entity()
+(\b[cC]am(?:era)?|getMainCamera\(\))\.getLookVector\(\) => $1.forwardVector()
+\.dimension\(\)\.location\(\) => .dimension().identifier()
+(?<![\w.])getServer\(\)(?!\s*\{) => level().getServer()
+\b(vehicle|entity|aircraft|machine)\.getServer\(\) => $1.level().getServer()
+\.displayClientMessage\((.*), true\); => .sendOverlayMessage($1);
+\.displayClientMessage\((.*), false\); => .sendSystemMessage($1);
+\bPacketDistributor\.sendToServer\b => net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer
+# Saving: UUIDs through codecs, Optional getters, and entities read and write through ValueInput / ValueOutput.
+\.putUUID\(([^,;]+), => .store($1, net.minecraft.core.UUIDUtil.CODEC,
+\.hasUUID\(([^()]+)\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).isPresent()
+\.getUUID\(("[^"]*"|[A-Z_]{3,})\) => .read($1, net.minecraft.core.UUIDUtil.CODEC).orElse(null)
+\.getCompound\( => .getCompoundOrEmpty(
+# Entity saving goes through compat/Tag*, which hand over the whole CompoundTag.
+\b(read|add)AdditionalSaveData\((?=(?:net\.minecraft\.nbt\.)?CompoundTag\b) => $1TagData(
+\bsuper\.(read|add)AdditionalSaveData\((?=tag\)) => super.$1TagData(
+\b(class \w+ extends )Entity\b => $1com.ashvehicles.compat.TagEntity
+\b(class \w+ extends )Projectile\b => $1com.ashvehicles.compat.TagProjectile
+\b(class \w+ extends )PartEntity< => $1com.ashvehicles.compat.TagPart<
+# NBT lost the tag type argument.
+\.getList\(([^(),]+(?:\(\))?), (?:net\.minecraft\.nbt\.)?(?:Tag|CompoundTag)\.TAG_\w+\) => .getListOrEmpty($1)
+\.contains\(([^(),]+), (?:net\.minecraft\.nbt\.)?(?:Tag|CompoundTag)\.TAG_\w+\) => .contains($1)
+# ChunkPos is a record; only the names the sources give one.
+(?<![\w.])(pos|own|chunk|centre)\.([xz])\b(?!\s*[(=]) => $1.$2()
+\bChunkPos::toLong\b => ChunkPos::pack
+\.toLong\(\)(?<=[cC]hunk\.toLong\(\)) => .pack()
+# ServerPlayer.server is private now.
+\b([pP]layer)\.server\b => $1.level().getServer()
+# Region tickets: compat/RegionTickets.
+\bTicketType<ChunkPos> => com.ashvehicles.compat.RegionTickets<ChunkPos>
+\bTicketType\.create\( => com.ashvehicles.compat.RegionTickets.create(
+([\w.]+(?:\(\))?)\.addRegionTicket\((\w+), ([^,;]+), ([^,;]+), [^,;]+\); => $2.add($1, $3, $4);
+([\w.]+(?:\(\))?)\.removeRegionTicket\((\w+), ([^,;]+), ([^,;]+), [^,;]+\); => $2.remove($1, $3, $4);
+# Game rules live on the server level; spawning an item needs it too.
+([\w.]*[lL]evel(?:\(\))?)\.getGameRules\(\)\.getBoolean\(GameRules\.RULE_DOENTITYDROPS\) => ((net.minecraft.server.level.ServerLevel) $1).getGameRules().get(GameRules.ENTITY_DROPS)
+(?<![\w.])spawnAtLocation\( => spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), 
+# Smaller renames.
+\.registryOrThrow\( => .lookupOrThrow(
+\.getHolderOrThrow\( => .getOrThrow(
+(?<![\w.])checkInsideBlocks\(\) => applyEffectsFromBlocks()
+(?<![\w.])isInvulnerableTo\((?=source\)) => isInvulnerableToBase(
+\.getNewDamage\(\) => .getHealthDamage()
+\b(\w*[bB]uf(?:fer)?)\.readVec3\(\) => net.minecraft.world.phys.Vec3.STREAM_CODEC.decode($1)
+\b(\w*[bB]uf(?:fer)?)\.writeVec3\(([^;]+)\); => net.minecraft.world.phys.Vec3.STREAM_CODEC.encode($1, $2);
+# hurt is final: ours is hurtByDamage (compat/Tag*), and callers that want the answer use hurtOrSimulate.
+\bpublic boolean hurt\((?=DamageSource) => public boolean hurtByDamage(
+\bsuper\.hurt\( => super.hurtByDamage(
+\.hurt\((?![\s)]) => .hurtOrSimulate(
+# Any NBT getter whose key is a literal, a constant or an index.
+\.getInt\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getIntOr($1, 0)
+\.getFloat\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getFloatOr($1, 0.0F)
+\.getDouble\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getDoubleOr($1, 0.0D)
+\.getBoolean\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getBooleanOr($1, false)
+\.getLong\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getLongOr($1, 0L)
+\.getByte\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getByteOr($1, (byte) 0)
+\.getShort\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getShortOr($1, (short) 0)
+\.getString\(("[^"\n]*"|\d+|(?:\w+\.)?[A-Z][A-Z0-9_]{2,})\) => .getStringOr($1, "")
+# Item use returns a plain InteractionResult.
+\bInteractionResultHolder<ItemStack> => net.minecraft.world.InteractionResult
+\bInteractionResultHolder\.(success|consume|pass|fail)\([^;]*\); => net.minecraft.world.InteractionResult.$1;
+\bInteractionResultHolder\.sidedSuccess\([^;]*\); => net.minecraft.world.InteractionResult.success;
+InteractionResult\.success; => InteractionResult.SUCCESS;
+InteractionResult\.consume; => InteractionResult.CONSUME;
+InteractionResult\.pass; => InteractionResult.PASS;
+InteractionResult\.fail; => InteractionResult.FAIL;
+net\.minecraft\.world\.InteractionResultHolder; => net.minecraft.world.InteractionResult;
+# Registry.get returns an Optional holder now.
+\b(BuiltInRegistries\.\w+)\.get\((?!ResourceKey) => $1.getValue(
+\.getMaxBuildHeight\(\) => .getMaxY() + 1
+\.getNormal\(\)(?=\.get[XYZ]\(\)) => .getUnitVec3i()
+# Entity data: our own serializers keep the old value types.
+\bEntityDataSerializers\.(VECTOR3|QUATERNION|COMPOUND_TAG|OPTIONAL_UUID)\b => com.ashvehicles.compat.Serializers.$1
+# The same renames as above, written through `this.` or through the names the sources use.
+(this\.ground|this\.self|\bfirst|\bvictim|pilot\.vehicle\(\))\.getServer\(\) => $1.level().getServer()
+\b(victim|server)\.server\b => $1.level().getServer()
+\bthis\.isInvulnerableTo\((?=source\)) => this.isInvulnerableToBase(
+\bthis\.spawnAtLocation\( => this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), 
+\bthis\.checkInsideBlocks\(\) => this.applyEffectsFromBlocks()
+\.displayClientMessage\(([^;]*?),\s*true\); => .sendOverlayMessage($1);
+\.displayClientMessage\(([^;]*?),\s*false\); => .sendSystemMessage($1);
+\.startRiding\(([\w.]+), true\) => .startRiding($1, true, true)
+\.getLongArray\(("[^"\n]*")\) => .getLongArray($1).orElseGet(() -> new long[0])
+\.getIntArray\(("[^"\n]*")\) => .getIntArray($1).orElseGet(() -> new int[0])
+\.get(Int|Float|Double|Long)\((this\.mount\.tag\(\) \+ "\w+")\) => .get$1Or($2, 0)
+\bpool\.getString\((\w+)\) => pool.getStringOr($1, "")
+\bnew ChunkPos\(packed\) => ChunkPos.unpack(packed)
+\b(pos|chunkPosition\(\))\.toLong\(\) => $1.pack()
+\bworld\.location\(\) => world.identifier()
+getDirection\(\)\.getNormal\(\) => getDirection().getUnitVec3i()
+\bResourceLocationArgument\b => IdentifierArgument
+# Vanilla's vehicle entity: compat/TagVehicle keeps hurt, destroy, interact and lerpMotion as they were.
+\b(class \w+ extends )VehicleEntity\b => $1com.ashvehicles.compat.TagVehicle
+\bpublic InteractionResult interact\((?=Player) => public InteractionResult interactWith(
+\bsuper\.interact\((?=player, hand\)) => super.interactWith(
+\.interact\((?=player, hand\)) => .interactWith(
+\bpublic void lerpMotion\((?=double) => public void lerpMotionXYZ(
+\bsuper\.lerpMotion\((?=x, y, z\)) => super.lerpMotionXYZ(
+# Saved data and reload listeners.
+new SavedData\.Factory<>\(MatchState::new, MatchState::load, null\), FILE => com.ashvehicles.compat.TagData.type(FILE, MatchState::new, tag -> MatchState.load(tag, null), state -> state.save(new CompoundTag(), null))
+@Override(?=\s+public CompoundTag save\(CompoundTag) => 
+\bAddReloadListenerEvent\b => AddServerReloadListenersEvent
+\bevent\.addListener\(registry\.reloadListener\(\)\) => event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "definitions/" + registry.directory()), registry.reloadListener())
+# Methods the game no longer has to override.
+@Override(?=\s+public AABB getBoundingBoxForCulling) => 
+# NBT where 26.1 wants ValueInput / ValueOutput: compat/Tags.
+\bItemStack\.parse\((?=this\.registryAccess\(\)) => com.ashvehicles.compat.Tags.parseStack(
+\bthis\.saveWithoutId\(tag\) => com.ashvehicles.compat.Tags.saveEntity(this, tag)
+\bContainerHelper\.saveAllItems\( => com.ashvehicles.compat.Tags.saveItems(
+\bContainerHelper\.loadAllItems\( => com.ashvehicles.compat.Tags.loadItems(
+(DataComponents\.ENTITY_DATA,\s*)CustomData\.of\((\w+)\) => $1net.minecraft.world.item.component.TypedEntityData.of(this.getType(), $2)
+# Changed signatures.
+\bpublic boolean canBeCollidedWith\(\) => public boolean canBeCollidedWith(net.minecraft.world.entity.Entity other)
+\.canBeCollidedWith\(\) => .canBeCollidedWith(null)
+\bpublic void (startOpen|stopOpen)\(Player player\) \{ => public void $1(net.minecraft.world.entity.ContainerUser user) {\n        Player player = (Player) user.getLivingEntity();
+\bthis\.getParent\(\)\.interactWith\(player, hand\) => this.getParent().interact(player, hand, net.minecraft.world.phys.Vec3.ZERO)
+\bprotected void onRemove\(BlockState state, Level level, BlockPos pos, BlockState replacement,\s+boolean movedByPiston\) \{ => protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,\n            boolean movedByPiston) {\n        BlockState replacement = level.getBlockState(pos);
+\bsuper\.onRemove\(state, level, pos, replacement, movedByPiston\) => super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston)
+# 26.1 hands a moved entity to its InterpolationHandler instead of calling lerpTo: hand it on to lerpTo, which
+# keeps the machines' own dead reckoning.
+@Override(?=\s+public (?:void lerpTo\(|(?:double|float) lerpTarget)) => 
+public void lerpTo\(double x, double y, double z, float yRot, float xRot, int steps\) \{ => private final net.minecraft.world.entity.InterpolationHandler handed = new net.minecraft.world.entity.InterpolationHandler(this) {\n        @Override\n        public void interpolateTo(net.minecraft.world.phys.Vec3 at, float yRot, float xRot) {\n            lerpTo(at.x, at.y, at.z, yRot, xRot, net.minecraft.world.entity.InterpolationHandler.DEFAULT_INTERPOLATION_STEPS);\n        }\n    };\n\n    @Override\n    public net.minecraft.world.entity.InterpolationHandler getInterpolation() {\n        return this.handed;\n    }\n\n    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+# Armour materials are gone: the two items carry an equippable component instead (overrides/item).
+public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =[^;]*; => 
+public static final DeferredHolder<ArmorMaterial, ArmorMaterial> \w+ =[\s\S]*?0f, 0f\)\); => 
+ModItems\.ARMOR_MATERIALS\.register\(modEventBus\); => 
+\bArmorItem\.Type\b => net.minecraft.world.item.equipment.ArmorType
+import net\.minecraft\.world\.item\.(ArmorItem|equipment\.ArmorMaterial|ArmorMaterial); => 
+# A recipe serializer is a record now.
+DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer> => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
+DeferredHolder<RecipeSerializer<\?>, VehicleWorkbenchRecipe\.Serializer>(?=\s) => DeferredHolder<RecipeSerializer<?>, RecipeSerializer<VehicleWorkbenchRecipe>>
+\(\) -> new VehicleWorkbenchRecipe\.Serializer\(\) => () -> VehicleWorkbenchRecipe.Serializer.INSTANCE
+# Commands, teleports and packets.
+\b(\w+)\.hasPermission\((\d)\) => net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check($1.permissions())
+\.moveTo\((?=[^;]*,[^;]*,[^;]*,) => .snapTo(
+\.serverLevel\(\) => .level()
+\.readResourceLocation\(\) => .readIdentifier()
+\.writeResourceLocation\( => .writeIdentifier(
+\bInteractionResult\.sidedSuccess\([^;()]*(?:\([^()]*\))?\) => InteractionResult.SUCCESS
+\bBlocks\.CHAIN\b => Blocks.IRON_CHAIN
+\b(player|viewer|serverPlayer|sender|shooter|driver)\.getServer\(\) => $1.level().getServer()
+\b(\w+)\.playNotifySound\( => com.ashvehicles.compat.Sounds.notify($1, 
+# Server-side renames found by neoforge26/check_server.py.
+\bFMLEnvironment\.dist\b => FMLEnvironment.getDist()
+\.build\(("\w+")\)\) => .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("ashvehicles", $1))))
+\.build\(id\.getPath\(\)\) => .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, id))
+(register(?:Simple)?Item\([^;]*?,\s*)new Item\.Properties\(\) => $1() -> new Item.Properties()
+(registerBlock\([^;]*?,\s*)BlockBehaviour\.Properties\. => $1() -> BlockBehaviour.Properties.
+\b(type\.get\(\)|EJECTED_SEAT\.get\(\)|aircraft|ground)\.create\(level\) => $1.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)
+\bnew ChunkPos\((at|pos)\) => ChunkPos.containing($1)
+\binventory\.items\b => inventory.getNonEquipmentItems()
+\b(\w+)\.teleportTo\((home|level), x, y, z, (?:Set\.of\(\), )?([\w.()]+), ([\w.()]+)\) => $1.teleportTo($2, x, y, z, java.util.Set.of(), $3, $4, true)
+\bCustomModelData\(serial\+\+\) => CustomModelData(java.util.List.of((float) serial++), java.util.List.of(), java.util.List.of(), java.util.List.of())
+\.addCooldown\(this, => .addCooldown(new ItemStack(this),
+\.onCraftedBy\(player\.level\(\), player, => .onCraftedBy(player,
+\bCustomData saved = held\.get\( => var saved = held.get(
+\.getInt\((type\.toString\(\))\) => .getIntOr($1, 0)
+\.sendParticles\(player, particle, true, => .sendParticles(player, particle, true, false,
+\bClientboundLevelParticlesPacket\(particle, true, => ClientboundLevelParticlesPacket(particle, true, false,
+# IModFile.findResource is gone.
+mod\.getFile\(\)\.findResource\((.*?)\.split\("/"\)\); => com.ashvehicles.compat.ModFiles.find(mod.getFile(), $1);
+\.getAllRecipesFor\((ModRecipes\.VEHICLE_CRAFTING_TYPE\.get\(\))\)\s*\.stream\(\) => .byType($1).stream()
+# Only the server holds the recipes in 26.1; the client has the ones it was sent (compat.SyncedRecipes).
+\breturn level\.getRecipeManager\(\) => return com.ashvehicles.compat.SyncedRecipes.of(level)
+# shortcut: GeckoLib 5 animation controllers are not ported, so no gear animation on 26.1 yet.
+controllers\.add\(new AnimationController<>\([\s\S]*?\);\n => 
+import com\.ashvehicles\.client\.model\.AircraftAnimations; => 
+# The rest of the server side.
+\bchunk([XZ]) - at\.([xz])\b => chunk$1 - at.$2()
+\b(operator|target|fallen)\.getServer\(\) => $1.level().getServer()
+\bfallen\.server\b => fallen.level().getServer()
+\bItems\.CHAIN\b => Items.IRON_CHAIN
+\b(puller|load)\.spawnAtLocation\( => $1.spawnAtLocation((net.minecraft.server.level.ServerLevel) $1.level(), 
+\bFriendlyByteBuf::(write|read)ResourceLocation\b => FriendlyByteBuf::$1Identifier
+\bChunkPos chunk = ChunkPos\.containing\(pos\); => ChunkPos chunk = ChunkPos.unpack(pos);
+(?:net\.minecraft\.world\.item\.component\.)?CustomData data =(?=\s+stack\.get\((?:net\.minecraft\.core\.component\.)?DataComponents\.ENTITY_DATA) => var data =
+\bdata\.copyTag\(\)(?=;\s+if \(tag\.getBooleanOr\("Belly") => data.copyTagWithoutId()
+(ENTITY_DATA,\s*)(?:net\.minecraft\.world\.item\.component\.)?CustomData\.of\((tag)\) => $1net.minecraft.world.item.component.TypedEntityData.of(this.getType(), $2)
+\bfireball, fireball, SILENCE\) => fireball, fireball, net.minecraft.util.random.WeightedList.of(), SILENCE)
+# Tooltips are handed to a consumer now; a list that forwards keeps the bodies as they are.
+\bpublic void appendHoverText\(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag\) \{ => public void appendHoverText(ItemStack stack, TooltipContext context,\n            net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> out,\n            TooltipFlag flag) {\n        List<Component> lines = new java.util.ArrayList<Component>() {\n            @Override\n            public boolean add(Component line) {\n                out.accept(line);\n                return true;\n            }\n        };
+\bsuper\.appendHoverText\(stack, context, lines, flag\) => super.appendHoverText(stack, context, display, out, flag)
+# GUI: GuiGraphics became an extractor with a 2D matrix stack. Text goes through compat.Gui for the alpha byte.
+\bGuiGraphics\b => GuiGraphicsExtractor
+\b(\w+)\.drawString\( => com.ashvehicles.compat.Gui.text($1, 
+\b(\w+)\.drawCenteredString\( => com.ashvehicles.compat.Gui.centeredText($1, 
+\b(graphics|guiGraphics)\.renderItem\( => $1.item(
+\b(graphics|guiGraphics)\.renderItemDecorations\( => $1.itemDecorations(
+\.renderOutline\( => .outline(
+\.drawWordWrap\( => .textWithWordWrap(
+\.pose\(\)\.pushPose\(\) => .pose().pushMatrix()
+\.pose\(\)\.popPose\(\) => .pose().popMatrix()
+\.pose\(\)\.translate\(([^,;]+?), ([^,;]+?), [^,;()]+\); => .pose().translate((float) ($1), (float) ($2));
+\.pose\(\)\.scale\(([^,;]+?), ([^,;]+?), [^,;()]+\); => .pose().scale((float) ($1), (float) ($2));
+\b(graphics|guiGraphics)\.flush\(\); => 
+\bpublic void render\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, => public void extractRenderState(GuiGraphicsExtractor $1, int mouseX, int mouseY,
+\bsuper\.render\((graphics|guiGraphics), mouseX, => super.extractRenderState($1, mouseX,
+\bLayeredDraw\.Layer\b => net.neoforged.neoforge.client.gui.GuiLayer
+import net\.minecraft\.client\.gui\.LayeredDraw; => 
+# World rendering events: a subclass per stage.
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\) \{\s*return;\s*\} => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2{
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_TRANSLUCENT_BLOCKS\) \{\s*return;\s*\} => (RenderLevelStageEvent.AfterTranslucentBlocks $1)$2{
+\bevent\.getCamera\(\)\.getPosition\(\) => net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position()
+\bevent\.getCamera\(\) => net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera()
+\bevent\.getPartialTick\(\)(?=\.getGameTime) => net.minecraft.client.Minecraft.getInstance().getDeltaTracker()
+\.getTimer\(\)(?=\.getGameTime) => .getDeltaTracker()
+# Camera and light.
+\b(camera|getMainCamera\(\))\.getPosition\(\) => $1.position()
+\b(camera|getMainCamera\(\))\.getXRot\(\) => $1.xRot()
+\b(camera|getMainCamera\(\))\.getYRot\(\) => $1.yRot()
+\bcamera\.getUpVector\(\) => camera.upVector()
+\bcamera\.getLeftVector\(\) => camera.leftVector()
+\bVec3 toVec3\((?:org\.joml\.)?Vector3f\b => Vec3 toVec3(org.joml.Vector3fc
+import net\.minecraft\.client\.renderer\.LightTexture; => import net.minecraft.util.LightCoordsUtil;
+\bLightTexture\b => LightCoordsUtil
+import net\.minecraft\.client\.renderer\.RenderType; => import net.minecraft.client.renderer.rendertype.RenderType;
+\bRenderType\.(lines|lightning|debugQuads|debugFilledBox)\(\) => net.minecraft.client.renderer.rendertype.RenderTypes.$1()
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_LEVEL \|\| => (RenderLevelStageEvent.AfterLevel $1)$2{\n        if (
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_TRANSLUCENT_BLOCKS \|\| => (RenderLevelStageEvent.AfterTranslucentBlocks $1)$2{\n        if (
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\| => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2{\n        if (
+# Line and box drawing moved off LevelRenderer (compat.Lines); line vertices carry a width.
+\b(?:LevelRenderer|DebugRenderer)\.(renderLineBox|addChainedFilledBoxVertices|renderFloatingText)\( => com.ashvehicles.compat.Lines.$1(
+(\.setNormal\((?:pose|poseStack\.last\(\)), [^;]*?\))(?=;) => $1.setLineWidth(com.ashvehicles.compat.Lines.WIDTH)
+\(RenderLevelStageEvent (\w+)\)(\s*)\{\s*if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_PARTICLES \|\| => (RenderLevelStageEvent.AfterTranslucentParticles $1)$2{\n        if (
+!minecraft\.getEntityRenderDispatcher\(\)\.shouldRenderHitBoxes\(\) => !minecraft.debugEntries.isCurrentlyEnabled(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES)
+\.getValue\(\)\.get\(\)\.getDescription\(\) => .getValue().get().getName(new ItemStack(entry.getValue().get()))
+# Coloured quads in the GUI (compat.GuiQuads).
+\bVertexConsumer (\w+) = graphics\.bufferSource\(\)\.getBuffer\(RenderType\.gui\(\)\)\s*; => com.ashvehicles.compat.GuiQuads $1 = new com.ashvehicles.compat.GuiQuads(graphics);
+\bPoseStack\.Pose (\w+) = graphics\.pose\(\)\.last\(\); => org.joml.Matrix3x2f $1 = new org.joml.Matrix3x2f(graphics.pose());
+\(RenderLevelStageEvent (\w+)\)((?:\s*\{)(?:(?!getStage)[^{}])*?)if \(\1\.getStage\(\) != RenderLevelStageEvent\.Stage\.AFTER_ENTITIES\s*\|\|\s* => (RenderLevelStageEvent.AfterOpaqueFeatures $1)$2if (
+\bBuiltInRegistries\.ITEM\.getValue\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
+\bBuiltInRegistries\.ITEM\.get\(location\)\.getDescription\(\) => net.minecraft.network.chat.Component.translatable(BuiltInRegistries.ITEM.getValue(location).getDescriptionId())
+# A HUD's pose stack (compat.GuiPose).
+\bPoseStack (\w+) = graphics\.pose\(\); => com.ashvehicles.compat.GuiPose $1 = new com.ashvehicles.compat.GuiPose(graphics.pose());
+# Key categories are registered objects.
+private static final String CATEGORY = "key\.categories\.ashvehicles"; => private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(net.minecraft.resources.Identifier.fromNamespaceAndPath("ashvehicles", "controls"));
+(\bvoid \w+\(RegisterKeyMappingsEvent (\w+)\) \{) => $1\n        $2.registerCategory(CATEGORY);
+# Particles: light and layer renamed (WeaponParticle itself is in overrides/).
+\bgetLightColor\(float\b => getLightCoords(float
+\b(super|this)\.getLightColor\( => $1.getLightCoords(
+public ParticleRenderType getRenderType\(\) \{\s*return ParticleRenderType\.NO_RENDER; => public ParticleRenderType getGroup() {\n        return ParticleRenderType.NO_RENDER;
+\bevent\.getInput\(\)\.shiftKeyDown = ([^;]+); => event.getInput().keyPresses = com.ashvehicles.compat.Keys.shift(event.getInput().keyPresses, $1);
+# Small client renames that hold many files back.
+\bVanillaGuiLayers\.EXPERIENCE_BAR\b => VanillaGuiLayers.CONTEXTUAL_INFO_BAR
+\bVanillaGuiLayers\.JUMP_METER\b => VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND
+\.getDayTime\(\) => .getOverworldClockTime()
+\bRenderType\.(text|textBackground|entityTranslucent)\( => net.minecraft.client.renderer.rendertype.RenderTypes.$1(
+\bnew DynamicTexture\((?=\w+, \w+, (?:false|true)\)) => new DynamicTexture(() -> "ashvehicles", 
+\bsetPixelRGBA\( => setPixelABGR(
+\.matches\(key, scan\) => .matches(event.getKeyEvent())
+\bscreen\.init\(minecraft, => screen.init(
+# A living render event carries a render state, not the entity; players' states carry the id.
+Entity entity = event\.getEntity\(\); => Entity entity = event.getRenderState() instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState rider\n                && Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getEntity(rider.id) : null;
+onRenderRider\(RenderLivingEvent\.Pre<\?, \?> event\) => onRenderRider(RenderLivingEvent.Pre<?, ?, ?> event)
+\(VertexConsumer buffer, PoseStack\.Pose pose,(?=\s*float x0) => (com.ashvehicles.compat.GuiQuads buffer, org.joml.Matrix3x2f pose,
+(public final class PlainVertices implements VertexConsumer \{) => $1\n    @Override\n    public VertexConsumer setColor(int colour) {\n        return this.setColor((colour >> 16) & 0xFF, (colour >> 8) & 0xFF, colour & 0xFF, colour >>> 24);\n    }\n\n    @Override\n    public VertexConsumer setLineWidth(float width) {\n        this.target.setLineWidth(width);\n        return this;\n    }\n
+new DynamicTexture\(pixel\) => new DynamicTexture(() -> "ashvehicles", pixel)
+# A particle provider is handed a random source as well.
+return \(options, level, x, y, z, xd, yd, zd\) -> => return (options, level, x, y, z, xd, yd, zd, random) ->
+\bplain\.createParticle\(options, level, x, y, z, xd, yd, zd\) => plain.createParticle(options, level, x, y, z, xd, yd, zd, random)
+# Hand-drawn entity renderers keep their render method (compat.LegacyRenderer).
+\bextends EntityRenderer<(\w+)> => extends com.ashvehicles.compat.LegacyRenderer<$1>
+@Override\s+public (?:ResourceLocation|Identifier) getTextureLocation\(\w+Entity \w+\) \{[^{}]*\} => 
+\bRenderType\.(lightning|entityCutout|entityCutoutNoCull)\( => net.minecraft.client.renderer.rendertype.RenderTypes.$1(
+\bRenderTypes\.entityCutoutNoCull\( => RenderTypes.entityCutout(
+# Sound events are records now.
+(SoundEvents\.[\w.]+(?:\(\))?|\boutside|\brecording)\.getLocation\(\) => $1.location()
+\bsound\.getLocation\(\) => sound.getIdentifier()
+import com\.ashvehicles\.client\.ghost\.GhostRenderDispatcher;(?=[\s\S]*?class CockpitDisplays) => 
+\bGhostRenderDispatcher\.shadersInUse\(\) && !late => false && !late
+
+# Screens: the size goes to the constructor, the background and labels are extracted, the mouse arrives as an event.
+super\(menu, inventory, title\);\s*this\.imageWidth = WIDTH;\s*this\.imageHeight = HEIGHT; => super(menu, inventory, title, WIDTH, HEIGHT);
+if \(!renderMaterialTooltip\(graphics, mouseX, mouseY\)\) \{\s*renderTooltip\(graphics, mouseX, mouseY\);\s*\} => renderMaterialTooltip(graphics, mouseX, mouseY);
+\bgraphics\.renderTooltip\(this\.font, => graphics.setTooltipForNextFrame(this.font, 
+\bprotected void renderBg\(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY\) \{ => public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {\n        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+\bprotected void renderLabels\(GuiGraphicsExtractor => protected void extractLabels(GuiGraphicsExtractor
+material\.getItems\(\) => material.ingredient().items().map(ItemStack::new).toArray(ItemStack[]::new)
+\bpublic boolean mouseClicked\(double mouseX, double mouseY, int button\) \{ => public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseClicked\(mouseX, mouseY, button\) => super.mouseClicked(event, doubleClick)
+\bpublic boolean mouseDragged\(double mouseX, double mouseY, int button, double dragX, double dragY\) \{ => public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseDragged\(mouseX, mouseY, button, dragX, dragY\) => super.mouseDragged(event, dragX, dragY)
+\bpublic boolean mouseReleased\(double mouseX, double mouseY, int button\) \{ => public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {\n        double mouseX = event.x();\n        double mouseY = event.y();\n        int button = event.button();
+\bsuper\.mouseReleased\(mouseX, mouseY, button\) => super.mouseReleased(event)
+\bpublic void renderBackground\(GuiGraphicsExtractor (\w+), int mouseX, int mouseY, float partialTick\) => public void extractBackground(GuiGraphicsExtractor $1, int mouseX, int mouseY, float partialTick)
+
+# Exhaust plumes and navigation lights: drawn straight away, with the game's additive type (no late pass here).
+LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> (draw|drawShip)\((.*), ps, bufs\)\); => $1($2, poseStack, buffers);
+\b(PlumeRenderType\.PLUME|LightRenderType\.LIGHT|LightRenderType\.GLOW)\b => net.minecraft.client.renderer.rendertype.RenderTypes.lightning()
+private static final class (PlumeRenderType|LightRenderType) extends RenderType \{[\s\S]*\n    \}(?=\s*\n\}) => 
+# 26.1 moved the modifier keys onto Minecraft.
+(?<![.\w])hasShiftDown\(\) => net.minecraft.client.Minecraft.getInstance().hasShiftDown()

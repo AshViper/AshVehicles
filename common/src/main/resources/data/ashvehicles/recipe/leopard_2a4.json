@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:leopard_2a4"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "armor",
+    "row": 24,
+    "rank": 3,
+    "requires": "ashvehicles:panther"
+  }
+}

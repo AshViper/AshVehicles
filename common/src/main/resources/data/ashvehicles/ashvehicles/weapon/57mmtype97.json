@@ -1,0 +1,51 @@
+{
+  "nation": "jp",
+  "type": "gun",
+  "item": false,
+  "ammo": 120,
+  "gun_class": "tank_gun",
+  "firing": {
+    "rounds_per_second": 0.22,
+    "automatic": false,
+    "spread": 0.18
+  },
+  "projectile": {
+    "damage": 45.0,
+    "speed": 17.5,
+    "gravity": 0.0245,
+    "drag": 7e-05,
+    "range": 3000.0,
+    "ricochet": 65.0,
+    "tracer": "FFE9B0"
+  },
+  "rounds": {
+    "ashvehicles:tank_gun_apfsds": {
+      "projectile": {
+        "damage": 45.0,
+        "speed": 17.5,
+        "gravity": 0.0245,
+        "drag": 7e-05,
+        "range": 3000.0,
+        "ricochet": 65.0,
+        "tracer": "FFE9B0"
+      }
+    },
+    "ashvehicles:tank_gun_he": {
+      "projectile": {
+        "damage": 45.0,
+        "speed": 17.5,
+        "gravity": 0.0245,
+        "drag": 9e-05,
+        "range": 3000.0,
+        "explosion": 1.5,
+        "ricochet": 0.0,
+        "tracer": "FFC062"
+      }
+    }
+  },
+  "sound": {
+    "fire": "ashvehicles:weapon.tank",
+    "volume": 2.3,
+    "pitch": 1.1
+  }
+}

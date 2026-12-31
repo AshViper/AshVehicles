@@ -1,0 +1,26 @@
+{
+  "nation": "us",
+  "type": "gun",
+  "item": false,
+  "ammo": 900,
+  "gun_class": "autocannon",
+  "firing": {
+    "rounds_per_second": 3.33,
+    "automatic": true,
+    "spread": 0.1
+  },
+  "projectile": {
+    "damage": 12,
+    "speed": 55.0,
+    "gravity": 0.0245,
+    "drag": 0.0005,
+    "range": 2500.0,
+    "explosion": 0.6,
+    "ricochet": 22,
+    "tracer": "FFD27A"
+  },
+  "sound": {
+    "volume": 1.6,
+    "pitch": 1
+  }
+}

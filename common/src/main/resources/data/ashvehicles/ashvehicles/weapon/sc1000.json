@@ -1,0 +1,27 @@
+{
+  "type": "bomb",
+  "nation": "de-ww2",
+  "item": true,
+  "ammo": 1,
+  "mass": 1000,
+  "firing": {
+    "rounds_per_second": 0.5,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 700.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 3.8e-05,
+    "range": 4000.0,
+    "explosion": 13.0,
+    "tracer": "7C806E",
+    "trail": false,
+    "blast": 1000.0
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.6
+  }
+}

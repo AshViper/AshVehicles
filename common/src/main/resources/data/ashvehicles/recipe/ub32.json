@@ -1,0 +1,23 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_rocket",
+  "tab": "weapon",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 6
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:ub32"
+  }
+}

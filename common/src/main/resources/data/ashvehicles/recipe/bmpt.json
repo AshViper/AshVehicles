@@ -1,0 +1,37 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 15
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 10
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 3
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:bmpt"
+  },
+  "tree": {
+    "nation": "ru",
+    "role": "armor",
+    "row": 16,
+    "rank": 4,
+    "requires": "ashvehicles:t_90m"
+  }
+}

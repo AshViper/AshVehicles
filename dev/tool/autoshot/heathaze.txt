@@ -1,0 +1,80 @@
+# Exhaust heat haze: a striped wall behind the nozzles makes the distortion visible.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 40 180 0
+wait 20
+/fill -10 -60 -24 -10 -50 6 minecraft:white_concrete
+/fill -10 -60 -24 -10 -50 -24 minecraft:black_concrete
+/fill -10 -60 -22 -10 -50 -22 minecraft:black_concrete
+/fill -10 -60 -20 -10 -50 -20 minecraft:black_concrete
+/fill -10 -60 -18 -10 -50 -18 minecraft:black_concrete
+/fill -10 -60 -16 -10 -50 -16 minecraft:black_concrete
+/fill -10 -60 -14 -10 -50 -14 minecraft:black_concrete
+/fill -10 -60 -12 -10 -50 -12 minecraft:black_concrete
+/fill -10 -60 -10 -10 -50 -10 minecraft:black_concrete
+/fill -10 -60 -8 -10 -50 -8 minecraft:black_concrete
+/fill -10 -60 -6 -10 -50 -6 minecraft:black_concrete
+/fill -10 -60 -4 -10 -50 -4 minecraft:black_concrete
+/fill -10 -60 -2 -10 -50 -2 minecraft:black_concrete
+/fill -10 -60 0 -10 -50 0 minecraft:black_concrete
+/fill -10 -60 2 -10 -50 2 minecraft:black_concrete
+/fill -10 -60 4 -10 -50 4 minecraft:black_concrete
+/fill -10 -60 6 -10 -50 6 minecraft:black_concrete
+/fill -20 -60 45 20 -46 45 minecraft:white_concrete
+/fill -20 -60 45 -20 -46 45 minecraft:black_concrete
+/fill -18 -60 45 -18 -46 45 minecraft:black_concrete
+/fill -16 -60 45 -16 -46 45 minecraft:black_concrete
+/fill -14 -60 45 -14 -46 45 minecraft:black_concrete
+/fill -12 -60 45 -12 -46 45 minecraft:black_concrete
+/fill -10 -60 45 -10 -46 45 minecraft:black_concrete
+/fill -8 -60 45 -8 -46 45 minecraft:black_concrete
+/fill -6 -60 45 -6 -46 45 minecraft:black_concrete
+/fill -4 -60 45 -4 -46 45 minecraft:black_concrete
+/fill -2 -60 45 -2 -46 45 minecraft:black_concrete
+/fill 0 -60 45 0 -46 45 minecraft:black_concrete
+/fill 2 -60 45 2 -46 45 minecraft:black_concrete
+/fill 4 -60 45 4 -46 45 minecraft:black_concrete
+/fill 6 -60 45 6 -46 45 minecraft:black_concrete
+/fill 8 -60 45 8 -46 45 minecraft:black_concrete
+/fill 10 -60 45 10 -46 45 minecraft:black_concrete
+/fill 12 -60 45 12 -46 45 minecraft:black_concrete
+/fill 14 -60 45 14 -46 45 minecraft:black_concrete
+/fill 16 -60 45 16 -46 45 minecraft:black_concrete
+/fill 18 -60 45 18 -46 45 minecraft:black_concrete
+/fill 20 -60 45 20 -46 45 minecraft:black_concrete
+/summon ashvehicles:a_10 0 -60 0 {Tags:["a"]}
+wait 60
+/tp @s 14 -59 -10 90 -8
+wait 60
+shot a10_empty
+/summon minecraft:armor_stand 0 -60 0 {Tags:["p"],Invisible:1b}
+/ride @e[tag=p,limit=1] mount @e[tag=a,limit=1]
+wait 40
+shot a10_idle_1
+wait 5
+shot a10_idle_2
+/ride @e[tag=p,limit=1] dismount
+/kill @e[tag=p]
+/ride @s mount @e[tag=a,limit=1]
+wait 20
+camera back
+wait 40
+shot a10_behind_idle
+down key.ashvehicles.throttle_up
+wait 15
+shot a10_behind_throttle
+up key.ashvehicles.throttle_up
+/ride @s dismount
+camera first
+/kill @e[tag=a]
+/summon ashvehicles:f_16 0 -60 0 {Tags:["f"]}
+wait 60
+/summon minecraft:armor_stand 0 -60 0 {Tags:["q"],Invisible:1b}
+/ride @e[tag=q,limit=1] mount @e[tag=f,limit=1]
+/tp @s 12 -59 -9 90 -5
+wait 60
+shot f16_idle_1
+wait 5
+shot f16_idle_2

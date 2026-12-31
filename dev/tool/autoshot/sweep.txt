@@ -1,0 +1,23 @@
+# Variable-sweep wing: stores follow the wing. Run as is (spread), then again with
+# tornado.json spread_speed -2 / swept_speed -1 to see it swept while parked.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/gamemode spectator
+/tp @s 0 -55 0 0 30
+wait 200
+/summon ashvehicles:tornado 0 -60 24 {Tags:["armed"]}
+wait 40
+/data merge entity @e[tag=armed,limit=1] {Weapons:{Mounts:[{Loads:[]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:fab_250",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:fab_250",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:aim9",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:aim9",Ammo:1}]},{Loads:[]}]}}
+hud off
+wait 100
+/tp @s 0 -59.6 40 180 0
+wait 40
+shot front
+/tp @s 11 -57 10 38 8
+wait 40
+shot rear_quarter
+/tp @s 0 -44 24 0 90
+wait 40
+shot top

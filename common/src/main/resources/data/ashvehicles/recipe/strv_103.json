@@ -1,0 +1,32 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:strv_103"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "armor",
+    "row": 38,
+    "rank": 3
+  }
+}

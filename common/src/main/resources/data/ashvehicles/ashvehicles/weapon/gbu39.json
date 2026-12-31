@@ -1,0 +1,36 @@
+{
+  "type": "bomb",
+  "nation": "us",
+  "item": true,
+  "ammo": 1,
+  "mass": 130,
+  "firing": {
+    "rounds_per_second": 2.0,
+    "spread": 0.0,
+    "salvo": 1
+  },
+  "projectile": {
+    "damage": 400.0,
+    "speed": 0.15,
+    "gravity": 0.0245,
+    "drag": 7.5e-05,
+    "range": 4000.0,
+    "explosion": 5.0,
+    "tracer": "7C806E",
+    "trail": false,
+    "blast": 130.0
+  },
+  "guidance": {
+    "turn_rate": 2.5,
+    "lock_angle": 30.0,
+    "lock_range": 400.0,
+    "lock_ticks": 8,
+    "track_angle": 90.0,
+    "proximity": 0.0,
+    "seeker": "laser"
+  },
+  "sound": {
+    "volume": 1.0,
+    "pitch": 0.6
+  }
+}

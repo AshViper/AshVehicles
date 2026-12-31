@@ -1,0 +1,32 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 7
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 10
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:cv_90"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "armor",
+    "row": 34,
+    "rank": 4
+  }
+}

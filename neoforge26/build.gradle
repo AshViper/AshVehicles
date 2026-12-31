@@ -1,0 +1,137 @@
+// Minecraft 26.1: its own package, merged into the one jar. Entered through neoforge's loader/Entry.
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-neoforge-26.1"
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo26_version
+    // The one AT file the jar ships, so the compile sees what the game will.
+    accessTransformers.from(rootProject.file('neoforge/src/main/resources/META-INF/accesstransformer.cfg'))
+}
+
+repositories {
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup('com.geckolib') }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup('maven.modrinth') }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup('mezz.jei') }
+    }
+}
+
+dependencies {
+    implementation "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
+    compileOnly "maven.modrinth:distanthorizons:${distant_horizons26_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei26_version}"
+    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei26_version}"
+}
+
+// The NeoForge 1.21.1 sources are the master copy, as for forge/: common/ plus the files in ported.txt (kept by
+// tool/port.py neoforge26) with rewrites.txt applied; a file in overrides/ wins. All of it moves to com.ashvehicles26.
+def rewrites = file('rewrites.txt').readLines('UTF-8')
+        .findAll { it.contains(' => ') && !it.startsWith('#') }
+        .collect { def (from, to) = it.split(' => ', 2); [java.util.regex.Pattern.compile(from, java.util.regex.Pattern.MULTILINE), to.replace('\\n', '\n')] }
+def relocate = tasks.register('relocateSources', Sync) {
+    inputs.files('rewrites.txt', 'ported.txt')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def ported = file('ported.txt').readLines('UTF-8').findAll { it }
+    from('src/main/java')
+    from(rootProject.file('common/src/main/java')) { include ported.isEmpty() ? 'none' : ported }
+    // overrides/ replaces a NeoForge file of the same path, and only once ported.txt says it compiles.
+    if (ported) {
+        from('overrides') { include ported }
+        from(rootProject.file('neoforge/src/main/java')) { include ported }
+    }
+    into(layout.buildDirectory.dir('relocated'))
+    filteringCharset = 'UTF-8'
+    eachFile { it.path = it.path.replaceFirst('^com/ashvehicles/', 'com/ashvehicles26/') }
+    includeEmptyDirs = false
+    // Whole files, not lines: some rules span several lines.
+    def out = layout.buildDirectory.dir('relocated')
+    def own = file('src/main/java')
+    doLast {
+        out.get().asFileTree.visit { entry ->
+            if (entry.directory) return
+            def source = entry.file
+            def text = source.getText('UTF-8').replace('\r\n', '\n')
+            // neoforge26/src is already 26.1 code.
+            if (!new File(own, entry.relativePath.pathString.replace('ashvehicles26', 'ashvehicles')).exists()) {
+                rewrites.each { text = it[0].matcher(text).replaceAll(it[1]) }
+            }
+            source.write(text.replace('com.ashvehicles', 'com.ashvehicles26'), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.java.srcDirs = [relocate]
+sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+
+// 26.1 writes ingredients as strings. The recipes are converted into a pack of their own that AshVehicles26 puts on
+// top, so the files in common/ stay the only ones anyone edits.
+def recipes = tasks.register('recipes261') {
+    def from = rootProject.file('common/src/main/resources/data/ashvehicles/recipe')
+    def out = layout.buildDirectory.dir('recipes261')
+    inputs.dir(from)
+    outputs.dir(out)
+    doLast {
+        def root = out.get().asFile
+        root.deleteDir()
+        def folder = new File(root, 'data_261/data/ashvehicles/recipe')
+        folder.mkdirs()
+        new File(root, 'data_261/pack.mcmeta').text =
+                '{"pack": {"description": "AshVehicles 26.1 recipes", "min_format": 101, "max_format": 101}}'
+        def plain = { value -> value instanceof Map ? (value.item ?: '#' + value.tag) : value }
+        from.eachFileMatch(~/.*\.json/) { file ->
+            def json = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            json.key = json.key?.collectEntries { symbol, value -> [symbol, plain(value)] }
+            if (json.key == null) json.remove('key')
+            if (json.materials) json.materials = json.materials.collect { [ingredient: plain(it), count: it.count ?: 1] }
+            json['neoforge:conditions']?.each { if (it.type == 'neoforge:false') it.type = 'neoforge:never' }
+            new File(folder, file.name).setText(groovy.json.JsonOutput.toJson(json), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.resources.srcDir recipes
+
+tasks.register('writeClasspath') {
+    def cp = configurations.compileClasspath
+    def out = layout.buildDirectory.file('compile-classpath.txt')
+    inputs.files(cp)
+    outputs.file(out)
+    doLast { out.get().asFile.text = cp.files.join('\n') }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Shader check: ORG_GRADLE_PROJECT_shaderTest=1 gives a client that loads the built universal jar, Iris and
+// Sodium from mods/, plus the screenshot script of src/devtest. Run `gradlew build` first.
+if (project.hasProperty('shaderTest')) {
+    sourceSets { devtest }
+    neoForge {
+        addModdingDependenciesTo sourceSets.devtest
+        mods { autoshot { sourceSet sourceSets.devtest } }
+        runs { autoshot { client(); gameDirectory = file('run/autoshot'); sourceSet = sourceSets.devtest; loadedMods = [mods.autoshot] } }
+    }
+    configurations { shaderMods { transitive = false } }
+    dependencies {
+        shaderMods "com.geckolib:geckolib-neoforge-26.1.2:${geckolib26_version}"
+        shaderMods 'maven.modrinth:iris:1.11.4+26.1-neoforge'
+        shaderMods 'maven.modrinth:sodium:mc26.1.2-0.9.2-neoforge'
+    }
+    def mods = tasks.register('shaderTestMods', Sync) {
+        from configurations.shaderMods
+        from rootProject.file("build/libs/${mod_id}-${mod_version}.jar")
+        into file('run/autoshot/mods')
+    }
+    tasks.matching { it.name == 'runAutoshot' }.configureEach { dependsOn mods }
+}

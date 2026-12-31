@@ -1,0 +1,380 @@
+{
+  "adfx_02": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 15.9,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "ju_87d": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 13.8,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "p_51": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 12.408,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "yak_9": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 13.441,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "f_16": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 10.0,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "f_2": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 11.1,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "f_15": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 13.0,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": null
+  },
+  "a_1": {
+    "seats": 1,
+    "pairs": 4,
+    "span": 15.25,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "a6m2": {
+    "seats": 1,
+    "pairs": 1,
+    "span": 12.0,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "bf_109g": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 12.896,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "f4u": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 12.5,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "spitfire": {
+    "seats": 1,
+    "pairs": 1,
+    "span": 13.476,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "me_262": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 12.6,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "a_6": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 16.15,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "f_111": {
+    "seats": 2,
+    "pairs": 3,
+    "span": 19.2,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "f_16xl": {
+    "seats": 1,
+    "pairs": 4,
+    "span": 10.44,
+    "tips": true,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "j_20": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 13.01,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "j_36": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 24.0,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "kfir": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 8.22,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "mirage_2000": {
+    "seats": 1,
+    "pairs": 3,
+    "span": 9.13,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "rafale": {
+    "seats": 1,
+    "pairs": 4,
+    "span": 13.08,
+    "tips": true,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "sr_71": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 16.94,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "sr_72": {
+    "seats": 1,
+    "pairs": 0,
+    "span": 18.0,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "su_24": {
+    "seats": 2,
+    "pairs": 3,
+    "span": 17.64,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "mig_23": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 15.367,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "mig_35": {
+    "seats": 2,
+    "pairs": 4,
+    "span": 12.0,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "su_47": {
+    "seats": 1,
+    "pairs": 3,
+    "span": 16.7,
+    "tips": true,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "su_75": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 11.3,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "tornado": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 13.91,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "c_202": {
+    "seats": 1,
+    "pairs": 1,
+    "span": 11.638,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "g_55": {
+    "seats": 1,
+    "pairs": 1,
+    "span": 13.035,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "cr_42": {
+    "seats": 1,
+    "pairs": 1,
+    "span": 9.7,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "sm_79": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 21.2,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "g_91": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 8.56,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "mb_339": {
+    "seats": 2,
+    "pairs": 3,
+    "span": 10.86,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": null
+  },
+  "amx": {
+    "seats": 1,
+    "pairs": 2,
+    "span": 8.87,
+    "tips": true,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "m_346": {
+    "seats": 2,
+    "pairs": 3,
+    "span": 9.72,
+    "tips": null,
+    "centre": true,
+    "update": null,
+    "heli": null
+  },
+  "a_129": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 11.9,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": true
+  },
+  "ch_47": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 18.29,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": true
+  },
+  "ka_52": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 14.5,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": true
+  },
+  "mh_6": {
+    "seats": 2,
+    "pairs": 0,
+    "span": 9.163,
+    "tips": null,
+    "centre": null,
+    "update": true,
+    "heli": true
+  },
+  "ah_1s": {
+    "seats": 2,
+    "pairs": 2,
+    "span": 13.4,
+    "tips": null,
+    "centre": null,
+    "update": null,
+    "heli": true
+  }
+}

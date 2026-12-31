@@ -1,0 +1,35 @@
+{
+  "nation": "ru",
+  "type": "rocket",
+  "pylon": false,
+  "ammo": 24,
+  "firing": {
+    "rounds_per_second": 4,
+    "automatic": true,
+    "spread": 1.2,
+    "salvo_spread": 0.0
+  },
+  "projectile": {
+    "damage": 45.0,
+    "speed": 1.0,
+    "thrust": 0.53,
+    "burn_ticks": 95,
+    "top_speed": 16.5,
+    "gravity": 0.0016,
+    "drag": 0.000047,
+    "range": 2500.0,
+    "explosion": 10.1,
+    "tracer": "FFB060",
+    "trail": {
+      "colour": "FFFFFF",
+      "exhaust": "FFFFFF",
+      "density": 2.8,
+      "size": 1.3
+    }
+  },
+  "sound": {
+    "fire": "ashvehicles:weapon.launch",
+    "volume": 2.2,
+    "pitch": 0.9
+  }
+}

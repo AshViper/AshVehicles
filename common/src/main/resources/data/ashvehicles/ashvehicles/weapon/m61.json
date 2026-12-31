@@ -1,0 +1,24 @@
+{
+  "nation": "us",
+  "type": "gun",
+  "item": false,
+  "ammo": 500,
+  "gun_class": "autocannon",
+  "firing": {
+    "rounds_per_second": 100.0,
+    "spread": 0.55
+  },
+  "projectile": {
+    "damage": 5.0,
+    "speed": 51.5,
+    "gravity": 0.0245,
+    "drag": 0.00045,
+    "range": 1500.0,
+    "ricochet": 45.0,
+    "tracer": "FFE29A"
+  },
+  "sound": {
+    "volume": 1.6,
+    "pitch": 1.3
+  }
+}

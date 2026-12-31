@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 6
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 6
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:adfx_02"
+  },
+  "tree": {
+    "nation": "fiction",
+    "role": "fighter",
+    "row": 46,
+    "rank": 5,
+    "requires": "ashvehicles:f_22"
+  }
+}

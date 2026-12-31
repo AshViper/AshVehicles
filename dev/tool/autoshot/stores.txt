@@ -1,0 +1,78 @@
+# Both loaders: rockets, bombs and missiles leave the pylons. Ammo counts in the log are the check.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 0
+/forceload add -16 0 15 1599
+/forceload add -48 0 -17 1599
+/forceload add 16 0 47 1599
+wait 600
+/summon ashvehicles:a_10 0 -60 10 {Tags:["armed"]}
+wait 40
+/data merge entity @e[tag=armed,limit=1] {Weapons:{Mounts:[{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:s8_pod",Ammo:20}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:fab_250",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:aim9",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:kh25",Ammo:1}]},{Rack:"ashvehicles:single_rail",Loads:[{Weapon:"ashvehicles:agm114",Ammo:4}]},{Loads:[]},{Loads:[]},{Loads:[]},{Loads:[]},{Equipment:"ashvehicles:targeting_pod",Loads:[]},{Loads:[]},{Loads:[]}],Selected:"ashvehicles:s8_pod"}}
+/ride @s mount @e[tag=armed,limit=1]
+wait 40
+camera back
+down key.ashvehicles.throttle_up
+wait 280
+down key.ashvehicles.pitch_up
+wait 50
+up key.ashvehicles.pitch_up
+wait 40
+/data get entity @s RootVehicle.Entity.Pos
+# a target on the ground ahead of where the aircraft now is
+/execute at @s run summon ashvehicles:2s1_gvozdika ~ -60 ~250 {Tags:["target"]}
+wait 10
+/data get entity @e[tag=armed,limit=1] Weapons
+# 1: rockets
+key key.attack 10
+wait 3
+shot rocket
+/execute if entity @e[type=ashvehicles:rocket]
+/data get entity @e[tag=armed,limit=1] Weapons
+# 2: bomb
+scroll 1
+wait 10
+key key.attack 4
+wait 8
+shot bomb
+/execute if entity @e[type=ashvehicles:rocket]
+/data get entity @e[tag=armed,limit=1] Weapons
+# 3..5: missiles, lock key held while firing
+scroll 1
+wait 5
+down key.ashvehicles.radar_lock
+wait 30
+shot lock_1
+key key.attack 4
+wait 8
+shot missile_1
+up key.ashvehicles.radar_lock
+/execute if entity @e[type=ashvehicles:rocket]
+/data get entity @e[tag=armed,limit=1] Weapons
+scroll 1
+wait 5
+down key.ashvehicles.radar_lock
+wait 30
+shot lock_2
+key key.attack 4
+wait 8
+shot missile_2
+up key.ashvehicles.radar_lock
+/execute if entity @e[type=ashvehicles:rocket]
+/data get entity @e[tag=armed,limit=1] Weapons
+scroll 1
+wait 5
+down key.ashvehicles.radar_lock
+wait 30
+shot lock_3
+key key.attack 4
+wait 8
+shot missile_3
+up key.ashvehicles.radar_lock
+/execute if entity @e[type=ashvehicles:rocket]
+/data get entity @e[tag=armed,limit=1] Weapons
+wait 100
+shot after
+up key.ashvehicles.throttle_up

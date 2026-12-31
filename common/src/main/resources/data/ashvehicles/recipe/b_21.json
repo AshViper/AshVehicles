@@ -1,0 +1,41 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 12
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:jet_engine",
+      "count": 4
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 10
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:b_21"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "bomber",
+    "row": 3,
+    "rank": 5,
+    "requires": "ashvehicles:b_2"
+  }
+}
