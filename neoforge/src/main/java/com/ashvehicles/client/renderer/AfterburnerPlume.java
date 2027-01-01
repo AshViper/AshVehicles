@@ -396,7 +396,7 @@ public final class AfterburnerPlume {
      */
     private static final class PlumeRenderType extends RenderType {
         static final RenderType PLUME = create("ashvehicles_afterburner_plume", DefaultVertexFormat.POSITION_COLOR,
-                VertexFormat.Mode.QUADS, 1 << 16, false, true, CompositeState.builder()
+                VertexFormat.Mode.QUADS, 1 << 16, false, false, CompositeState.builder()
                         .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                         .setWriteMaskState(COLOR_WRITE)
                         .setTransparencyState(LIGHTNING_TRANSPARENCY)

@@ -1,0 +1,43 @@
+# Navigation lights (aircraft, DDG-125) and afterburner plume at night.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set midnight
+/weather clear
+/gamemode spectator
+hud off
+/summon ashvehicles:f_15 0 -60 25
+wait 100
+# front left, above: red, green, beacon
+/tp @s 14 -50 45 142 22
+wait 20
+shot f15_front
+# strobe cycle is 24 ticks, beacon 18: take a few phases
+wait 3
+shot f15_phase2
+wait 7
+shot f15_phase3
+# behind: tail light, and far away
+/tp @s -10 -52 0 -22 15
+wait 20
+shot f15_rear
+/tp @s 60 -40 180 158 8
+wait 20
+shot f15_far
+# ship, near the origin so no new chunks are needed
+/summon ashvehicles:ddg125 -100 -60 0
+wait 100
+/tp @s -30 -20 75 137 18
+wait 60
+shot ddg_lights
+# afterburner
+/gamemode creative
+/tp @s 0 -60 10 0 0
+/ride @s mount @e[type=ashvehicles:f_15,limit=1,sort=nearest]
+wait 40
+camera back
+down key.ashvehicles.throttle_up
+wait 200
+shot ab_plume
+wait 100
+shot ab_plume2
+up key.ashvehicles.throttle_up

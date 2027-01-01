@@ -3,8 +3,8 @@ package com.ashvehicles.client.renderer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
+import com.google.common.collect.MapMaker;
 import com.ashvehicles.aircraft.AircraftDefinition;
 import com.ashvehicles.entity.AircraftEntity;
 import com.ashvehicles.entity.GroundVehicleEntity;
@@ -57,7 +57,8 @@ public final class NavLights {
     private static final float[] WHITE = {1.0F, 0.97F, 0.9F};
 
     /** 定義ごとの灯火の位置。機体座標系で x が右。 */
-    private static final Map<AircraftDefinition, Spots> SPOTS = new WeakHashMap<>();
+    // 弱キーは同一性で引く。WeakHashMap だと record の定義全体（当たり判定箱まで）を毎フレームハッシュする。
+    private static final Map<AircraftDefinition, Spots> SPOTS = new MapMaker().weakKeys().makeMap();
 
     private record Spots(Vector3f left, Vector3f right, Vector3f tail, Vector3f top, Vector3f bottom) {
     }
@@ -376,7 +377,7 @@ public final class NavLights {
      */
     private static final class LightRenderType extends RenderType {
         static final RenderType LIGHT = create("ashvehicles_nav_light", DefaultVertexFormat.POSITION_COLOR,
-                VertexFormat.Mode.QUADS, 1 << 12, false, true, CompositeState.builder()
+                VertexFormat.Mode.QUADS, 1 << 12, false, false, CompositeState.builder()
                         .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                         .setWriteMaskState(COLOR_WRITE)
                         .setTransparencyState(LIGHTNING_TRANSPARENCY)
