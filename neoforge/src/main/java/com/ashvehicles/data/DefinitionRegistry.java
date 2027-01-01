@@ -103,7 +103,8 @@ public final class DefinitionRegistry<T> {
         this.directory = AshVehicles.MODID + "/" + kind;
         this.legacyDirectory = kind;
         this.codec = codec;
-        this.streamCodec = ByteBufCodecs.fromCodec(codec);
+        // サーバーから来る定義は信頼する。箱の多い艦は1件で NBT の上限 2 MiB を超え、fromCodec だと受け側が復号に失敗する。
+        this.streamCodec = ByteBufCodecs.fromCodecTrusted(codec);
         this.fallback = fallback;
         this.what = what;
     }
