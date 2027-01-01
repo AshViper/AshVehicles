@@ -6,9 +6,11 @@ import com.ashvehicles.entity.GroundVehicleInput;
 import com.ashvehicles.network.GroundVehicleInputPayload;
 import com.ashvehicles.network.GunTriggerPayload;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import com.ashvehicles.compat.EventBusSubscriber;
@@ -203,8 +205,11 @@ public final class GroundVehicleInputHandler {
     private static float sightTilt(Minecraft minecraft, GroundVehicleEntity vehicle) {
         // 砲手照準を覗いている間は倒されていない。あれは砲腔線に沿って覗く物で、三人称で覗いても同じだ——
         // そこで倒し続ければ、砲は乗員が実際に見ている線から傾き分ずれた所へ据わる。TurretSight 参照。
+        // 代わりに零点規正の分だけ砲を持ち上げる（倒しの符号は「下げ」なので負）。
         if (TurretSight.vehicle() == vehicle) {
-            return 0.0F;
+            Camera camera = minecraft.gameRenderer.getMainCamera();
+
+            return -GunSight.zeroElevation(vehicle, camera.getPosition(), new Vec3(camera.getLookVector()));
         }
 
         return minecraft.options.getCameraType().isFirstPerson() ? 0.0F : vehicle.getStats().camera().tilt();

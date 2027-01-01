@@ -104,6 +104,11 @@ def classpath():
                 sys.exit("%s is not in the Gradle cache: run a Gradle build once" % coordinate)
             path += jars
 
+    # build.gradle が座標でなくファイルで指す物と、NeoForge が jar の中に抱えている MixinExtras。
+    path += glob.glob(os.path.join(REPO, "libs", "*.jar"))
+    path += sorted(glob.glob(os.path.join(CACHE, "io.github.llamalad7", "mixinextras-neoforge", "*", "*", "*[0-9].jar")))[-1:]
+    path += sorted(glob.glob(os.path.join(CACHE, "io.github.llamalad7", "mixinextras-common", "*", "*", "*[0-9].jar")))[-1:]
+
     unique = []
     for jar in path:
         if jar not in unique:

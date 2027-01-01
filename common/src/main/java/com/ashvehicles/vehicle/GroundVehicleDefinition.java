@@ -109,7 +109,7 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
             Launcher.NONE,
             new Hull(Hull.DEFAULT_HEALTH, 3.0F, 0, 0.0F,
                     List.of(VehicleChassis.Seat.at(new Vec3(0.0, 1.0, 0.0))), false, Optional.empty(),
-                    1.0F, 0, 0.0F, Optional.empty()),
+                    1.0F, 0, 0.0F, Optional.empty(), VehicleShape.Plate.NONE),
             VehicleChassis.CameraMount.DEFAULT,
             VehicleChassis.Sound.DEFAULT,
             VehicleChassis.Radar.NONE,
@@ -284,9 +284,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
      *                      hull on its suspension (Strv 103)
      */
     public record Turret(float traverseRate, float elevationRate, float depression, float elevation,
-            Vec3 ring, boolean hullElevation, float traverse) {
+            Vec3 ring, boolean hullElevation, float traverse, VehicleShape.Plate plate) {
         /** A vehicle with no turret at all: nothing traverses and nothing elevates. */
-        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO, false, 180.0F);
+        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO, false, 180.0F, VehicleShape.Plate.NONE);
 
         public static final Codec<Turret> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.FLOAT.optionalFieldOf("traverse_rate", 1.8F).forGetter(Turret::traverseRate),
@@ -296,7 +296,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                 Vec3.CODEC.optionalFieldOf("ring", Vec3.ZERO).forGetter(Turret::ring),
                 Codec.BOOL.optionalFieldOf("hull_elevation", false).forGetter(Turret::hullElevation),
                 // 左右の限界（車首からの度）。180 は全周。固定戦闘室の砲だけが書く。
-                Codec.FLOAT.optionalFieldOf("traverse", 180.0F).forGetter(Turret::traverse)
+                Codec.FLOAT.optionalFieldOf("traverse", 180.0F).forGetter(Turret::traverse),
+                // 砲塔と砲の箱の装甲厚（mm）。
+                VehicleShape.Plate.CODEC.optionalFieldOf("plate", VehicleShape.Plate.NONE).forGetter(Turret::plate)
         ).apply(instance, Turret::new));
 
         /** Whether this vehicle has a turret worth turning. */
@@ -782,7 +784,7 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
      */
     public record Hull(float health, float explosionPower, int salvage, float armour,
             List<VehicleChassis.Seat> seats, boolean crewed, Optional<Handles> handles,
-            float damageTaken, int cost, float mass, Optional<Bed> bed) {
+            float damageTaken, int cost, float mass, Optional<Bed> bed, VehicleShape.Plate plate) {
         public static final float DEFAULT_HEALTH = 300.0F;
 
         public static final Codec<Hull> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -812,7 +814,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                 // 車体の質量（kg）。爆風にどれだけ押されるか、ぶつかった相手とどう押し合うか。0 なら
                 // 当たり判定の大きさから見積もる（{@code GroundVehicleEntity.mass}）。
                 Codec.FLOAT.optionalFieldOf("mass", 0.0F).forGetter(Hull::mass),
-                Bed.CODEC.optionalFieldOf("bed").forGetter(Hull::bed)
+                Bed.CODEC.optionalFieldOf("bed").forGetter(Hull::bed),
+                // 車体の装甲厚（mm）。箱が自分の plate を持たないときに使う。
+                VehicleShape.Plate.CODEC.optionalFieldOf("plate", VehicleShape.Plate.NONE).forGetter(Hull::plate)
         ).apply(instance, Hull::new));
     }
 

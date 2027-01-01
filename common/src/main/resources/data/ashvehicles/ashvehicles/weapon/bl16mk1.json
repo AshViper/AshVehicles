@@ -10,6 +10,7 @@
     "spread": 0.14
   },
   "projectile": {
+    "penetration": 600,
     "damage": 760.0,
     "speed": 39.4,
     "gravity": 0.0245,
@@ -27,6 +28,7 @@
   "rounds": {
     "ashvehicles:naval_gun_ap": {
       "projectile": {
+        "penetration": 600,
         "damage": 760.0,
         "speed": 39.4,
         "gravity": 0.0245,
@@ -39,6 +41,7 @@
     },
     "ashvehicles:naval_gun_he": {
       "projectile": {
+        "penetration": 90,
         "damage": 470.0,
         "speed": 41.0,
         "gravity": 0.0245,

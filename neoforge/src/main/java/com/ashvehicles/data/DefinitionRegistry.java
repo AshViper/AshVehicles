@@ -182,7 +182,7 @@ public final class DefinitionRegistry<T> {
     /** 模型ごとに一度だけ読む。模型は起動中に差し替わらない。 */
     private static final Map<ResourceLocation, Optional<BbModelFile>> MODELS = new ConcurrentHashMap<>();
 
-    /** ファイルに書かれていない、模型から決まる値を足す。今は尾輪式の機首上げだけ。 */
+    /** ファイルに書かれていない、模型から決まる値を足す。尾輪式の機首上げと、前輪の位置。 */
     @SuppressWarnings("unchecked")
     private static <V> V finished(ResourceLocation id, V value) {
         if (!(value instanceof AircraftDefinition aircraft)) {

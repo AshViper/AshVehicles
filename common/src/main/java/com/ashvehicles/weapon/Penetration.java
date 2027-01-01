@@ -5,22 +5,21 @@ package com.ashvehicles.weapon;
  *
  * <p>比べるのは2つの厚さだけ。弾が抜ける厚さ（弾側の {@code penetration}）と、弾が入った面の装甲厚（箱の
  * {@code plate}、{@code VehicleShape.Plate} 参照）。抜けた弾はファイルの威力をそのまま渡し、止められた弾は
- * {@link #HELD} 倍を渡す。板の裏まで届かなかった弾も、衝撃と内側の剥離で中を痛めつける。
+ * 何も渡さない。
  *
  * <p><b>跳弾とは別の問いで、順番がある。</b> 先に {@link Ricochet} が「そもそも板に入ったか」を角度で
  * 決め、入った弾にだけここが「抜けたか」を厚さで決める。弾かれた弾は威力を渡さないので、ここへは来ない。
  *
- * <p>意図的に掛けていない物が2つある。
- * <ul>
- * <li><b>傾斜。</b> 見かけの厚さ（板厚 ÷ cos 入射角）にはしない。角度は跳弾が幾何から既に測っており、
- *     同じ角度を2度数えると傾いた板が二重に得をする。ファイルに書くのも板の厚さそのもの</li>
- * <li><b>距離。</b> 貫通力は飛んだ距離で落とさない。威力の方は {@code Projectile.energyAfter} で既に
- *     減っているので、遠くの当たりは抜けても軽い</li>
- * </ul>
+ * <p>傾斜は見かけの厚さ（板厚 ÷ cos 入射角）にする（{@link #sloped}）。距離では落とさない。
  */
 public final class Penetration {
     /** 板に止められた弾が渡す威力の割合。 */
-    public static final float HELD = 0.5F;
+    public static final float HELD = 0.0F;
+
+    /** 斜めに入った弾が通る厚さ。約 72 度で頭打ち（その先は跳弾の領分）。 */
+    public static float sloped(float plate, double cosine) {
+        return (float) (plate / Math.max(Math.abs(cosine), 0.3));
+    }
 
     private Penetration() {
     }

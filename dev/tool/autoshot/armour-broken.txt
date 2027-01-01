@@ -1,0 +1,37 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/difficulty peaceful
+/gamemode spectator
+hud off
+/tp @s 0 -55 0 0 15
+/summon ashvehicles:t_80bv 0 -60 18 {Tags:["left"],Heading:180f}
+wait 40
+/data merge entity @e[tag=left,limit=1] {Broken:2}
+/tp @s 30 -55 0 0 15
+/summon ashvehicles:t_80bv 30 -60 18 {Tags:["gun"],Heading:180f}
+wait 40
+/data merge entity @e[tag=gun,limit=1] {Broken:4}
+/tp @s 4.5 -61 18 90 8
+wait 80
+shot track_plus_x
+/tp @s -4.5 -61 18 -90 8
+wait 30
+shot track_minus_x
+/tp @s 33 -60 13 90 0
+wait 60
+shot muzzle_side
+/tp @s 31.5 -60 10.5 35 0
+wait 30
+shot muzzle_front
+/kill @e[type=!player]
+/tp @s 60 -55 0 0 15
+/summon ashvehicles:t_80bv 60 -60 18 {Tags:["ok"],Heading:180f}
+wait 60
+/tp @s 64.5 -61 18 90 8
+wait 60
+shot intact_plus_x
+/tp @s 55.5 -61 18 -90 8
+wait 30
+shot intact_minus_x

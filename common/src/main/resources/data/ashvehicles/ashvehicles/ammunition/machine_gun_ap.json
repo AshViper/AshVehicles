@@ -2,6 +2,7 @@
   "gun_class": "machine_gun",
   "rounds_per_item": 30,
   "projectile": {
+    "penetration": 15,
     "damage": 8.0,
     "speed": 46.0,
     "gravity": 0.0245,

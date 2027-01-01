@@ -8,6 +8,7 @@
     "spread": 0.0
   },
   "projectile": {
+    "penetration": 150,
     "damage": 320.0,
     "speed": 10.0,
     "thrust": 0.4901,

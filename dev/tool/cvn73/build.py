@@ -1,5 +1,6 @@
 """CVN-73: copies the model and writes the definition, recipe and names (the hull numbers come from ddg125).
-Run after dev/tool/ddg125/build.py. Afterwards: MIN_CUBE=24 node dev/tool/import/boxes.js cvn73:vehicle"""
+Run after dev/tool/ddg125/build.py. Afterwards: MIN_CUBE=24 node dev/tool/import/boxes.js cvn73:vehicle
+and then python dev/tool/cvn73/deck.py"""
 import json, shutil
 
 R = "common/src/main/resources/"

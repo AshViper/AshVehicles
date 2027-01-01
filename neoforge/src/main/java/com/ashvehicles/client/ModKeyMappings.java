@@ -144,6 +144,7 @@ public final class ModKeyMappings {
      * 内側では使う物が無く、その下の攻撃ボタンと同様に {@link AircraftInputHandler} と
      * {@link GroundVehicleInputHandler} が操縦席で飲み込む。
      */
+    // 戦車の砲手照準だけは押すたびの切り替え。TurretSight 参照。
     public static final KeyMapping AIM = create("aim", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT);
 
     /**

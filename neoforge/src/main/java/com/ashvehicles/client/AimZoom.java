@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
- * 照準を目元へ引き寄せる。照準キーを押している間、視野角を狭める。
+ * 照準を目元へ引き寄せる。照準キーを押している間（戦車の砲手照準は上げている間）、視野角を狭める。
  *
  * <p>照準器は遠方の目標に置く小さなマークだが、通常の視野角では、弾が届く距離の目標は数ピクセル幅しかない。
  * 視界を引き寄せれば据えられる物になる。照準器の存在意義はそれが全てだ。砲を据えるのは依然として操縦者であり
@@ -33,6 +33,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class AimZoom {
     /** 照準が物をどれだけ近付けるか。肩に構える照準器と、砲塔の照準眼鏡。 */
     public static final float ZOOM = 2.5F;
+    /** 戦車の砲手照準（{@link TurretSight}）の倍率。 */
+    public static final float SCOPE_ZOOM = 4.0F;
     /**
      * 砲座の映像を覗いているときの倍率。
      *
@@ -77,8 +79,12 @@ public final class AimZoom {
 
         // ポッド表示中は不可。そもそもポッドを上げたのが照準キーだ——AircraftInputHandler 参照——し、既に8倍の
         // ポッドの上にさらに視野を狭めれば、パイロットが1回押したキーに対して倍率が2つ掛かってしまう。
-        tick(sighted && !PodCamera.isShowing() && ModKeyMappings.AIM.isDown(),
-                gunner ? SENSOR_ZOOM : ZOOM);
+        // 戦車の砲手照準はトグルなので、キーの押し下げではなくあちらの状態を読む。
+        boolean scoped = TurretSight.driven() != null;
+        boolean aim = scoped ? TurretSight.isShowing() : ModKeyMappings.AIM.isDown();
+
+        tick(sighted && !PodCamera.isShowing() && aim,
+                gunner ? SENSOR_ZOOM : scoped ? SCOPE_ZOOM : ZOOM);
     }
 
     private static void tick(boolean wanted, float wantedZoom) {

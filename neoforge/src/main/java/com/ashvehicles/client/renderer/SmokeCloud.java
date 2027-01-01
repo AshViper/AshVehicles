@@ -100,6 +100,9 @@ public final class SmokeCloud {
     /** 太陽との間の1マスにある玉1つの光学的厚み。 */
     private static final float SHADOW_PER_PUFF = 0.35F;
     /** 炎1つが同じマスの煙に与える光の強さと、その上限。 */
+    /** 煙の不透明度に一律に掛ける。泡・炎・火球には掛けない。 */
+    private static final float SMOKE_DENSITY = 0.6F;
+
     private static final float FIRE_GAIN = 0.35F;
     private static final float FIRE_MOST = 2.5F;
     /** 炎と火球の光る強さ。積算の画面は浮動小数なので 1 を超えてよく、厚い所は白く飛ぶ。 */
@@ -642,7 +645,7 @@ public final class SmokeCloud {
             }
             default -> {
                 // 塊である間は濃さを保ち、薄く広がるにつれて手放す。
-                alpha = puff.opacity * puff.thin * (1.0F - lived * lived * lived)
+                alpha = puff.opacity * (puff.foam ? 1.0F : SMOKE_DENSITY) * puff.thin * (1.0F - lived * lived * lived)
                         * Math.min((puff.age + partial) / 2.0F, 1.0F);
                 float heat = puff.hot == 0 || puff.cools <= 0.0F ? 0.0F
                         : 1.0F - Mth.clamp(lived / puff.cools, 0.0F, 1.0F);
@@ -749,7 +752,7 @@ public final class SmokeCloud {
                 heat = 1.0F;
             }
             default -> {
-                alpha = puff.opacity * (1.0F - lived * lived * lived) * Math.min((puff.age + partial) / 2.0F, 1.0F);
+                alpha = puff.opacity * (puff.foam ? 1.0F : SMOKE_DENSITY) * (1.0F - lived * lived * lived) * Math.min((puff.age + partial) / 2.0F, 1.0F);
                 heat = puff.hot == 0 || puff.cools <= 0.0F ? 0.0F
                         : 1.0F - Mth.clamp(lived / puff.cools, 0.0F, 1.0F);
                 red = Mth.lerp(heat, puff.red, ((puff.hot >> 16) & 0xFF) / 255.0F);

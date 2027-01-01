@@ -49,7 +49,7 @@ public final class WheelGround {
     /**
      * 転輪1つ。モデル軸・モデルのブロック単位（縮尺前）。
      *
-     * @param x モデルの X。+ は車両の左（描画が半回転させるので）
+     * @param x モデルの X。+ は車両の右（描画が半回転させると、+X が左の車体座標系で −x になる）
      * @param z モデルの Z。+ は車尾
      */
     private record Wheel(String bone, float x, float y, float z, float radius) {
@@ -242,10 +242,10 @@ public final class WheelGround {
      */
     private float groundUnder(GroundVehicleEntity vehicle, Wheel wheel, Quaternionf attitude, Vec3 origin,
             float reach) {
-        // モデルの +X は車両の左、+Z は車尾（描画の半回転）。車両の軸は x が右、z が車首。
+        // モデルの +X は車両の右、+Z は車尾。toWorld の軸も x が右、z が車首なので、反転するのは z だけ。
         // 高さは模型の転輪の下端ではなく車体の接地面（原点の高さ）から測る。模型の転輪が原点の高さに揃っている
         // とは限らず、平地でも転輪が伸び切って履帯の下へ垂れていた。
-        Vec3 body = new Vec3(-wheel.x() * this.scale, 0.0, -wheel.z() * this.scale);
+        Vec3 body = new Vec3(wheel.x() * this.scale, 0.0, -wheel.z() * this.scale);
         Vec3 bottom = origin.add(Attitude.toWorld(attitude, body));
         BlockHitResult hit = WorldShape.clip(vehicle.level(), new ClipContext(bottom.add(0.0, reach + 0.5, 0.0),
                 bottom.subtract(0.0, reach + 0.05, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,

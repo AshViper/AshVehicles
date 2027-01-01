@@ -108,6 +108,8 @@ public final class ModSounds {
      * 手が回している速さそのものになる。同梱済み（合成音）。
      */
     public static final ResourceLocation TURRET_CRANK = id(TURRET_PREFIX + "crank");
+    /** 履帯が回る音。{@link TrackSounds} 参照。 */
+    public static final ResourceLocation TRACK = id("track.default");
     /**
      * 主砲の装填音のフォールバック。一発物で、発砲して装填が始まった tick に鳴る。{@link ReloadSounds} 参照。
      */

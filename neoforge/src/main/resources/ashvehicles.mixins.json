@@ -19,6 +19,7 @@
     "PartSearchMixin",
     "PilotTickMixin",
     "RoundChunkLoadMixin",
+    "SableStorageFlushMixin",
     "VehicleMoveCheckMixin"
   ],
   "client": [

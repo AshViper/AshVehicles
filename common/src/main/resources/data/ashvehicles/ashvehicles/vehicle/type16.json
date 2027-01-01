@@ -3639,6 +3639,7 @@
     "contact_width": 2.7
   },
   "turret": {
+    "plate": {"front": 80, "rear": 20, "left": 35, "right": 35, "top": 12, "bottom": 12},
     "traverse_rate": 2,
     "elevation_rate": 1,
     "depression": 6,
@@ -3678,6 +3679,7 @@
     ]
   },
   "hull": {
+    "plate": {"front": 60, "rear": 15, "left": 25, "right": 25, "top": 8, "bottom": 8},
     "cost": 220,
     "health": 280,
     "explosion_power": 4,
@@ -3719,6 +3721,7 @@
     ]
   },
   "sound": {
+    "reload": "ashvehicles:reload.modern",
     "engine": "ashvehicles:engine.tank",
     "volume": 1,
     "idle_volume": 0.5,

@@ -9,6 +9,7 @@
     "spread": 0.35
   },
   "projectile": {
+    "penetration": 12,
     "damage": 6.0,
     "speed": 37.5,
     "gravity": 0.0245,

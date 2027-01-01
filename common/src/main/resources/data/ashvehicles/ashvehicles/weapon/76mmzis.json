@@ -10,6 +10,7 @@
     "spread": 0.18
   },
   "projectile": {
+    "penetration": 100,
     "damage": 90.0,
     "speed": 33.1,
     "gravity": 0.0245,
@@ -21,6 +22,7 @@
   "rounds": {
     "ashvehicles:tank_gun_apfsds": {
       "projectile": {
+        "penetration": 100,
         "damage": 90.0,
         "speed": 33.1,
         "gravity": 0.0245,
@@ -32,6 +34,7 @@
     },
     "ashvehicles:tank_gun_he": {
       "projectile": {
+        "penetration": 6,
         "damage": 60.0,
         "speed": 34.0,
         "gravity": 0.0245,

@@ -36,6 +36,9 @@ import net.minecraft.world.entity.Entity;
  * 登録してある。<b>主砲の {@code rounds_per_second} を変えたら、あるいは装填の遅い主砲を持つ車両を足したら
  * 打ち直すこと</b>——さもないと音と装填がずれる。複製の無い砲は伸ばしていない {@code reload.default} を鳴らす。
  *
+ * <p><b>分割録音。</b>車両の {@code sound.reload} が {@code X} で {@code X.open} があれば、1本の代わりに
+ * {@code X.open}（発砲直後）・{@code X.load}（装填の中間）・{@code X.close}（残り {@link #CLOSE_TICKS}）を置く。
+ *
  * <p><b>鳴らさない砲。</b>
  * <ul>
  * <li>装填が {@link #MIN_RELOAD_TICKS} より短い砲。機関砲や機銃の「装填」は発射間隔であって誰かの作業では
@@ -55,6 +58,8 @@ public final class ReloadSounds {
     private static final int MIN_RELOAD_TICKS = 40;
     /** 装填音の大きさ。1 で 16 ブロック先まで届く。車内の作業音なのでそれ以上は要らない。 */
     private static final float VOLUME = 1.0F;
+    /** 分割録音の「閉じる」を鳴らす残り tick。閉じる音は1秒で作る。 */
+    private static final int CLOSE_TICKS = 20;
 
     /**
      * このクライアントから見える地上車両と、前回見た装填の残り tick。発砲は残りが前回より増えたことで読む。
@@ -96,19 +101,50 @@ public final class ReloadSounds {
             int before = entry.getValue();
             entry.setValue(reload);
 
-            // 撃った tick。残りが装填時間まで跳ね上がる。
-            if (reload <= before || !loads(vehicle)) {
+            if (!loads(vehicle)) {
                 continue;
             }
 
-            ResourceLocation recording = reloadSound(minecraft.getSoundManager(), vehicle);
+            SoundManager sounds = minecraft.getSoundManager();
+            // 撃った tick は残りが装填時間まで跳ね上がる。
+            boolean fired = reload > before;
+            ResourceLocation parts = vehicle.getStats().sound().reload()
+                    .filter(id -> ModSounds.exists(sounds, part(id, "open")))
+                    .orElse(null);
 
-            if (recording != null) {
-                minecraft.getSoundManager().play(new EntityBoundSoundInstance(
-                        SoundEvent.createVariableRangeEvent(recording), SoundSource.NEUTRAL, VOLUME,
-                        0.96F + vehicle.getRandom().nextFloat() * 0.08F, vehicle, vehicle.getRandom().nextLong()));
+            if (parts == null) {
+                ResourceLocation recording = fired ? reloadSound(sounds, vehicle) : null;
+
+                if (recording != null) {
+                    play(sounds, vehicle, recording);
+                }
+
+                continue;
+            }
+
+            // 分割録音。開ける→込める→閉じるを装填の残り tick に合わせて置くので、どの装填時間でも伸縮しない。
+            if (fired) {
+                play(sounds, vehicle, part(parts, "open"));
+            } else if (crossed(before, reload, vehicle.getReloadTicks() / 2)) {
+                play(sounds, vehicle, part(parts, "load"));
+            } else if (crossed(before, reload, CLOSE_TICKS)) {
+                play(sounds, vehicle, part(parts, "close"));
             }
         }
+    }
+
+    private static boolean crossed(int before, int now, int mark) {
+        return before > mark && now <= mark;
+    }
+
+    private static ResourceLocation part(ResourceLocation id, String name) {
+        return id.withSuffix("." + name);
+    }
+
+    private static void play(SoundManager sounds, GroundVehicleEntity vehicle, ResourceLocation recording) {
+        sounds.play(new EntityBoundSoundInstance(
+                SoundEvent.createVariableRangeEvent(recording), SoundSource.NEUTRAL, VOLUME,
+                0.96F + vehicle.getRandom().nextFloat() * 0.08F, vehicle, vehicle.getRandom().nextLong()));
     }
 
     /** この砲の装填が、誰かが弾を込める作業かどうか。 */

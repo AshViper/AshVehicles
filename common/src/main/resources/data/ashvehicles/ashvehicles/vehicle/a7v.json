@@ -3624,11 +3624,13 @@
     "contact_width": 2.511
   },
   "turret": {
+    "plate": {"front": 30, "rear": 15, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "traverse_rate": 0,
     "elevation_rate": 0
   },
   "armament": {},
   "hull": {
+    "plate": {"front": 30, "rear": 15, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "cost": 150,
     "health": 260,
     "explosion_power": 4,

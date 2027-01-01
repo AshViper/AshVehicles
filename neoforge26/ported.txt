@@ -142,6 +142,7 @@ com/ashvehicles/client/ModKeyMappings.java
 com/ashvehicles/client/MotorLight.java
 com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/MouseAim.java
+com/ashvehicles/client/NationFlags.java
 com/ashvehicles/client/PilotLoad.java
 com/ashvehicles/client/PlanView.java
 com/ashvehicles/client/PodCamera.java
@@ -224,6 +225,8 @@ com/ashvehicles/client/sound/ProjectileSounds.java
 com/ashvehicles/client/sound/ReloadSounds.java
 com/ashvehicles/client/sound/SeekerSoundInstance.java
 com/ashvehicles/client/sound/SeekerSounds.java
+com/ashvehicles/client/sound/TrackSoundInstance.java
+com/ashvehicles/client/sound/TrackSounds.java
 com/ashvehicles/client/sound/TurretSoundInstance.java
 com/ashvehicles/client/sound/TurretSounds.java
 com/ashvehicles/client/sound/WarningSoundInstance.java
@@ -248,13 +251,13 @@ com/ashvehicles/data/Definitions.java
 com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
-com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/AircraftInput.java
 com/ashvehicles/entity/AircraftInterpolation.java
 com/ashvehicles/entity/AircraftProfile.java
 com/ashvehicles/entity/BlockCrusher.java
 com/ashvehicles/entity/BodyContact.java
 com/ashvehicles/entity/BulletEntity.java
+com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/ChunkStalls.java
 com/ashvehicles/entity/CorridorClaim.java
 com/ashvehicles/entity/CountermeasureEntity.java
@@ -366,6 +369,7 @@ com/ashvehicles/sensor/Sensors.java
 com/ashvehicles/sensor/Spotting.java
 com/ashvehicles/sensor/Threat.java
 com/ashvehicles/vehicle/Attitude.java
+com/ashvehicles/vehicle/CarrierLayout.java
 com/ashvehicles/vehicle/GroundVehicleDefinition.java
 com/ashvehicles/vehicle/Hitbox.java
 com/ashvehicles/vehicle/Ride.java
@@ -386,6 +390,7 @@ com/ashvehicles/weapon/GunStations.java
 com/ashvehicles/weapon/HoldFire.java
 com/ashvehicles/weapon/Impact.java
 com/ashvehicles/weapon/Magazine.java
+com/ashvehicles/weapon/ModuleHit.java
 com/ashvehicles/weapon/NapalmFires.java
 com/ashvehicles/weapon/NuclearBlast.java
 com/ashvehicles/weapon/Penetration.java

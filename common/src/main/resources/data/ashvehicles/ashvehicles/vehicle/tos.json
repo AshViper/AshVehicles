@@ -5185,6 +5185,7 @@
     "lean": 2.4
   },
   "turret": {
+    "plate": {"front": 25, "rear": 15, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "traverse_rate": 0.8,
     "elevation_rate": 0.8,
     "depression": 3,
@@ -5205,6 +5206,7 @@
     }
   },
   "hull": {
+    "plate": {"front": 200, "rear": 40, "left": 70, "right": 70, "top": 23, "bottom": 23},
     "cost": 250,
     "health": 380,
     "explosion_power": 8,

@@ -2,6 +2,7 @@
   "gun_class": "tank_gun",
   "rounds_per_item": 1,
   "projectile": {
+    "penetration": 35,
     "damage": 95.0,
     "speed": 42.5,
     "gravity": 0.0245,

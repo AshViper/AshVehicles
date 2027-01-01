@@ -421,7 +421,9 @@
           14.9,
           1.3,
           23.0
-        ]
+        ],
+        "mount": "elevator",
+        "station": 0
       },
       {
         "name": "elevator2",
@@ -434,7 +436,9 @@
           14.9,
           1.3,
           23.0
-        ]
+        ],
+        "mount": "elevator",
+        "station": 1
       },
       {
         "name": "elevator3",
@@ -447,7 +451,9 @@
           14.9,
           1.3,
           23.0
-        ]
+        ],
+        "mount": "elevator",
+        "station": 2
       },
       {
         "name": "flightdeck_20",
@@ -522,7 +528,9 @@
           13.9,
           1.3,
           23.0
-        ]
+        ],
+        "mount": "elevator",
+        "station": 3
       },
       {
         "name": "flightdeck_22",
@@ -574,7 +582,9 @@
           15.78,
           1.0,
           23.76
-        ]
+        ],
+        "mount": "elevator",
+        "station": 2
       },
       {
         "name": "elevator1_2",
@@ -587,7 +597,9 @@
           15.78,
           1.0,
           23.76
-        ]
+        ],
+        "mount": "elevator",
+        "station": 0
       },
       {
         "name": "elevator2_2",
@@ -600,7 +612,9 @@
           15.78,
           1.0,
           23.76
-        ]
+        ],
+        "mount": "elevator",
+        "station": 1
       },
       {
         "name": "body_16",
@@ -626,7 +640,9 @@
           14.78,
           1.0,
           23.76
-        ]
+        ],
+        "mount": "elevator",
+        "station": 3
       },
       {
         "name": "body_17",
@@ -19725,7 +19741,9 @@
           0.0,
           0.0,
           22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 3
       },
       {
         "name": "elevator4_4",
@@ -19743,7 +19761,9 @@
           0.0,
           0.0,
           22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 3
       },
       {
         "name": "elevator3_3",
@@ -19761,7 +19781,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 2
       },
       {
         "name": "elevator3_4",
@@ -19779,7 +19801,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 2
       },
       {
         "name": "elevator1_3",
@@ -19797,7 +19821,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 0
       },
       {
         "name": "elevator1_4",
@@ -19815,7 +19841,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 0
       },
       {
         "name": "elevator2_3",
@@ -19833,7 +19861,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 1
       },
       {
         "name": "elevator2_4",
@@ -19851,7 +19881,9 @@
           0.0,
           0.0,
           -22.736
-        ]
+        ],
+        "mount": "elevator",
+        "station": 1
       },
       {
         "name": "body_708",

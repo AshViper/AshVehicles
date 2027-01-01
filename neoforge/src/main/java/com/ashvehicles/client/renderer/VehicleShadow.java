@@ -2,6 +2,8 @@ package com.ashvehicles.client.renderer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,15 +27,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 機体の形の影。当たり判定の箱を真下へ落とした輪郭を升目に塗り、地面の高さに敷く。
+ * 機体の形の影。当たり判定の箱を真下へ落とした輪郭を細い帯に分けて地面の高さに敷く。
  *
- * <p>升目を一度だけ塗るのは、箱ごとに板を描くと重なった所が二重に濃くなるからだ。塗るのは箱が動いた tick だけで、
+ * <p>帯ごとに重なりをまとめるのは、箱ごとに板を描くと重なった所が二重に濃くなるからだ。塗るのは箱が動いた tick だけで、
  * 止まっている機体は {@link #RECHECK} tick ごとに地面を見直す。
  */
 final class VehicleShadow {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final double RANGE = 96.0;
-    private static final int CELLS = 128;
+    private static final int STRIPS = 192;
     private static final int DEPTH = 24;
     private static final int ALPHA = 110;
     private static final float LIFT = 0.015F;
@@ -63,6 +65,11 @@ final class VehicleShadow {
         if (!minecraft.options.entityShadows().get() || machine.isInvisible()
                 || minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(machine.position())
                         > RANGE * RANGE) {
+            return;
+        }
+
+        // 配置ホログラムの機体はワールドに居ないので影を持たない。
+        if (machine.level().getEntity(machine.getId()) != machine) {
             return;
         }
 
@@ -147,22 +154,32 @@ final class VehicleShadow {
             return;
         }
 
-        // 升の辺はブロックの境目に揃う大きさにする。
-        double cell = 0.25;
+        // 帯の幅はブロックの境目に揃う大きさにする。帯の両端は升目に丸めず輪郭そのままなので、斜めの縁が階段にならない。
+        double strip = 0.0625;
 
-        while (Math.max(maxX - minX, maxZ - minZ) / cell > CELLS) {
-            cell *= 2.0;
+        while ((maxZ - minZ) / strip > STRIPS) {
+            strip *= 2.0;
         }
 
-        int firstX = Mth.floor(minX / cell);
-        int firstZ = Mth.floor(minZ / cell);
-        int width = Mth.floor(maxX / cell) - firstX + 1;
-        int depth = Mth.floor(maxZ / cell) - firstZ + 1;
-        boolean[][] filled = new boolean[depth][width];
+        int firstZ = Mth.floor(minZ / strip);
+        int depth = Mth.floor(maxZ / strip) - firstZ + 1;
+        List<List<double[]>> rows = new ArrayList<>(depth);
+
+        for (int row = 0; row < depth; row++) {
+            rows.add(new ArrayList<>());
+        }
 
         for (Vec3[] corners : boxes) {
-            for (int row = 0; row < depth; row++) {
-                double z = (firstZ + row + 0.5) * cell;
+            double near = Double.MAX_VALUE;
+            double far = -Double.MAX_VALUE;
+
+            for (Vec3 corner : corners) {
+                near = Math.min(near, corner.z);
+                far = Math.max(far, corner.z);
+            }
+
+            for (int row = Mth.floor(near / strip) - firstZ; row <= Mth.floor(far / strip) - firstZ; row++) {
+                double z = (firstZ + row + 0.5) * strip;
                 double from = Double.MAX_VALUE;
                 double to = -Double.MAX_VALUE;
 
@@ -180,11 +197,8 @@ final class VehicleShadow {
                     to = Math.max(to, x);
                 }
 
-                int start = Mth.ceil(from / cell - 0.5) - firstX;
-                int end = Mth.floor(to / cell - 0.5) - firstX;
-
-                for (int column = Math.max(start, 0); column <= Math.min(end, width - 1); column++) {
-                    filled[row][column] = true;
+                if (from < to) {
+                    rows.get(row).add(new double[] {from, to});
                 }
             }
         }
@@ -193,36 +207,56 @@ final class VehicleShadow {
         double[] quads = new double[320];
         int count = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        Map<Long, Double> grounds = new HashMap<>();
 
         for (int row = 0; row < depth; row++) {
-            double z = (firstZ + row + 0.5) * cell;
-            int run = 0;
-            double ground = Double.NaN;
+            List<double[]> spans = rows.get(row);
+            spans.sort(Comparator.comparingDouble(span -> span[0]));
+            double z = (firstZ + row + 0.5) * strip;
 
-            // 同じ高さが続く升は1枚にまとめる。
-            for (int column = 0; column <= width; column++) {
-                double here = column < width && filled[row][column]
-                        ? ground(level, pos, (firstX + column + 0.5) * cell, origin.y + 1.0, z)
-                        : Double.NaN;
+            for (int i = 0; i < spans.size();) {
+                // 重なる区間は1本にまとめる。二重に敷くとそこだけ濃くなる。
+                double from = spans.get(i)[0];
+                double to = spans.get(i)[1];
 
-                if (Double.doubleToLongBits(here) == Double.doubleToLongBits(ground)) {
-                    continue;
+                while (++i < spans.size() && spans.get(i)[0] <= to) {
+                    to = Math.max(to, spans.get(i)[1]);
                 }
 
-                if (!Double.isNaN(ground)) {
-                    if (count == quads.length) {
-                        quads = Arrays.copyOf(quads, count * 2);
+                // 地面の高さはブロックごとなので境目で切り、同じ高さが続く所は1枚にする。
+                double run = from;
+                double ground = Double.NaN;
+
+                for (double x = from;;) {
+                    int blockX = Mth.floor(x);
+                    double here = x < to
+                            ? grounds.computeIfAbsent(BlockPos.asLong(blockX, 0, Mth.floor(z)),
+                                    key -> ground(level, pos, blockX + 0.5, origin.y + 1.0, z))
+                            : Double.NaN;
+
+                    if (Double.doubleToLongBits(here) != Double.doubleToLongBits(ground)) {
+                        if (!Double.isNaN(ground)) {
+                            if (count == quads.length) {
+                                quads = Arrays.copyOf(quads, count * 2);
+                            }
+
+                            quads[count++] = run - origin.x;
+                            quads[count++] = Math.min(x, to) - origin.x;
+                            quads[count++] = (firstZ + row) * strip - origin.z;
+                            quads[count++] = (firstZ + row + 1) * strip - origin.z;
+                            quads[count++] = ground;
+                        }
+
+                        run = x;
+                        ground = here;
                     }
 
-                    quads[count++] = (firstX + run) * cell - origin.x;
-                    quads[count++] = (firstX + column) * cell - origin.x;
-                    quads[count++] = (firstZ + row) * cell - origin.z;
-                    quads[count++] = (firstZ + row + 1) * cell - origin.z;
-                    quads[count++] = ground;
-                }
+                    if (x >= to) {
+                        break;
+                    }
 
-                run = column;
-                ground = here;
+                    x = Math.min(blockX + 1, to);
+                }
             }
         }
 

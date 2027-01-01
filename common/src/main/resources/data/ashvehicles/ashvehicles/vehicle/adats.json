@@ -1467,6 +1467,7 @@
     "contact_width": 2.426
   },
   "turret": {
+    "plate": {"front": 20, "rear": 10, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "traverse_rate": 4,
     "elevation_rate": 2.5,
     "depression": 10,
@@ -1493,6 +1494,7 @@
     ]
   },
   "hull": {
+    "plate": {"front": 40, "rear": 20, "left": 30, "right": 30, "top": 10, "bottom": 10},
     "cost": 240,
     "health": 260,
     "explosion_power": 4,

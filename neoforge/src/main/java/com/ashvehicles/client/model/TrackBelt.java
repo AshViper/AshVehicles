@@ -170,7 +170,7 @@ public final class TrackBelt {
      */
     public static boolean draw(BakedGeoModel model, VehicleChassis.Model setup, GeoBone link,
             float wheelLeft, float wheelRight, Ride ride, float wheelTravel, LinkDrawer drawer) {
-        return draw(model, setup, link, wheelLeft, wheelRight, ride, wheelTravel, WheelGround.NONE, 1.0F, drawer);
+        return draw(model, setup, link, wheelLeft, wheelRight, ride, wheelTravel, WheelGround.NONE, 1.0F, 0, drawer);
     }
 
     /**
@@ -179,7 +179,7 @@ public final class TrackBelt {
      */
     public static boolean draw(BakedGeoModel model, VehicleChassis.Model setup, GeoBone link,
             float wheelLeft, float wheelRight, Ride ride, float wheelTravel, WheelGround ground, float partialTick,
-            LinkDrawer drawer) {
+            int thrown, LinkDrawer drawer) {
         Shape shape = shapeOf(model, setup, link);
 
         if (shape.belts().isEmpty()) {
@@ -195,6 +195,11 @@ public final class TrackBelt {
         boolean grounded = ground != WheelGround.NONE;
 
         for (Belt belt : shape.belts()) {
+            // 切れた側の帯は掛かっていない。thrown は右が 1、左が -1。
+            if (thrown != 0 && (shape.travelSign() * belt.x() > 0.0F ? 1 : -1) == thrown) {
+                continue;
+            }
+
             float low = Float.MAX_VALUE;
             float high = -Float.MAX_VALUE;
 

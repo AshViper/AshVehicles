@@ -2311,6 +2311,7 @@
     "contact_width": 3.337
   },
   "turret": {
+    "plate": {"front": 120, "rear": 80, "left": 80, "right": 80, "top": 27, "bottom": 27},
     "traverse_rate": 0.55,
     "elevation_rate": 0.275,
     "depression": 6,
@@ -2331,6 +2332,7 @@
     "muzzle": [0.3, 2.197, 2.112]
   },
   "hull": {
+    "plate": {"front": 100, "rear": 80, "left": 80, "right": 80, "top": 27, "bottom": 27},
     "cost": 190,
     "health": 400,
     "explosion_power": 4,
@@ -2348,6 +2350,7 @@
     "cockpit": [0.375, 3.0, -0.25]
   },
   "sound": {
+    "reload": "ashvehicles:reload.ww2",
     "engine": "ashvehicles:engine.tank",
     "volume": 1,
     "idle_volume": 0.5,

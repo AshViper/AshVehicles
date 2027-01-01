@@ -2339,11 +2339,29 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * <p>持たない機体では何も起きない。輸送機以外にレバーだけあっても意味が無い。
      */
     public void toggleRamp() {
-        if (this.level().isClientSide || !this.hasRamp()) {
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (!this.hasRamp()) {
+            CarrierDeck.toggleElevatorUnder(this);
+
             return;
         }
 
         this.entityData.set(DATA_RAMP_OPEN, !this.isRampOpen());
+    }
+
+    /** 原点から前輪まで（ブロック）。模型に脚のボーンが無い機体は戦闘機のおよその値。 */
+    public double getNoseWheel() {
+        float wheel = this.getStats().landingGear().noseWheel();
+
+        return wheel == 0.0F ? 4.0 : wheel;
+    }
+
+    /** 操縦している側: 掴んでいるカタパルトを放す。 */
+    public void releaseCatapult() {
+        this.carrierDeck.release();
     }
 
     /** その灯火のスイッチが入っているか。 */
@@ -6962,6 +6980,12 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
             return this.dismantle(player);
         }
 
+        // 弾や吊り物を持ったクリックは搭載の操作。入らなくても乗せず、理由の候補を言う。
+        if (isStore(held) || held.getItem() instanceof AmmunitionItem) {
+            this.report(player, "message.ashvehicles.cannot_load", held.getHoverName());
+            return InteractionResult.CONSUME;
+        }
+
         return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
@@ -7073,6 +7097,7 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
         // 既にラックのあるパイロンへラック。クリックは消費され何も起きない。明らかにこのステーションで作業中の
         // 者への答えとしてはそれが正しい——素通りさせると、持ち物を間違えただけでコックピットへ入ってしまう。
         if (isStore(held)) {
+            this.report(player, "message.ashvehicles.cannot_load", held.getHoverName());
             return InteractionResult.CONSUME;
         }
 

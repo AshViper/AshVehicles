@@ -1955,6 +1955,7 @@
     "lean": 2.4
   },
   "turret": {
+    "plate": {"front": 20, "rear": 12, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "traverse_rate": 0.9,
     "elevation_rate": 0.7,
     "depression": 3,
@@ -1970,6 +1971,7 @@
     "recoil_ticks": 16
   },
   "hull": {
+    "plate": {"front": 20, "rear": 12, "left": 15, "right": 15, "top": 5, "bottom": 5},
     "health": 270,
     "explosion_power": 5,
     "armour": 1.5,
