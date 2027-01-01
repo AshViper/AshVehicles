@@ -453,13 +453,17 @@ public final class TurretStations {
      * 空になり、そこで初めて別の種類が入る。砲塔は乗員1人が受け持つ1門であって、種類ごとに仕切られた
      * 弾庫ではない。
      *
-     * @return どの砲塔が何個受け取ったか。どこにも入らなければ砲塔番号が {@link #NONE}
+     * 余りは次の砲塔へ配る。
+     *
+     * @return 最後に受け取った砲塔と、全体で受け取った個数。どこにも入らなければ砲塔番号が {@link #NONE}
      */
     public Loaded load(ResourceLocation round, int offered) {
         this.ensureLayout();
+        int filled = NONE;
+        int total = 0;
 
         for (int index = 0; index < this.guns.length; index++) {
-            if (!this.station(index).ammunition().contains(round) || offered <= 0) {
+            if (!this.station(index).ammunition().contains(round) || offered <= total) {
                 continue;
             }
 
@@ -470,7 +474,7 @@ public final class TurretStations {
             }
 
             int perItem = Math.max(1, Definitions.ammunition(round).perItem());
-            int taken = Math.min(offered, (this.capacityOf(index) - this.rounds[index]) / perItem);
+            int taken = Math.min(offered - total, (this.capacityOf(index) - this.rounds[index]) / perItem);
 
             if (taken <= 0) {
                 continue;
@@ -479,14 +483,14 @@ public final class TurretStations {
             this.loaded[index] = round.toString();
             this.rounds[index] += taken * perItem;
             this.dirty = true;
-
-            return new Loaded(index, taken);
+            filled = index;
+            total += taken;
         }
 
-        return new Loaded(NONE, 0);
+        return new Loaded(filled, total);
     }
 
-    /** 1回の装填の結果。どの砲塔へ、弾薬アイテム何個ぶんが入ったか。 */
+    /** 1回の装填の結果。最後に入った砲塔と、配った弾薬アイテムの合計。 */
     public record Loaded(int station, int taken) {
         public boolean happened() {
             return this.station != NONE && this.taken > 0;

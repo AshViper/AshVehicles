@@ -53,6 +53,7 @@ public final class GroundVehicleInputHandler {
         int cycleWeapon = WeaponScroll.take(vehicle);
 
         if (vehicle == null) {
+            leverShip = null;
             return;
         }
 
@@ -71,7 +72,8 @@ public final class GroundVehicleInputHandler {
         LaunchPoint.tick(vehicle);
 
         GroundVehicleInput input = new GroundVehicleInput(
-                axis(ModKeyMappings.DRIVE_FORWARD, ModKeyMappings.DRIVE_BACK),
+                vehicle.getStats().isShip() ? telegraph(vehicle)
+                        : axis(ModKeyMappings.DRIVE_FORWARD, ModKeyMappings.DRIVE_BACK),
                 axis(ModKeyMappings.STEER_RIGHT, ModKeyMappings.STEER_LEFT),
                 ModKeyMappings.VEHICLE_BRAKE.isDown(),
                 minecraft.options.keyAttack.isDown(),
@@ -89,7 +91,46 @@ public final class GroundVehicleInputHandler {
         // tickの合間に届くパケットによって動かされるが、バニラの移動パケットは方位と仰角しか運ばない。
         PacketDistributor.sendToServer(new GroundVehicleInputPayload(input, vehicle.getAttitude(),
                 vehicle.getSpeed(), vehicle.getTurretYaw(1.0F), vehicle.getElevation(1.0F), cycleWeapon,
-                tilt));
+                tilt, ModKeyMappings.TOGGLE_RAMP.consumeClick()));
+    }
+
+    /** 船の速力通信器の段。後進側から順に並び、値は最高速（後進は後進最高速）に対する割合。 */
+    private static final float[] TELEGRAPH = {-1.0F, -0.5F, 0.0F, 0.5F, 0.75F, 1.0F};
+    private static final String[] TELEGRAPH_NAMES =
+            {"full_astern", "half_astern", "stop", "half_ahead", "ahead", "flank"};
+    private static final int STOP = 2;
+
+    private static int lever = STOP;
+    private static GroundVehicleEntity leverShip;
+    private static boolean aheadHeld;
+    private static boolean asternHeld;
+
+    /** 船は押している間ではなく、1押しで1段動くレバー。乗り直すと停止から、ブレーキも停止へ戻す。 */
+    private static float telegraph(GroundVehicleEntity ship) {
+        boolean ahead = ModKeyMappings.DRIVE_FORWARD.isDown();
+        boolean astern = ModKeyMappings.DRIVE_BACK.isDown();
+
+        if (leverShip != ship) {
+            leverShip = ship;
+            lever = STOP;
+        } else if (ahead && !aheadHeld) {
+            lever = Math.min(lever + 1, TELEGRAPH.length - 1);
+        } else if (astern && !asternHeld) {
+            lever = Math.max(lever - 1, 0);
+        }
+
+        if (ModKeyMappings.VEHICLE_BRAKE.isDown()) {
+            lever = STOP;
+        }
+
+        aheadHeld = ahead;
+        asternHeld = astern;
+        return TELEGRAPH[lever];
+    }
+
+    /** HUD に出す現在の段の翻訳キー。 */
+    static String telegraphKey() {
+        return "hud.ashvehicles.telegraph." + TELEGRAPH_NAMES[lever];
     }
 
     /**

@@ -38,6 +38,13 @@ public final class AutoShot {
     private static int wait = 60;
     private static KeyMapping held;
 
+    private static long frames, since;
+
+    @SubscribeEvent
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        frames++;
+    }
+
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -105,6 +112,14 @@ public final class AutoShot {
         String[] a = line.split("\\s+");
         switch (a[0]) {
             case "wait" -> wait = Integer.parseInt(a[1]);
+            case "fps" -> {
+                mc.options.enableVsync().set(false);
+                mc.options.framerateLimit().set(260);
+                long now = System.nanoTime();
+                LOG.info("[autoshot] FPS {} {}", a[1], (frames * 1_000_000_000L) / Math.max(1L, now - since));
+                frames = 0;
+                since = now;
+            }
             case "shot" -> {
                 Screenshot.grab(mc.gameDirectory, a[1] + ".png", mc.getMainRenderTarget(), c -> {});
                 wait = 5;

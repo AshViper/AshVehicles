@@ -1,0 +1,26 @@
+{
+  "nation": "ru",
+  "type": "gun",
+  "item": false,
+  "ammo": 850,
+  "gun_class": "autocannon",
+  "firing": {
+    "rounds_per_second": 9.17,
+    "spread": 0.3,
+    "salvo": 2,
+    "salvo_spread": 0.3
+  },
+  "projectile": {
+    "damage": 9.0,
+    "speed": 48.0,
+    "gravity": 0.0245,
+    "drag": 0.0003,
+    "range": 3000.0,
+    "ricochet": 30.0,
+    "tracer": "FFD27A"
+  },
+  "sound": {
+    "volume": 1.8,
+    "pitch": 1.0
+  }
+}

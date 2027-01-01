@@ -66,6 +66,8 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
 
         applyPose(this, Setup.of(animatable.getStats()), Pose.of(animatable, partialTick),
                 WheelGround.update(this, animatable), partialTick);
+        // shortcut: ポーズ記録に入れていないので遠景ゴーストの道板は閉じたまま。見えて困れば Pose に足す
+        rotateX(this, animatable.getStats().model().bone(VehicleChassis.RAMP), animatable.getRampAngle(partialTick));
     }
 
     /**

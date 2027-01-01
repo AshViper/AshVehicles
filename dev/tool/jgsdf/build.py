@@ -198,8 +198,9 @@ def build(vid, m, source):
 
     lo = [min(min(e["from"][i], e["to"][i]) for e in elements.values()) for i in range(3)]
     hi = [max(max(e["from"][i], e["to"][i]) for e in elements.values()) for i in range(3)]
-    trunnion = bones["barrel"][0]
-    muzzle = min(e["from"][2] for e in bones["barrel"][1])
+    gun = m["model"]["bones"].get("gun", "barrel")
+    trunnion = bones[gun][0]
+    muzzle = min(e["from"][2] for e in bones[gun][1])
     tyre = bones["wheel_r2"][1]
     radius = (max(e["to"][1] for e in tyre) - min(e["from"][1] for e in tyre)) / 2
     axles = [bones[w][0][2] for w in m["model"]["road_wheels"]]
@@ -215,7 +216,7 @@ def build(vid, m, source):
         "model": dict({"scale": scale}, **m["model"]),
         "powertrain": m["powertrain"],
         "suspension": suspension,
-        "turret": dict(m["turret"], ring=at(bones.get("turret", bones["barrel"])[0])),
+        "turret": dict(m["turret"], ring=at(bones.get("turret", bones[gun])[0])),
         "armament": {"main": "ashvehicles:" + m["gun"], "ammunition": m.get("ammunition", TANK_AMMO), "trunnion": t,
                      "barrel_length": round((trunnion[2] - muzzle) * k, 3), "recoil": 0.4, "recoil_ticks": 16},
         "coaxial": {"gun": "ashvehicles:" + m.get("coax_gun", "mg3"), "ammunition": MG_AMMO,

@@ -1,4 +1,4 @@
-"""DDG-125: copies the model and writes the definition, recipe and names (the hull numbers come from zumwalt).
+"""DDG-125: copies the model and writes the definition, recipe and names (the hull numbers are kept from its own definition).
 Afterwards: MIN_CUBE=12 node dev/tool/import/boxes.js ddg125:vehicle"""
 import json, shutil
 
@@ -7,7 +7,7 @@ D = R + "data/ashvehicles/"
 # scale 1: the model is already life size (155 m). Model -z is the bow and the bbmodel x keeps its sign in the definition.
 shutil.copyfile("F:/AIModel/BBModels/ddg125_usn.bbmodel", R + "assets/ashvehicles/bbmodel/entity/ddg125.bbmodel")
 
-base = json.load(open(D + "ashvehicles/vehicle/zumwalt.json", encoding="utf-8"))
+base = json.load(open(D + "ashvehicles/vehicle/ddg125.json", encoding="utf-8"))
 
 
 def station(name, seat, weapon, x, y, z, bone, gun, length, bearing=0):
@@ -21,7 +21,7 @@ def station(name, seat, weapon, x, y, z, bone, gun, length, bearing=0):
 base["model"] = {"scale": 1.0, "bones": {"turret": "GunArmament", "gun": "GunBarrelArmament"}}
 base["turret"].update(ring=[0.0, 7.9, 48.35], elevation=65)
 base["armament"].update(trunnion=[0.0, 10.05, 48.45], barrel_length=7.57)
-del base["armament"]["barrels"]
+base["armament"].pop("barrels", None)
 base["launcher"]["rail"] = [0.0, 7.8, 40.6]
 base["launcher"]["missile"] = "ashvehicles:sm2"
 # The VLS hatches, fore and aft alternately (definition x/z are the model's mirrored).
@@ -49,7 +49,7 @@ base["turrets"] = [
 # The CIWS barrels are modelled pointing aft.
 base["turrets"][0]["model"]["rest"] = 180
 base["hull"]["seats"] = [[-0.75, 16.93, 23.2], [0.0, 12.6, -24.0], [5.0, 7.0, 1.95], [-5.0, 7.0, 1.95]]
-base["camera"] = {"pos": [0.0, 24.0, -40.0], "tilt": 12, "cockpit": [-0.75, 17.95, 23.2]}
+base["camera"] = {"pos": [0.0, -8.5, -65.7], "tilt": 12, "cockpit": [-0.75, 17.95, 23.2]}
 base["hitbox"].update(width=20.0, height=44.0, boxes=[])
 
 
@@ -59,7 +59,6 @@ def dump(path, data):
 
 
 dump(D + "ashvehicles/vehicle/ddg125.json", base)
-recipe = json.load(open(D + "recipe/zumwalt.json", encoding="utf-8"))
+recipe = json.load(open(D + "recipe/ddg125.json", encoding="utf-8"))
 recipe["result"]["id"] = "ashvehicles:ddg125"
-recipe["tree"]["requires"] = "ashvehicles:zumwalt"
 dump(D + "recipe/ddg125.json", recipe)

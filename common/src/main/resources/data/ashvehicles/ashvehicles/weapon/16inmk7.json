@@ -1,0 +1,53 @@
+{
+  "nation": "us",
+  "type": "gun",
+  "item": false,
+  "ammo": 360,
+  "gun_class": "naval_gun",
+  "firing": {
+    "rounds_per_second": 0.1,
+    "automatic": false,
+    "spread": 0.12
+  },
+  "projectile": {
+    "damage": 820.0,
+    "speed": 38.1,
+    "gravity": 0.0245,
+    "drag": 1.4e-05,
+    "range": 8000.0,
+    "explosion": 2.3,
+    "ricochet": 68.0,
+    "tracer": "FFE9B0"
+  },
+  "sound": {
+    "volume": 4.0,
+    "pitch": 0.42,
+    "fire": "ashvehicles:weapon.tank"
+  },
+  "rounds": {
+    "ashvehicles:naval_gun_ap": {
+      "projectile": {
+        "damage": 820.0,
+        "speed": 38.1,
+        "gravity": 0.0245,
+        "drag": 1.4e-05,
+        "range": 8000.0,
+        "explosion": 2.3,
+        "ricochet": 68.0,
+        "tracer": "FFE9B0"
+      }
+    },
+    "ashvehicles:naval_gun_he": {
+      "projectile": {
+        "damage": 500.0,
+        "speed": 41.0,
+        "gravity": 0.0245,
+        "drag": 1.8e-05,
+        "range": 8000.0,
+        "explosion": 10.0,
+        "ricochet": 0.0,
+        "tracer": "FFC062"
+      }
+    }
+  }
+}

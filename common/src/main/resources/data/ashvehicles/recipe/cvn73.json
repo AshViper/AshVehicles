@@ -1,9 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:false"
-    }
-  ],
   "type": "ashvehicles:vehicle_crafting",
   "group": "ashvehicles_vehicle",
   "materials": [

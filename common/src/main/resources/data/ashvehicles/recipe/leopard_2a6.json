@@ -30,7 +30,7 @@
   "tree": {
     "nation": "de",
     "role": "armor",
-    "row": 24,
+    "row": 31,
     "rank": 4,
     "requires": "ashvehicles:leopard_2a4"
   }

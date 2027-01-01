@@ -34,7 +34,7 @@
   "tree": {
     "nation": "ru",
     "role": "attack_heli",
-    "row": 15,
+    "row": 19,
     "rank": 4,
     "requires": "ashvehicles:su_25"
   }

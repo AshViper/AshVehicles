@@ -1,0 +1,33 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 24
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 12
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:maus"
+  },
+  "tree": {
+    "nation": "de",
+    "role": "armor",
+    "row": 32,
+    "rank": 1,
+    "requires": "ashvehicles:jagdtiger"
+  }
+}

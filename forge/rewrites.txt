@@ -53,8 +53,8 @@ net\.neoforged\.neoforge\.client\.event\.RenderGuiLayerEvent => net.minecraftfor
 \bConfig\.(\w+)\.getAs(?:Int|Boolean|Double)\(\) => Config.$1.get()
 (?<![\w.])Math\.clamp\( => net.minecraft.util.Mth.clamp(
 # GeckoLib 4.8 passes colour as four floats, and has no native scale.
-\bint packedOverlay,(\s*)int colour\) => int packedOverlay,$1float red, float green, float blue, float alpha)
-\bpackedOverlay,(\s*)colour\) => packedOverlay,$1red, green, blue, alpha)
+\bint packedOverlay,(\s*)int colour([,)]) => int packedOverlay,$1float red, float green, float blue, float alpha$2
+\bpackedOverlay,(\s*)colour([,)]) => packedOverlay,$1red, green, blue, alpha$2
 ,\s*float nativeScale\) => )
 \bpartialTick, nativeScale\) => partialTick)
 (\b(?:renderer|INSTANCE)\.render\([^;]*?),\s*(?:(?:context\.)?partialTick(?:\(\))?|0\.0F)\); => $1);

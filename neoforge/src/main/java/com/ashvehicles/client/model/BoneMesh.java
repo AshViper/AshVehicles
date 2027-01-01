@@ -3,6 +3,8 @@ package com.ashvehicles.client.model;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -13,6 +15,7 @@ import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -39,12 +42,12 @@ public final class BoneMesh {
     private static final Map<GeoBone, BoneMesh> MESHES = new MapMaker().weakKeys().makeMap();
 
     /** 面ごとに4頂点。頂点は x, y, z, u, v。 */
-    private static final int STRIDE = 5;
+    static final int STRIDE = 5;
 
-    private final float[] vertices;
+    final float[] vertices;
     /** 面ごとに1本、{@link #smooth} なら頂点ごとに1本。 */
-    private final float[] normals;
-    private final boolean smooth;
+    final float[] normals;
+    final boolean smooth;
     /** 面ごとに、厚さ 0 の軸のビット（x=1, y=2, z=4）。 */
     private final byte[] flat;
 
@@ -150,7 +153,13 @@ public final class BoneMesh {
      * 各レンダラーの {@code renderCubesOfBone} から呼ぶ。
      */
     public static boolean draw(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
-            int packedOverlay, int colour) {
+            int packedOverlay, int colour, @Nullable RenderType gpu) {
+        if (gpu != null && !bone.isHidden() && !bone.getCubes().isEmpty()
+                && BoneGpu.draw(MESHES.computeIfAbsent(bone, BoneMesh::new), gpu, poseStack.last(), packedLight,
+                        packedOverlay, colour)) {
+            return true;
+        }
+
         if (GBF && !(bone instanceof MeshBone) && !(buffer instanceof PlainVertices)) {
             return false;
         }
@@ -161,6 +170,15 @@ public final class BoneMesh {
         }
 
         return true;
+    }
+
+    int quads() {
+        return this.flat.length;
+    }
+
+    /** {@link BoneGpu#clear}。 */
+    public static void releaseBuffers() {
+        BoneGpu.clear();
     }
 
     private void write(PoseStack.Pose last, VertexConsumer buffer, int packedLight,

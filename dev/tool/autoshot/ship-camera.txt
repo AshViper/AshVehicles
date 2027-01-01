@@ -1,0 +1,31 @@
+# 艦の三人称カメラの距離を見る
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/tp @s 0 -60 0 0 10
+/summon ashvehicles:yamato 0 -60 20
+wait 100
+/ride @s mount @e[type=ashvehicles:yamato,limit=1]
+wait 60
+camera back
+wait 400
+shot yamato
+hud off
+wait 10
+shot yamato_nohud
+hud on
+/ride @s dismount
+/kill @e[type=ashvehicles:yamato]
+camera first
+/tp @s 0 -60 0 0 10
+/summon ashvehicles:cvn73 0 -60 20
+wait 100
+/ride @s mount @e[type=ashvehicles:cvn73,limit=1]
+wait 60
+camera back
+wait 400
+shot cvn73
+hud off
+wait 10
+shot cvn73_nohud

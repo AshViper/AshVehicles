@@ -26,7 +26,7 @@
   "tree": {
     "nation": "ru",
     "role": "armor",
-    "row": 16,
+    "row": 20,
     "rank": 4,
     "requires": "ashvehicles:t_80u"
   }

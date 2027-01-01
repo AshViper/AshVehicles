@@ -677,6 +677,23 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         builder.define(DATA_LOCK_PROGRESS, 0.0F);
         builder.define(DATA_DESIGNATED, -1);
         builder.define(DATA_STEER, 0.0F);
+        builder.define(DATA_RAMP_OPEN, false);
+    }
+
+    // 艦首の道板。開き角は model の ramp_travel（艦首側は負）。
+    private static final EntityDataAccessor<Boolean> DATA_RAMP_OPEN =
+            SynchedEntityData.defineId(GroundVehicleEntity.class, EntityDataSerializers.BOOLEAN);
+    private float rampProgress;
+    private float rampProgressO;
+
+    public void toggleRamp() {
+        if (!this.level().isClientSide && this.getStats().model().hasRamp()) {
+            this.entityData.set(DATA_RAMP_OPEN, !this.entityData.get(DATA_RAMP_OPEN));
+        }
+    }
+
+    public float getRampAngle(float partialTick) {
+        return Mth.lerp(partialTick, this.rampProgressO, this.rampProgress) * this.getStats().model().rampTravel();
     }
 
     /** 主兵装の残弾。 */
@@ -1484,10 +1501,13 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             TintedParticleOption dust = ModParticles.BLAST_SMOKE.get().of(ground, (float) (0.3 + strength * 0.4));
             Vec3 back = Attitude.nose(this.attitude).scale(-Math.signum(this.getSpeed()));
 
+            // 船は艦尾の外から。幅の半分では長い船体の中ほどになり、しぶきが甲板を包む。
+            double aft = ship ? this.getStats().suspension().contactLength() * 0.5 + 1.0 : half;
+
             for (int i = 0; i < puffs; i++) {
                 int side = random.nextBoolean() ? 1 : -1;
                 Vec3 at = this.position().add(Attitude.toWorld(this.attitude,
-                        new Vec3(side * half * 0.8, 0.2, 0.0))).add(back.scale(half));
+                        new Vec3(side * half * 0.8, 0.2, 0.0))).add(back.scale(aft));
 
                 this.level().addParticle(dust, at.x, at.y, at.z,
                         back.x * 0.05 + random.nextGaussian() * 0.03, 0.03 + random.nextDouble() * 0.04,
@@ -1533,6 +1553,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
 
     public float getRecoil(float partialTick) {
         GroundVehicleDefinition.Armament armament = this.getStats().armament();
+
+        // 主砲の無い車両は装填 0 のままで、「撃った直後」と読めてしまい反動が毎tick繰り返される。
+        if (!armament.exists()) {
+            return 0.0F;
+        }
         int ticks = Math.max(armament.recoilTicks(), 1);
         int loading = this.gun.reloadTicks();
         float since = loading - (this.getReload() - partialTick);
@@ -1955,7 +1980,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     }
 
     private void setTurret(float yaw, float pitch) {
-        this.turretYaw = Mth.wrapDegrees(yaw);
+        this.turretYaw = this.getStats().turret().clampYaw(yaw);
         this.gunPitch = pitch;
         this.entityData.set(DATA_TURRET_YAW, this.turretYaw);
         this.entityData.set(DATA_GUN_PITCH, this.gunPitch);
@@ -2101,6 +2126,10 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             rotation.rotateX(-pitch * DEG_TO_RAD);
         }
 
+        if (box.mount() == VehicleShape.Mount.RAMP) {
+            rotation.mul(AircraftEntity.swingOf(new Vec3(this.getRampAngle(1.0F), 0.0, 0.0)));
+        }
+
         return rotation.mul(box.orientation());
     }
 
@@ -2141,9 +2170,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         return switch (box.mount()) {
             case GUN -> this.onTurret(this.onGun(box.offset(), 1.0F), 1.0F);
             case TURRET -> this.onTurret(box.offset(), 1.0F);
-            // 機体側の可動部——後部ハッチ、倉の扉、ノズル、可変翼——は車両には無いので、車体上の箱として
-            // 扱う。APC の後部扉を開けたくなったら、ここが実装を書く場所だ——AircraftEntity.swingOf と
-            // 同じ計算で足りる。
+            case RAMP -> AircraftEntity.onRamp(box.offset(), box.hinge(), this.getRampAngle(1.0F));
+            // 倉の扉、ノズル、可変翼は車両には無いので、車体上の箱として扱う。
             default -> box.offset();
         };
     }
@@ -2195,6 +2223,9 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.trackLeftO = this.trackLeft;
         this.trackRightO = this.trackRight;
         this.spinO = this.spin;
+        this.rampProgressO = this.rampProgress;
+        this.rampProgress = Mth.approach(this.rampProgress, this.entityData.get(DATA_RAMP_OPEN) ? 1.0F : 0.0F,
+                1.0F / Math.max(this.getStats().model().rampCycleTicks(), 1));
         this.rideDeck();
 
         // 独立砲塔は描く側全部で寄せる。据えるのはサーバーだけ（下の分岐）で、運転しているクライアントも
@@ -2569,7 +2600,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         // これがスタビライザーの全てだ。無ければ車体が曲がるたび砲が目標から外れ、砲手は戦闘中ずっと据え直す
         // ことになる。
         if (!this.getStats().turret().hullElevation()) {
-            this.turretYaw = Mth.wrapDegrees(this.turretYaw - turn);
+            this.turretYaw = this.getStats().turret().clampYaw(this.turretYaw - turn);
         }
     }
 
@@ -4184,6 +4215,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * 追い付ける速さの目標には遅れずに付いていく。
      */
     private float slewYaw(float target, float limit) {
+        // 限界のある砲は両端が固定なので、後ろを回る近道は無い。
+        target = this.getStats().turret().clampYaw(target);
         float error = Mth.wrapDegrees(target - this.turretYaw);
 
         if (limit <= 0.0F) {
@@ -4677,7 +4710,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.heading = Mth.wrapDegrees(this.heading + swing);
         this.setYRot(this.heading);
         if (!this.getStats().turret().hullElevation()) {
-            this.turretYaw = Mth.wrapDegrees(this.turretYaw - swing);
+            this.turretYaw = this.getStats().turret().clampYaw(this.turretYaw - swing);
         }
     }
 
@@ -4946,6 +4979,14 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         // 1個失うことは起きない。
         // 名前の付いた1弾種は、汎用の弾薬箱より先に見る。徹甲弾を抱えて歩み寄る者は、その弾を積みたい
         // のであって「砲弾なら何でも」ではない。
+        if (this.getStats().isShip() && held.getItem() instanceof com.ashvehicles.item.VehicleItem<?> machine) {
+            InteractionResult placed = machine.placeOnDeck(player, held, this);
+
+            if (placed.consumesAction()) {
+                return placed;
+            }
+        }
+
         if (held.getItem() instanceof AmmunitionItem round) {
             InteractionResult loaded = this.loadRound(player, held, round.getAmmunitionId());
 
@@ -5043,7 +5084,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
                 continue;
             }
 
-            held.consume(taken, player);
+            // 架台に入り切らない分は、同じクリックで独立砲塔へ配る。
+            held.consume(taken + this.turrets.load(round, offered - taken).taken(), player);
             // 人力装填の砲では、今込めた弾がそのまま薬室の弾になる。弾倉は1回の装填分しか無く
             // （{@code BuiltInGun.capacity} 参照）、そこに入っている物以外を選べる余地が無いからだ。
             // 選び直さないと、榴弾を込めた砲が「徹甲弾を選択中・残弾0」のまま撃てなくなる——弾種を切り
@@ -5152,7 +5194,9 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
 
         for (int index = 0; index < this.turrets.count(); index++) {
             for (ResourceLocation round : this.turrets.station(index).ammunition()) {
-                this.turrets.load(round, this.turrets.capacityOf(index));
+                // 1回で1砲塔ぶんだけ差し出す。多く出すと最初の弾種が全砲塔へ配られる。
+                int perItem = Math.max(1, Definitions.ammunition(round).perItem());
+                this.turrets.load(round, this.turrets.capacityOf(index) / perItem);
             }
         }
     }
@@ -5262,6 +5306,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.coax.load(tag);
         this.launcher.load(tag);
         this.turrets.load(tag.getCompound("Turrets"));
+        this.entityData.set(DATA_RAMP_OPEN, tag.getBoolean("RampOpen"));
+        this.rampProgress = this.rampProgressO = tag.getBoolean("RampOpen") ? 1.0F : 0.0F;
         // 弾種の内訳は、上の3つが残弾カウンタを埋めた後で。弾種を持つ車両では内訳の方が正しく、
         // カウンタはそこから改めて書き直される。内訳を持たない古いセーブの分もここで振り分ける。
         Magazine.restore(this, tag);
@@ -5287,6 +5333,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.coax.save(tag);
         this.launcher.save(tag);
         tag.put("Turrets", this.turrets.save());
+        tag.putBoolean("RampOpen", this.entityData.get(DATA_RAMP_OPEN));
         Magazine.save(this, tag);
         tag.putString("Armament", this.selected().name());
     }

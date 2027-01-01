@@ -253,7 +253,8 @@ public final class Hitboxes {
             // 重なっている——数えれば、その輸送機は自分の積み荷に止められて離陸できない。
             if (machine == mover || machine == riding || machine.getRootVehicle() == mover
                     || machine == CARRYING.get()
-                    || machine.isRemoved() || bounds == null || !bounds.intersects(area)) {
+                    || machine.isRemoved() || bounds == null || !bounds.intersects(area)
+                    || onDeckOf(mover, machine)) {
                 continue;
             }
 
@@ -273,6 +274,16 @@ public final class Hitboxes {
         }
 
         return found == null ? List.of() : found;
+    }
+
+    /**
+     * 艦の甲板に載っている機体か。数えると艦は自分の積み荷に止められて進めない。運搬の名簿は動いた tick に
+     * しか書かれないので、停泊中の艦にも答えられる足元の接触で問う。高さの条件は、横に並んだ艦を除くため。
+     */
+    private static boolean onDeckOf(Entity mover, VehicleEntityBase machine) {
+        return mover instanceof GroundVehicleEntity ship && ship.getStats().isShip()
+                && machine.getY() > ship.getY() + 1.0
+                && resting(ship, machine, Vec3.ZERO);
     }
 
     /**
@@ -724,25 +735,23 @@ public final class Hitboxes {
             // が跳ねていようが、その機体と一緒に動く場所だ。
             // 足が触れているかは、運ぶかどうかの<em>問い</em>ではなく、乗った状態を保つ<em>合図</em>だ。
             // 一度乗れば、離れても機体の上にいる限り運ばれ続ける。VehicleEntityBase.carries 参照。
-            if (!machine.carries(rider, machine.holdsInside(rider) || resting(machine, rider, shift))) {
+            // 旋回では艦首尾の甲板が shift よりずっと大きく動くので、接触はこの者が運ばれる分だけ戻して問う。
+            Vec3 at = rider.position();
+            Vec3 want = now.add(turned(at.subtract(from), turn));
+
+            if (!machine.carries(rider, machine.holdsInside(rider) || resting(machine, rider, want.subtract(at)))) {
                 continue;
             }
 
             rider.resetFallDistance();
 
-            if (rider instanceof VehicleEntityBase parked && !machine.level().isClientSide) {
-                parked.standOnDeck(machine);
-            }
-
             if (!owns(rider)) {
+                markOnDeck(rider, machine);
                 continue;
             }
 
             // 機体に対する相対位置を回し、機体の現在位置に対して置き直す。回転と平行移動の2手ではなく
             // 1回の移動にするので、進路上の障害物は2回ではなく1回だけ止める。
-            Vec3 at = rider.position();
-            Vec3 want = now.add(turned(at.subtract(from), turn));
-
             // 運んでいる間だけ、この機体を障害から外す。CARRYING 参照。
             CARRYING.set(machine);
 
@@ -757,8 +766,22 @@ public final class Hitboxes {
             }
 
             if (turn != 0.0F) {
-                bringRound(rider, turn);
+                // 機体の向きは yRot ではなく姿勢が持つので、yRot だけ回しても次の tick に戻る。
+                if (rider instanceof VehicleEntityBase parked) {
+                    parked.turnWithDeck(turn);
+                } else {
+                    bringRound(rider, turn);
+                }
             }
+
+            // 印は運んだ後の位置で付ける。前に付けると、見る側は艦の1歩ぶん後ろに置く。
+            markOnDeck(rider, machine);
+        }
+    }
+
+    private static void markOnDeck(Entity rider, VehicleEntityBase deck) {
+        if (rider instanceof VehicleEntityBase parked && !deck.level().isClientSide) {
+            parked.standOnDeck(deck);
         }
     }
 

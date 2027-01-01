@@ -1,0 +1,51 @@
+{
+  "nation": "de-ww2",
+  "type": "gun",
+  "item": false,
+  "ammo": 40,
+  "gun_class": "tank_gun",
+  "firing": {
+    "rounds_per_second": 0.07,
+    "automatic": false,
+    "spread": 0.18
+  },
+  "projectile": {
+    "damage": 240.0,
+    "speed": 46.0,
+    "gravity": 0.0245,
+    "drag": 7e-05,
+    "range": 3000.0,
+    "ricochet": 65.0,
+    "tracer": "FFE9B0"
+  },
+  "rounds": {
+    "ashvehicles:tank_gun_apfsds": {
+      "projectile": {
+        "damage": 240.0,
+        "speed": 46.0,
+        "gravity": 0.0245,
+        "drag": 7e-05,
+        "range": 3000.0,
+        "ricochet": 65.0,
+        "tracer": "FFE9B0"
+      }
+    },
+    "ashvehicles:tank_gun_he": {
+      "projectile": {
+        "damage": 90.0,
+        "speed": 37.5,
+        "gravity": 0.0245,
+        "drag": 9e-05,
+        "range": 3000.0,
+        "explosion": 3.4,
+        "ricochet": 0.0,
+        "tracer": "FFC062"
+      }
+    }
+  },
+  "sound": {
+    "fire": "ashvehicles:weapon.tank",
+    "volume": 2.3,
+    "pitch": 0.72
+  }
+}

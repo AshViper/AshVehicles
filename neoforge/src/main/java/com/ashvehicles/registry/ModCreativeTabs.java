@@ -147,8 +147,8 @@ public final class ModCreativeTabs {
         byNation(ModItems.vehicles()).forEach((id, item) -> {
             GroundVehicleDefinition definition = Definitions.VEHICLES.get(id);
 
-            // イージス艦だけは隠し艦艇の中から出す。
-            if (definition.isShip() == ships && (!definition.isHidden() || id.getPath().equals("ddg125") || id.getPath().equals("cvn73") || id.getPath().equals("yamato"))) {
+            // 艦は出撃画面では隠し（isHidden）でも、タブには全部出す。
+            if (definition.isShip() == ships) {
                 shelf.item(id, item);
             }
         });

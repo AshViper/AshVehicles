@@ -141,7 +141,7 @@ public final class MountedStore implements GeoAnimatable {
         @Override
         public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
                 int packedOverlay, int colour) {
-            if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+            if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour, null)) {
                 super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
             }
         }

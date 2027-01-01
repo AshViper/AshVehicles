@@ -1,9 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:false"
-    }
-  ],
   "type": "ashvehicles:vehicle_crafting",
   "group": "ashvehicles_vehicle",
   "materials": [
@@ -37,6 +32,6 @@
     "role": "ship",
     "row": 10,
     "rank": 4,
-    "requires": "ashvehicles:zumwalt"
+    "requires": "ashvehicles:ciws_phalanx"
   }
 }

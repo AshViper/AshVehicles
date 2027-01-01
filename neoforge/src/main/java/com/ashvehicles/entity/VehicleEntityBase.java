@@ -2475,7 +2475,8 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         }
 
         if (!this.level().isClientSide) {
-            if (this.deckSeen != this.level().getGameTime()) {
+            // 運転クライアントの報告が来ない tick は艦が動かず運搬も無い。その都度消すと駐機がガクつく。
+            if (this.level().getGameTime() - this.deckSeen > 5) {
                 this.entityData.set(DATA_CARRIER, -1);
             }
         } else if (!this.isControlledByLocalInstance() && !this.isPassenger()

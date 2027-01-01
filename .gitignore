@@ -50,3 +50,4 @@ tool/ai/check/logs/
 *.class
 logs/
 hs_err_pid*.log
+dev/tool/vehicle-editor.exe

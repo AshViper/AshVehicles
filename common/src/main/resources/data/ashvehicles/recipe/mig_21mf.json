@@ -34,7 +34,7 @@
   "tree": {
     "nation": "ru",
     "role": "fighter",
-    "row": 11,
+    "row": 15,
     "rank": 2,
     "requires": "ashvehicles:mig_19s"
   }

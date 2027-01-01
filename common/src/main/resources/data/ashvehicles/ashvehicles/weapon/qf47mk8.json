@@ -1,0 +1,42 @@
+{
+  "nation": "gb",
+  "type": "gun",
+  "item": false,
+  "ammo": 200,
+  "gun_class": "tank_gun",
+  "firing": {
+    "rounds_per_second": 0.17,
+    "automatic": true,
+    "spread": 0.3
+  },
+  "projectile": {
+    "damage": 45.0,
+    "speed": 37.5,
+    "gravity": 0.0245,
+    "drag": 0.00018,
+    "range": 3500.0,
+    "explosion": 2.0,
+    "ricochet": 0.0,
+    "tracer": "FFC062"
+  },
+  "sound": {
+    "volume": 2.0,
+    "pitch": 1.2,
+    "fire": "ashvehicles:weapon.tank"
+  },
+  "rounds": {
+    "ashvehicles:tank_gun_he": {
+      "proximity": 3.0,
+      "projectile": {
+        "damage": 45.0,
+        "speed": 37.5,
+        "gravity": 0.0245,
+        "drag": 0.00018,
+        "range": 3500.0,
+        "explosion": 2.0,
+        "ricochet": 0.0,
+        "tracer": "FFC062"
+      }
+    }
+  }
+}

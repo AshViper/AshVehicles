@@ -1,0 +1,32 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 8
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 2
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:lcu_mk10"
+  },
+  "tree": {
+    "nation": "eu",
+    "role": "ship",
+    "row": 14,
+    "rank": 4
+  }
+}

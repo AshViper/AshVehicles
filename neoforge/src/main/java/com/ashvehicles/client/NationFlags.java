@@ -21,6 +21,8 @@ public final class NationFlags implements IItemDecorator {
                     "rrrrrrrr", "wwwwwwww", "rrrrrrrr", "wwwwwwww"),
             flag("ru", "wwwwwwww", "wwwwwwww", "bbbbbbbb", "bbbbbbbb",
                     "rrrrrrrr", "rrrrrrrr", "rrrrrrrr", "rrrrrrrr"),
+            flag("ua", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb",
+                    "yyyyyyyy", "yyyyyyyy", "yyyyyyyy", "yyyyyyyy"),
             flag("cn", "rrrryrrr", "rrryyyry", "rrrryrrr", "rrryryry",
                     "rrrrrrrr", "rrrrrrrr", "rrrrrrrr", "rrrrrrrr"),
             flag("jp", "wwwwwwww", "wwwwrrww", "wwwrrrrw", "wwwwrrww",

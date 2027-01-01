@@ -1167,6 +1167,7 @@ const JA = {
 
   "missile|launcher": "ミサイル",
   "rail|launcher": "発射レールの位置",
+  "cells|launcher": "発射セル（VLS）の位置",
 
   "health|hull": "耐久値",
   "explosion_power|hull": "爆発の威力",
@@ -3952,6 +3953,7 @@ function drawScene(cubes) {
   const P = p => toScreen(p, w, h);
   grid(g, w, h);
   drawModel(g, cubes, P, depthOf);
+  if (isShip()) waterline(g, P);
   if (state.shown.boxes) plainHitbox(g, P);
   drawItems(g, P);
   drawDisplays(g, P);
@@ -3959,6 +3961,20 @@ function drawScene(cubes) {
   scaleBar(g, w, h);
   gizmo(g, w, h);
   drawPov();
+}
+
+/** Where the sea comes to on a ship: the game rests the hull with the surface draught blocks above its origin. */
+function waterline(g, P) {
+  const y = state.spec.buoyancy.draught, { lo, hi } = extentOfAll();
+  const pts = [[lo[0] - 2, lo[2] - 2], [hi[0] + 2, lo[2] - 2], [hi[0] + 2, hi[2] + 2], [lo[0] - 2, hi[2] + 2]]
+    .map(c => P([c[0], y, c[1]]));
+  g.beginPath();
+  for (const p of pts) g.lineTo(p[0], p[1]);
+  g.closePath();
+  g.fillStyle = g.strokeStyle = "#2f8fe0"; g.lineWidth = 1;
+  g.globalAlpha = 0.18; g.fill();
+  g.globalAlpha = 0.8; g.stroke();
+  g.globalAlpha = 1;
 }
 
 /**
@@ -4713,7 +4729,7 @@ function bindView() {
     const [sx, sy] = at(e);
     const w = cv.clientWidth, h = cv.clientHeight;
     const before = [(sx - w / 2 - cam.px) / cam.zoom, (sy - h / 2 - cam.py) / cam.zoom];
-    cam.zoom = Math.max(2, Math.min(400, cam.zoom * (e.deltaY < 0 ? 1.13 : 1 / 1.13)));
+    cam.zoom = Math.max(0.25, Math.min(400, cam.zoom * (e.deltaY < 0 ? 1.13 : 1 / 1.13)));
     // Zoom towards the cursor, not towards the middle of the pane.
     cam.px = sx - w / 2 - before[0] * cam.zoom;
     cam.py = sy - h / 2 - before[1] * cam.zoom;
@@ -6184,7 +6200,7 @@ const GROUPS = [
     N("damping", 0.32, 0.02), N("dive", 2.2, 0.1), N("lean", 3.0, 0.1)] },
   { k: "armament", when: "ground", f: [I("recoil_ticks", 14), N("kick", 0.06, 0.01)] },
   { k: "launcher", when: "ground", optional: true, showIf: () => state.specOn.launcher, f: [
-    ID("missile", "ashvehicles:9m311"), V("rail", [0, 0, 0])] },
+    ID("missile", "ashvehicles:9m311"), V("rail", [0, 0, 0]), VL("cells")] },
   { k: "coaxial", when: "ground", optional: true, showIf: () => state.specOn.coaxial,
     note: "The machine gun beside the main one, fired on its own key. Left out there is none. Where "
         + "its rounds leave is a point under Points, dragged against the mantlet like everything else.", f: [
@@ -10245,7 +10261,7 @@ document.body.addEventListener("dragover", e => e.preventDefault());
  * ================================================================== */
 
 /** Never walked into: none of it holds a machine, and .git alone is thousands of files. */
-const SKIP_DIRS = /^(\.git|\.gradle|\.idea|\.vscode|node_modules|build|out|bin|libs|logs|run|run-.*|caches?)$/i;
+const SKIP_DIRS = /^(\.claude|\.git|\.gradle|\.idea|\.vscode|node_modules|build|out|bin|libs|logs|run|run-.*|caches?)$/i;
 
 /** Where a machine's own file is never found, however much its name looks the part. */
 const NOT_MACHINE = /\/(animations|lang|models|particles|textures|sounds|shaders|font|recipes?|advancements?|loot_tables?|tags|damage_type|weapon)\//i;
@@ -10348,11 +10364,12 @@ function renderLibrary() {
   box.hidden = false;
 
   const find = $("libfind").value.trim().toLowerCase();
-  const shown = library.entries.filter(e => !find || e.id.toLowerCase().includes(find));
+  const shown = library.entries.filter(e => !find || e.id.toLowerCase().includes(find)
+    || (e.ship && (armsWord("ship").includes(find) || "ship".includes(find))));
 
   list.innerHTML = shown.length ? shown.map(e => {
     const half = !e.data ? tr("the model only") : !e.geo ? tr("the file only") : "";
-    const said = half || tr(e.kind === "aircraft" ? "aircraft" : e.kind === "ground" ? "ground vehicle" : "machine");
+    const said = half || (e.ship ? armsWord("ship") : tr(e.kind === "aircraft" ? "aircraft" : e.kind === "ground" ? "ground vehicle" : "machine"));
     return `<div class="item${e.id === library.pick ? " sel" : ""}" data-lib="${escapeHtml(e.id)}">`
       + `<span class="nm">${escapeHtml(e.id)}</span>`
       + `<span class="sub${half ? " warn" : ""}">${escapeHtml(said)}</span></div>`;
@@ -10455,11 +10472,21 @@ async function openMachine(id) {
  * folder came in through the plain input or as dropped entries. That is the whole of what decides
  * whether the tool can write back into it.
  */
+/** Only a ship's own file says it is one — it lies under vehicle/ with the tanks — so each is looked into. */
+async function markShips() {
+  await Promise.all(library.entries.filter(e => e.kind === "ground" && e.data).map(async e => {
+    try { e.ship = JSON.parse(await (await grab(e.data)).text()).type === "ship"; }
+    catch (err) { /* a file that will not parse says so when it is opened */ }
+  }));
+  renderLibrary();
+}
+
 function takeFolder(records, root, dir, quiet) {
   library.root = root || (records.length ? records[0].path.split("/")[0] : "") || "?";
   library.dir = dir || null;
   scanFolder(records);
   renderLibrary();
+  markShips();
   if (quiet) return;
 
   if (!library.entries.length && !library.arms.length) { say("Nothing this tool knows in that folder"); return; }
@@ -10951,8 +10978,10 @@ function extentOfAll(everything) {
   if (everything) {
     for (const it of state.items) {
       if (!relevant(it)) continue;
-      const p = pointAt(it);
-      for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[j]); hi[j] = Math.max(hi[j], p[j]); }
+      // A box has no point of its own: its two faces stand for it.
+      const box = it.kind === "box";
+      const p = box ? it.offset : pointAt(it), r = box ? it.size.map(v => v / 2) : [0, 0, 0];
+      for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[j] - r[j]); hi[j] = Math.max(hi[j], p[j] + r[j]); }
     }
   }
   return { lo, hi };
@@ -10982,7 +11011,7 @@ function frameAll(everything) {
   // fitting both against the shorter side leaves a tall pane two thirds empty.
   const reach = d => Math.abs(d[0]) * span[0] + Math.abs(d[1]) * span[1] + Math.abs(d[2]) * span[2];
   const across = reach(b.R), upward = reach(b.U);
-  cam.zoom = Math.max(2, Math.min(400,
+  cam.zoom = Math.max(0.25, Math.min(400,
     Math.min(cv.clientWidth / (across || 1), cv.clientHeight / (upward || 1)) / 1.25));
   draw();
 }
