@@ -1459,6 +1459,11 @@ const JA = {
   "road wheels &mdash; every bone that turns with the track": "転輪 — 履帯と一緒に回るボーンすべて",
   "Take all matching": "一致するものを全部",
   "track link": "履帯リンク",
+  "The track runs round this": "履帯をこのボーンに巻く",
+  "%s links, %s apart. The link itself is %s long, and sits %s out when that is left empty.":
+    "リンク %s 枚、間隔 %s。リンク自身の長さは %s、ずらしが空なら %s 外側。",
+  "No track: it takes two wheels on a side, and a link with cubes on it.":
+    "履帯なし。片側に車輪が2つ以上と、キューブのあるリンクが要ります。",
   "none named": "未指定",
   "%s named: %s": "%s 個: %s",
   "%s road wheels": "転輪 %s 個",
@@ -2563,6 +2568,116 @@ function posedCubes() {
   });
 }
 
+/* ---- the track ---- */
+
+/** The bones the track runs round: its own list, or the road wheels when it has none. */
+const trackWheels = () => {
+  const own = String(state.spec["model.track"].wheels).split(/[,\s]+/).filter(Boolean);
+  return own.length ? own : state.roadWheels;
+};
+
+/**
+ * The track as the game lays it, or null where the game would lay none and draw the link as built.
+ * The same arithmetic as client/model/TrackBelt.build; the two have to stay the same. The file's
+ * pitch and outset are in the model's blocks, before the scale.
+ *
+ * shortcut: measured along the machine's axes, where the game uses the link's parent's; they only
+ * differ for a link under a bone that is turned by something other than half a turn about y.
+ */
+function trackBelts() {
+  if (state.kind !== "ground" || !state.track.link) return null;
+  const link = extentOf(boneCubes(state.track.link));
+  if (!link) return null;
+  const t = state.spec["model.track"], k = state.scale;
+  const long = link.hi[2] - link.lo[2], half = (link.hi[1] - link.lo[1]) / 2;
+  const pitch = (t.pitch > 0 ? t.pitch * k : long) * t.spacing;
+  const outset = t.outset === "" ? half : t.outset * k;
+  if (!(pitch >= 0.001 * k)) return null;
+
+  const wheels = trackWheels().map(n => extentOf(boneCubes(n))).filter(Boolean).map(e => ({
+    x: (e.lo[0] + e.hi[0]) / 2, y: (e.lo[1] + e.hi[1]) / 2, z: (e.lo[2] + e.hi[2]) / 2,
+    r: Math.max(e.hi[1] - e.lo[1], e.hi[2] - e.lo[2]) / 2 })).filter(w => w.r > 0);
+  const middle = wheels.reduce((sum, w) => sum + w.x, 0) / wheels.length;
+  let sides = [wheels.filter(w => w.x < middle), wheels.filter(w => w.x >= middle)];
+  if (sides.some(side => !side.length)) sides = [wheels];
+
+  const max = Math.max(t.max_links, 3), belts = [];
+  for (const side of sides) {
+    if (side.length < 2) continue;
+    const ring = hull(side.flatMap(w => Array.from({ length: 24 }, (_, i) => {
+      const a = Math.PI * 2 * i / 24;
+      return [w.z + (w.r + outset) * Math.cos(a), w.y + (w.r + outset) * Math.sin(a)];
+    })));
+    if (ring.length < 3) continue;
+    const run = [0];
+    ring.forEach((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      run.push(run[i] + Math.hypot(q[0] - p[0], q[1] - p[1]));
+    });
+    const length = run[ring.length];
+
+    // As many as fit, give or take a twentieth, whichever comes nearest a whole number to a wheel's turn.
+    const turn = Math.PI * 2 * side.map(w => w.r).sort((a, b) => a - b)[side.length >> 1];
+    const ideal = Math.min(Math.max(Math.round(length / pitch), 3), max);
+    const span = Math.max(Math.round(ideal * 0.05), 1);
+    let links = ideal, least = Infinity;
+    for (let n = Math.max(ideal - span, 3); n <= Math.min(ideal + span, max); n++) {
+      const over = Math.abs(Math.max(Math.round(turn / (length / n)), 1) * length / n - turn);
+      if (over < least) { least = over; links = n; }
+    }
+    belts.push({ x: side.reduce((sum, w) => sum + w.x, 0) / side.length, ring, run, links, pitch: length / links });
+  }
+  return belts.length ? { belts, long, half, mid: [0, 1, 2].map(j => (link.lo[j] + link.hi[j]) / 2) } : null;
+}
+
+/** What came of the figures, written under them. */
+function trackInfo(track) {
+  const info = $("trackinfo"), k = state.scale;
+  if (info) info.textContent = track
+    ? tr("%s links, %s apart. The link itself is %s long, and sits %s out when that is left empty.",
+      track.belts.map(b => b.links).join(" + "), track.belts.map(b => fixed(b.pitch / k, 3)).join(" / "),
+      fixed(track.long / k, 3), fixed(track.half / k, 3))
+    : tr("No track: it takes two wheels on a side, and a link with cubes on it.");
+}
+
+/** The cubes with the one link swapped for the whole track made out of it. */
+function withTrack(cubes) {
+  const track = trackBelts();
+  trackInfo(track);
+  if (!track) return cubes;
+
+  const link = cubes.filter(c => c.bone === state.track.link);
+  const out = cubes.filter(c => c.bone !== state.track.link);
+  for (const { x, ring, run, links, pitch } of track.belts) {
+    const at = d => {
+      d %= run[ring.length];
+      let i = 0;
+      while (i < ring.length - 1 && run[i + 1] <= d) i++;
+      const p = ring[i], q = ring[(i + 1) % ring.length], f = (d - run[i]) / (run[i + 1] - run[i] || 1);
+      return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+    };
+    for (let i = 0; i < links; i++) {
+      const a = at(i * pitch), b = at((i + 1) * pitch);
+      const lean = Math.atan2(a[1] - b[1], b[0] - a[0]), c = Math.cos(lean), s = Math.sin(lean);
+      for (const cube of link) out.push({ ...cube, pts: cube.pts.map(p => {
+        const y = p[1] - track.mid[1], z = p[2] - track.mid[2];
+        return [p[0] - track.mid[0] + x, (a[1] + b[1]) / 2 + y * c - z * s, (a[0] + b[0]) / 2 + y * s + z * c];
+      }) });
+    }
+  }
+  return out;
+}
+
+/** Puts a bone under the track or takes it out. Back to the plain road wheels, the list is not written. */
+function toggleTrackWheel(name) {
+  snapshot();
+  const now = trackWheels();
+  const next = now.includes(name) ? now.filter(n => n !== name) : now.concat(name);
+  const plain = next.length === state.roadWheels.length && next.every(n => state.roadWheels.includes(n));
+  state.spec["model.track"].wheels = plain ? "" : next.join(", ");
+  renderSpec(); renderBones(); draw();
+}
+
 /* ================================================================== *
  * What hangs on the stations
  *
@@ -3539,7 +3654,7 @@ function draw() {
   // over the top of it: a missile under a wing is behind the wing from above and in front of it from
   // below, and the only thing that gets that right is being sorted along with everything else.
   const hung = storeCubes();
-  drawScene(hung.length ? posedCubes().concat(hung) : posedCubes());
+  drawScene(withTrack(posedCubes()).concat(hung));
 }
 
 /* ---- the model ---- */
@@ -5388,7 +5503,7 @@ function drawPov() {
   const hz = P(add(c.at, [Math.sin(deg(c.yaw)) * 1000, 0, Math.cos(deg(c.yaw)) * 1000]));
   g.fillStyle = "rgba(90,140,200,.12)"; g.fillRect(0, 0, w, Math.max(0, Math.min(h, hz[1])));
   const inFront = pts => pts.every(p => depth(p) > NEAR);
-  drawFaces(g, posedCubes().concat(storeCubes()), P, depth, c.at, F);
+  drawFaces(g, withTrack(posedCubes()).concat(storeCubes()), P, depth, c.at, F);
   if (state.shown.boxes && pov.mode === "third") {
     g.strokeStyle = COLOURS.hull; g.globalAlpha = 0.5; g.lineWidth = 1;
     for (const b of ofKind("box")) {
@@ -6350,9 +6465,11 @@ function renderSpec() {
       + (g.optional ? `<button data-on="${g.k}">${on ? tr("on") : tr("off|a block of the file")}</button>` : "")
       + `</div>`;
     const note = g.note ? `<div class="muted" style="margin:-2px 0 5px">${tr(g.note)}</div>` : "";
-    return head + note + (on ? `<div class="pair">${g.f.filter(f => !f.hide).map(f => specField(g, f)).join("")}</div>`
+    const tail = on && g.k === "model.track" ? `<div class="muted" id="trackinfo" style="margin-top:4px"></div>` : "";
+    return head + note + (on ? `<div class="pair">${g.f.filter(f => !f.hide).map(f => specField(g, f)).join("")}</div>${tail}`
       : `<div class="muted" style="margin-bottom:6px">${tr("not written to the file")}</div>`);
   }).join("");
+  trackInfo(trackBelts());
 
   el.querySelectorAll("[data-lift]").forEach(b => b.onclick = () => {
     snapshot();
@@ -6392,6 +6509,7 @@ function renderSpec() {
         const n = parseFloat(inp.value);
         if (!Number.isNaN(n)) held[f.k] = f.kind === "int" ? Math.round(n) : n;
       }
+      if (g.k === "model.track") draw();
     };
     inp.oninput = write;
     inp.onchange = write;
@@ -6542,7 +6660,12 @@ function renderBoneNums() {
     + (mid ? row("middle", mid) + row("extent", size) : `<div class="muted">${tr("no cubes on this bone")}</div>`)
     + `<div class="sp"></div><div class="row">`
     + `<button id="b-tomid" class="grow"${mid ? "" : " disabled"}>${tr("Put the selected here")}</button>`
-    + `<button id="b-topivot" class="grow">${tr("On its pivot")}</button></div>`;
+    + `<button id="b-topivot" class="grow">${tr("On its pivot")}</button></div>`
+    + (state.kind === "ground" && state.track.link && bone.name !== state.track.link && box
+      ? `<div class="sp"></div><button id="b-trackwheel"${trackWheels().includes(bone.name) ? ' class="on"' : ""}>`
+        + `${tr("The track runs round this")}</button>` : "");
+  const under = $("b-trackwheel");
+  if (under) under.onclick = () => toggleTrackWheel(bone.name);
 
   const move = to => {
     const it = selected();
@@ -6613,14 +6736,14 @@ function renderBones() {
     };
   });
   const link = document.getElementById("f-link");
-  if (link) link.onchange = () => { state.track.link = link.value; };
+  if (link) link.onchange = () => { snapshot(); state.track.link = link.value; renderSpec(); renderBones(); draw(); };
   const wheels = document.getElementById("b-wheels");
   if (wheels) wheels.onclick = () => {
     const pat = document.getElementById("wheelpat").value.trim().toLowerCase();
     if (!pat) return;
     snapshot();
     state.roadWheels = state.bones.filter(b => b.name.toLowerCase().includes(pat)).map(b => b.name);
-    renderBones();
+    renderBones(); draw();
     say(tr("%s road wheels", state.roadWheels.length));
   };
   const count = document.getElementById("wheelcount");
