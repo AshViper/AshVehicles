@@ -1,4 +1,7 @@
 {
+  "turrets": [
+    {"name": "roof_mg", "seat": 1, "on_turret": true, "weapon": "ashvehicles:mg3", "ring": [0.47, 2.73, 0.5], "trunnion": [0.555, 2.76, 0.5], "barrel_length": 1.35, "elevation": 45, "depression": 8, "traverse_rate": 4.0, "elevation_rate": 3.0, "model": {"bone": "mg"}, "ammunition": ["ashvehicles:machine_gun_ball", "ashvehicles:machine_gun_ap"]}
+  ],
   "hitbox": {
     "width": 3.65,
     "height": 3.508,

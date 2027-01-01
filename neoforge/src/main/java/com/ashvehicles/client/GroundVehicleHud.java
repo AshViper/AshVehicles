@@ -781,9 +781,17 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
             String label = turrets.station(index).label().toUpperCase(Locale.ROOT);
 
             panel.pair(label, AircraftHud.DIM,
-                    String.format("%d / %d", rounds, turrets.capacityOf(index))
-                            + (turrets.reloadOf(index) > 0 ? " …" : ""),
+                    String.format("%d / %d", rounds, turrets.capacityOf(index)),
                     rounds > 0 ? AircraftHud.GREEN : AircraftHud.WARNING);
+
+            // 主砲と同じ、次の射撃までの表示。
+            int reload = turrets.reloadOf(index);
+
+            if (rounds > 0 && reload > 0) {
+                panel.bar("LOAD", done(reload, turrets.reloadTicksOf(index)), seconds(reload), AircraftHud.WARNING);
+            } else if (rounds > 0) {
+                panel.line("LOADED");
+            }
         }
     }
 

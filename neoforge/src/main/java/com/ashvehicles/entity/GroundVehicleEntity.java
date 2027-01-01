@@ -2083,6 +2083,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     }
 
     /** 砲上の一点を車体の座標系へ。姿勢は通さない。車体の上に物を描く側が使う。 */
+    /** 主砲塔に載っている点を、車体の座標で今の位置へ。 */
+    public Vec3 turretToHull(Vec3 offset, float partialTick) {
+        return this.getStats().turret().exists() ? this.onTurret(offset, partialTick) : offset;
+    }
+
     public Vec3 gunToHull(Vec3 offset, float partialTick) {
         return this.onTurret(this.onGun(offset, partialTick), partialTick);
     }

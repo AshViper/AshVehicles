@@ -1,4 +1,7 @@
 {
+  "turrets": [
+    {"name": "roof_mg", "seat": 1, "on_turret": true, "weapon": "ashvehicles:kord", "ring": [0.22, 2.85, -1.31], "trunnion": [0.23, 2.83, -1.31], "barrel_length": 0.93, "elevation": 45, "depression": 8, "traverse_rate": 4.0, "elevation_rate": 3.0, "model": {"bone": "rws_gun"}, "ammunition": ["ashvehicles:machine_gun_ball", "ashvehicles:machine_gun_ap"]}
+  ],
   "hitbox": {
     "width": 3.787,
     "height": 2.9,
@@ -2272,7 +2275,7 @@
   "coaxial": {
     "gun": "ashvehicles:kord",
     "ammunition": ["ashvehicles:machine_gun_ap", "ashvehicles:machine_gun_ball"],
-    "muzzle": [0.228, 2.831, -0.377]
+    "muzzle": [0.3, 1.74, 1.6]
   },
   "hull": {
     "plate": {"front": 650, "rear": 45, "left": 80, "right": 80, "top": 27, "bottom": 27},

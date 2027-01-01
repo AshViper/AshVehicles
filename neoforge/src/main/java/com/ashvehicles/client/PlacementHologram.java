@@ -6,6 +6,7 @@ import com.ashvehicles.client.renderer.VehicleRenderer;
 import com.ashvehicles.compat.EventBusSubscriber;
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.ashvehicles.item.VehicleItem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
@@ -83,7 +84,11 @@ public final class PlacementHologram {
 
             outline.setColor(colour >> 16 & 0xFF, colour >> 8 & 0xFF, colour & 0xFF, 255);
             draw(minecraft, spot, eye, player.getYRot(), partialTick, event.getPoseStack(),
-                    type -> outline.getBuffer(type.outline().orElseGet(() -> RenderType.outline(WHITE))));
+                    type -> type.format() == DefaultVertexFormat.NEW_ENTITY
+                            ? outline.getBuffer(type.outline().orElseGet(() -> RenderType.outline(WHITE)))
+                            // 航法灯などの光は UV が無く、輪郭バッファへ入れると落ちる。そのまま描く。
+                            : buffers.getBuffer(type));
+            buffers.endBatch();
             outline.endOutlineBatch();
             GhostOutline.deferVanilla(partialTick);
         }

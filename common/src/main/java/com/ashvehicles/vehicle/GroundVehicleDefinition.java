@@ -353,7 +353,7 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
     public record Station(String name, int seat, Optional<ResourceLocation> weapon, Vec3 ring, Vec3 trunnion,
             float barrelLength, List<Barrel> barrels, float bearing, float traverse, float elevation,
             float depression, float traverseRate, float elevationRate, Model model,
-            List<ResourceLocation> ammunition) {
+            List<ResourceLocation> ammunition, boolean onTurret) {
 
         public static final Codec<Station> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.optionalFieldOf("name", "").forGetter(Station::name),
@@ -371,7 +371,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                 Codec.FLOAT.optionalFieldOf("elevation_rate", 1.2F).forGetter(Station::elevationRate),
                 Model.CODEC.optionalFieldOf("model", Model.NONE).forGetter(Station::model),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("ammunition", List.of())
-                        .forGetter(Station::ammunition)
+                        .forGetter(Station::ammunition),
+                // 主砲塔の上に据えた砲。主砲塔と一緒に回り、指定の席が空なら誰も撃たない（運転手へ戻らない）。
+                Codec.BOOL.optionalFieldOf("on_turret", false).forGetter(Station::onTurret)
         ).apply(instance, Station::new));
 
         /**

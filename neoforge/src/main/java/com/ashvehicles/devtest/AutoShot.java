@@ -1,5 +1,13 @@
 package com.ashvehicles.devtest;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Marker;
+import net.minecraft.world.phys.Vec3;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -76,6 +84,7 @@ public final class AutoShot {
             return;
         }
         if (mc.player == null || mc.getSingleplayerServer() == null) return;
+        if (move != null) aimCamera(mc);
         if (wait > 0) {
             wait--;
             return;
@@ -111,6 +120,34 @@ public final class AutoShot {
         }
         String[] a = line.split("\\s+");
         switch (a[0]) {
+            case "fullscreen" -> {
+                mc.getWindow().toggleFullScreen();
+                wait = 40;
+            }
+            // video camera, detached from the player so the turret (which follows the player's look) stays put:
+            //   orbit cx cy cz radius height fromDeg toDeg ticks
+            //   track x1 y1 z1 x2 y2 z2 ticks   (offsets from the ridden vehicle, watching it)
+            //   look yaw pitch                  (aims the player, and so the turret)
+            case "orbit", "track" -> {
+                move = java.util.Arrays.stream(a, 1, a.length).mapToDouble(Double::parseDouble).toArray();
+                orbiting = a[0].equals("orbit");
+                moveTick = 0;
+                wait = (int) move[move.length - 1];
+                aimCamera(mc);
+                mc.setCameraEntity(camera);
+            }
+            // rec <name> / rec off: pipes the rendered frames into rec/<name>.mp4; independent of the screen
+            case "rec" -> {
+                if (a[1].equals("off")) {
+                    stopRecording();
+                } else {
+                    startRecording(mc, a[1]);
+                }
+            }
+            case "look" -> {
+                mc.player.setYRot(Float.parseFloat(a[1]));
+                mc.player.setXRot(Float.parseFloat(a[2]));
+            }
             case "wait" -> wait = Integer.parseInt(a[1]);
             case "fps" -> {
                 mc.options.enableVsync().set(false);
@@ -188,6 +225,93 @@ public final class AutoShot {
                 wait = 5;
             }
             default -> throw new IllegalArgumentException("unknown step " + a[0]);
+        }
+    }
+
+    private static double[] move;
+    private static boolean orbiting;
+    private static int moveTick;
+    private static Marker camera;
+
+    /** One tick of the camera move. The camera is never ticked by the level, so the old pose is set here. */
+    private static void aimCamera(Minecraft mc) {
+        boolean first = moveTick == 0;
+        if (first) camera = new Marker(EntityType.MARKER, mc.level);
+        double ticks = move[move.length - 1];
+        double t = moveTick++ / ticks;
+        Vec3 at, target;
+        if (orbiting) {
+            double a = Math.toRadians(Mth.lerp(t, move[5], move[6]));
+            target = new Vec3(move[0], move[1], move[2]);
+            at = target.add(Math.sin(a) * move[3], move[4], Math.cos(a) * move[3]);
+        } else {
+            at = new Vec3(Mth.lerp(t, move[0], move[3]), Mth.lerp(t, move[1], move[4]), Mth.lerp(t, move[2], move[5]));
+            Vec3 ridden = mc.player.getVehicle().position();
+            at = at.add(ridden);
+            target = ridden.add(0, 1.5, 0);
+        }
+        Vec3 d = target.subtract(at);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        float oldYaw = camera.getYRot(), oldPitch = camera.getXRot();
+        Vec3 old = camera.position();
+        camera.moveTo(at.x, at.y, at.z, yaw, pitch);
+        if (!first) {
+            camera.xo = camera.xOld = old.x;
+            camera.yo = camera.yOld = old.y;
+            camera.zo = camera.zOld = old.z;
+            camera.yRotO = yaw - Mth.wrapDegrees(yaw - oldYaw);
+            camera.xRotO = oldPitch;
+        }
+        if (moveTick >= ticks) move = null;
+    }
+
+    private static Process encoder;
+    private static int recWidth, recHeight;
+    private static long lastFrame;
+
+    @SubscribeEvent
+    public static void onRecordFrame(RenderFrameEvent.Post event) {
+        if (encoder == null) return;
+        long now = System.nanoTime();
+        if (now - lastFrame < 15_000_000L) return;
+        lastFrame = now;
+        try (NativeImage image = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget())) {
+            if (image.getWidth() != recWidth || image.getHeight() != recHeight) return;
+            ByteBuffer pixels = ByteBuffer.allocate(recWidth * recHeight * 4).order(ByteOrder.LITTLE_ENDIAN);
+            pixels.asIntBuffer().put(image.getPixelsRGBA());
+            encoder.getOutputStream().write(pixels.array());
+        } catch (IOException e) {
+            LOG.error("[autoshot] FAIL rec", e);
+            stopRecording();
+        }
+    }
+
+    private static void startRecording(Minecraft mc, String name) {
+        recWidth = mc.getMainRenderTarget().width;
+        recHeight = mc.getMainRenderTarget().height;
+        try {
+            Path dir = Files.createDirectories(mc.gameDirectory.toPath().resolve("rec"));
+            encoder = new ProcessBuilder(System.getenv().getOrDefault("AUTOSHOT_FFMPEG", "ffmpeg"), "-y",
+                    "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", recWidth + "x" + recHeight,
+                    "-use_wallclock_as_timestamps", "1", "-i", "-", "-vf", "fps=60,format=yuv420p",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16", dir.resolve(name + ".mp4").toString())
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(dir.resolve(name + ".log").toFile()).start();
+        } catch (IOException e) {
+            LOG.error("[autoshot] FAIL rec", e);
+        }
+    }
+
+    private static void stopRecording() {
+        if (encoder == null) return;
+        Process done = encoder;
+        encoder = null;
+        try {
+            done.getOutputStream().close();
+            done.waitFor();
+        } catch (IOException | InterruptedException e) {
+            LOG.error("[autoshot] FAIL rec", e);
         }
     }
 

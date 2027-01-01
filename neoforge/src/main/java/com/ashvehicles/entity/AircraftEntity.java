@@ -592,6 +592,9 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     private static final double POST_STALL_TAIL_LOSS = 1.0;
     /** ハイG旋回の補助で昇降舵の指令に掛ける倍率。 */
     private static final float HIGH_G_BOOST = 1.4F;
+
+    /** リミッターを解除していない固定翼機が引ける G の上限。 */
+    private static final double G_LIMIT = 8.0;
     /** 補助に入る操縦桿の引き。キーの引き切りは1で、G で握りが抜けた分を少し見込む。 */
     private static final float HIGH_G_TRIGGER = 0.9F;
     /** コンボ中の速度の下限（blocks/tick）。×72 が km/h なので 300 km/h。 */
@@ -4017,6 +4020,12 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
         this.rollVelocity += (commandedRoll - this.rollVelocity) * lag;
         this.yawVelocity += (commandedYaw - this.yawVelocity) * lag;
 
+        // リミッター。解除（エアブレーキ保持）していなければ、迎角が G_LIMIT 分を超える機首上げは通さない。
+        // 舵の指令ではなく慣性の後の角速度を抑えるので、行き過ぎない。
+        if (!rolling && !this.holdAttitude) {
+            this.pitchVelocity = Math.min(this.pitchVelocity, this.gLimitedPitchRate(motion, density));
+        }
+
         // 前輪操舵。これはまったく別物で、機体が駐機場から自走で向きを変えられる理由だ。地上の車輪は垂直尾翼を
         // 流れる空気の速さを気にしないので、気流が与える操舵権限を迂回し、操縦ラグを通さず即座に応える。方向舵が
         // 引き継ぐにつれて手放す。高速でも噛む前輪は、機体を滑走路に沿わせるどころか外へ放り出してしまうからだ。
@@ -4882,6 +4891,39 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
         // なる。垂直上昇で唯一意味のある操作がそれなのに、だ。ホバリングは主翼で飛んでいるわけではなく、そこに
         // 守るべき物は何も無い。
         return (float) Mth.lerp(lifting, limited, commanded);
+    }
+
+    /**
+     * {@link #G_LIMIT} を超えない機首上げ角速度の上限（度/tick）。飛行経路が G_LIMIT で曲がる速さに、その G を
+     * 出す迎角までの残りを足したもの。失速角でも G_LIMIT に届かない速度では制限しない。
+     */
+    private float gLimitedPitchRate(Vec3 velocity, double density) {
+        double speed = velocity.length();
+        AircraftDefinition.Wing wing = this.getStats().wing();
+        // 主翼が G_LIMIT を出すのに要る揚力係数。密度は掛けない——計器の G（getLoadFactor）と揃える。
+        double needed = G_LIMIT * GRAVITY
+                / (wing.lift() * this.sweepLift() * Math.max(speed * speed, 1.0E-8));
+        float low = 0.0F;
+        float high = wing.stallAngle();
+
+        if (wing.liftCoefficient(high) + this.flapCamber(wing, high) <= needed) {
+            return Float.MAX_VALUE;
+        }
+
+        for (int i = 0; i < 12; i++) {
+            float middle = (low + high) * 0.5F;
+
+            if (wing.liftCoefficient(middle) + this.flapCamber(wing, middle) > needed) {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
+
+        // 実際の揚力は密度倍なので、経路が曲がる速さもそれで見る。
+        double path = Math.toDegrees((G_LIMIT * density - this.getLiftVector().y) * GRAVITY / speed);
+
+        return (float) Math.max(path + low - this.angleOfAttack, 0.0);
     }
 
     /**
