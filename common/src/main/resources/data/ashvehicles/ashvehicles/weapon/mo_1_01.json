@@ -10,6 +10,7 @@
     "salvo_spread": 0.0
   },
   "projectile": {
+    "penetration": 150,
     "damage": 45.0,
     "speed": 1.0,
     "thrust": 0.53,

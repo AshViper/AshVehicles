@@ -1793,6 +1793,7 @@
     "lean": 5
   },
   "turret": {
+    "plate": {"front": 14, "rear": 8, "left": 9, "right": 9, "top": 3, "bottom": 3},
     "traverse_rate": 1.2,
     "elevation_rate": 1.2,
     "depression": 4,
@@ -1813,6 +1814,7 @@
     "muzzle": [0.18, 1.92, 1.46]
   },
   "hull": {
+    "plate": {"front": 14, "rear": 8, "left": 9, "right": 9, "top": 3, "bottom": 3},
     "health": 250,
     "explosion_power": 4,
     "armour": 1.2,

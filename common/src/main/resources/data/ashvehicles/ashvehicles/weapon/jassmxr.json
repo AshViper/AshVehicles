@@ -20,7 +20,7 @@
     "range": 0,
     "explosion": 9.0,
     "blast": 450.0,
-    "penetration": 400.0,
+    "penetration": 150,
     "tracer": "FFD0A0",
     "trail": {
       "colour": "FFFFFF",

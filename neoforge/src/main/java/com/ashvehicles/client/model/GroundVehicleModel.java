@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.joml.Vector3f;
 
+import com.ashvehicles.vehicle.CarrierLayout;
 import com.ashvehicles.vehicle.VehicleChassis;
+import com.ashvehicles.client.renderer.CarrierEffects;
 import com.ashvehicles.entity.GroundVehicleEntity;
 import com.ashvehicles.vehicle.GroundVehicleDefinition;
 import com.ashvehicles.vehicle.Ride;
@@ -51,6 +53,8 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
      */
     private static final float STEER_SIGN = -1.0F;
     private static final float RECOIL_SIGN = 1.0F;
+    /** 起き切ったブラスト・ディフレクターの角度。後ろの縁が上がる向き。 */
+    private static final float JBD_ANGLE = -50.0F;
 
     @Override
     protected ResourceLocation idOf(GroundVehicleEntity animatable) {
@@ -68,6 +72,25 @@ public class GroundVehicleModel extends VehicleGeoModel<GroundVehicleEntity> {
                 WheelGround.update(this, animatable), partialTick);
         // shortcut: ポーズ記録に入れていないので遠景ゴーストの道板は閉じたまま。見えて困れば Pose に足す
         rotateX(this, animatable.getStats().model().bone(VehicleChassis.RAMP), animatable.getRampAngle(partialTick));
+
+        if (animatable.isCarrier()) {
+            deckMachinery(animatable, partialTick);
+        }
+    }
+
+    /** 空母のエレベーター・ブラスト・ディフレクター・シャトル。ボーンは dev/tool/cvn73/deck.py。 */
+    private void deckMachinery(GroundVehicleEntity ship, float partialTick) {
+        for (int i = 0; i < CarrierLayout.ELEVATORS.length; i++) {
+            slide(this, "Elevator" + (i + 1), 0.0, -ship.getElevatorDrop(i, partialTick), 0.0);
+        }
+
+        for (int i = 0; i < CarrierLayout.CATAPULTS.length; i++) {
+            CarrierLayout.Line line = CarrierLayout.CATAPULTS[i];
+            double run = CarrierEffects.shuttle(ship, i, partialTick);
+
+            rotateX(this, "JBD" + (i + 1), JBD_ANGLE * CarrierEffects.shield(ship, i, partialTick));
+            slide(this, "Shuttle" + (i + 1), line.dirX() * run, 0.0, line.dirZ() * run);
+        }
     }
 
     /**

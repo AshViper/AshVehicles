@@ -1,0 +1,29 @@
+# 乗り物を出す場所の輪郭(client/PlacementHologram)
+/gamerule doMobSpawning false
+/time set noon
+/weather clear
+/gamemode creative
+/tp @s 0 -60 0 0 6
+/item replace entity @s weapon.mainhand with ashvehicles:m1a2
+wait 100
+shot far_ok
+/tp @s 0 -60 0 0 35
+wait 30
+shot near_covers_player
+key key.use
+wait 30
+shot near_not_placed
+/fill -6 -60 14 6 -56 16 minecraft:stone
+/tp @s 0 -60 0 0 6
+wait 30
+shot wall_red
+/fill -6 -60 14 6 -56 16 minecraft:air
+/tp @s 0 -60 0 0 5
+wait 30
+key key.use
+wait 60
+shot far_placed
+/item replace entity @s weapon.mainhand with ashvehicles:f_16
+/tp @s 40 -60 0 0 6
+wait 60
+shot jet_far

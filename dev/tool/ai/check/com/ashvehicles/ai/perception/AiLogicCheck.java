@@ -1497,6 +1497,7 @@ public final class AiLogicCheck {
     }
 
     static WeaponDefinition.Guidance guidance(WeaponDefinition.Guidance.Seeker seeker, float proximity) {
-        return new WeaponDefinition.Guidance(3.5F, 12.0F, 3000.0F, 8, 60.0F, proximity, 3.5F, seeker, 8, 40, 0.2F);
+        return new WeaponDefinition.Guidance(3.5F, 12.0F, 3000.0F, 8, 60.0F, proximity, 3.5F, seeker, 8, 40, 0.2F,
+                WeaponDefinition.Guidance.Homing.ACTIVE, 0.0F);
     }
 }

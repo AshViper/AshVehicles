@@ -18,7 +18,7 @@
     "range": 4000.0,
     "explosion": 16.0,
     "blast": 1800.0,
-    "penetration": 2000.0,
+    "penetration": 250,
     "tracer": "6E7268",
     "trail": false
   },

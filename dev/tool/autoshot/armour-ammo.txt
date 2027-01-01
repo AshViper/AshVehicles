@@ -1,0 +1,53 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/gamemode creative
+/ride @s dismount
+/tp @s 0 -60 0 0 3
+/summon ashvehicles:m1a2 0 -60 4 {Tags:["s1"]}
+/summon ashvehicles:t_80bv -1.2 -60 34 {Tags:["t1"],Heading:90f}
+wait 80
+/ride @s mount @e[tag=s1,limit=1]
+wait 80
+key key.attack 4
+wait 25
+shot c1
+/say CASE1
+/data get entity @e[tag=t1,limit=1] Health
+/ride @s dismount
+/tp @s 60 -60 0 0 2
+/summon ashvehicles:m1a2 60 -60 4 {Tags:["s2"]}
+/summon ashvehicles:t_80bv 58.8 -60 34 {Tags:["t2"],Heading:90f}
+wait 80
+/ride @s mount @e[tag=s2,limit=1]
+wait 80
+key key.attack 4
+wait 25
+shot c2
+/say CASE2
+/data get entity @e[tag=t2,limit=1] Health
+/ride @s dismount
+/tp @s 120 -60 0 0 3
+/summon ashvehicles:m1a2 120 -60 4 {Tags:["s3"]}
+/summon ashvehicles:t_80bv 121.8 -60 34 {Tags:["t3"],Heading:90f}
+wait 80
+/ride @s mount @e[tag=s3,limit=1]
+wait 80
+key key.attack 4
+wait 25
+shot c3
+/say CASE3
+/data get entity @e[tag=t3,limit=1] Health
+/ride @s dismount
+/tp @s 180 -60 0 0 3
+/summon ashvehicles:m1a2 180 -60 4 {Tags:["s4"]}
+/summon ashvehicles:t_80bv 180 -60 34 {Tags:["t4"],Heading:0f}
+wait 80
+/ride @s mount @e[tag=s4,limit=1]
+wait 80
+key key.attack 4
+wait 25
+shot c4
+/say CASE4
+/data get entity @e[tag=t4,limit=1] Health

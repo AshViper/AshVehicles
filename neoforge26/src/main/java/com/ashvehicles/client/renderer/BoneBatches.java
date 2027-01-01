@@ -20,6 +20,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import com.ashvehicles.AshVehicles;
+import com.ashvehicles.client.model.BoneStream;
 import com.ashvehicles.compat.EventBusSubscriber;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -52,8 +53,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
  */
 @EventBusSubscriber(modid = AshVehicles.MODID, value = Dist.CLIENT)
 public final class BoneBatches {
-    /** Three matrix rows and the light. The shader reads them as RGBA8 texels, one per int. */
-    private static final int INSTANCE_INTS = 13;
+    /** As {@link BoneStream} wants them. The shader reads the rows and the light as RGBA8 texels, one per int. */
+    private static final int INSTANCE_INTS = BoneStream.INSTANCE_INTS;
 
     public static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(AshVehicles.MODID, "pipeline/bones"))
@@ -77,25 +78,40 @@ public final class BoneBatches {
 
     private static final Map<Identifier, Map<BbModelRenderer.Bone, Batch>> BATCHES = new HashMap<>();
     private static final Map<BbModelRenderer.Bone, GpuBuffer> MESHES = new IdentityHashMap<>();
+    private static final Map<BbModelRenderer.Bone, BoneStream.Mesh> STREAMED = new IdentityHashMap<>();
     private static final Map<Identifier, RenderSetup> SKINS = new HashMap<>();
     /** -Dashvehicles.gpuBones=false compares against the game's own buffers. */
     private static final boolean WANTED = !"false".equals(System.getProperty("ashvehicles.gpuBones"));
     @Nullable
     private static final MethodHandle SHADER_PACK = shaderPack();
+    @Nullable
+    private static final MethodHandle ENTITY_ID = entityId();
     private static boolean recording;
+    /** A shader pack is on: its own program draws the copies, through {@link PackBones}. */
+    private static boolean packed;
 
     private BoneBatches() {
     }
 
     @SubscribeEvent
     static void begin(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+        begin(shaderPackInUse());
+    }
+
+    /** Also around the entities of a shader pack's shadow map, where no stage event comes (ShadowPassMixin26). */
+    public static void begin(boolean pack) {
         // A frame that died half way leaves its copies behind.
         BATCHES.values().forEach(skin -> skin.values().forEach(batch -> batch.count = 0));
-        recording = WANTED && !shaderPackInUse();
+        packed = pack;
+        recording = WANTED && (!pack || BoneStream.ready());
     }
 
     @SubscribeEvent
     static void end(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+        end();
+    }
+
+    public static void end() {
         if (recording) {
             recording = false;
             draw();
@@ -135,7 +151,11 @@ public final class BoneBatches {
             }
         }
 
-        data[at] = light;
+        data[at] = -1;
+        data[at + 1] = light;
+        data[at + 2] = OverlayTexture.NO_OVERLAY;
+        data[at + 3] = packed ? shaderEntity() & 0xFFFF : 0;
+        data[at + 4] = 0;
     }
 
     private static void draw() {
@@ -163,17 +183,33 @@ public final class BoneBatches {
             return;
         }
 
-        // shortcut: one texel buffer for the frame, good for 5000 copies on the smallest limit OpenGL allows and
+        // shortcut: one texel buffer for the frame, good for 3800 copies on the smallest limit OpenGL allows and
         // millions on real cards; split it if a driver ever reports the former.
         ByteBuffer bytes = ByteBuffer.allocateDirect(copies * INSTANCE_INTS * 4).order(ByteOrder.nativeOrder());
 
         for (Batch batch : batches) {
             bytes.asIntBuffer().put(batch.data, 0, batch.count * INSTANCE_INTS);
             bytes.position(bytes.position() + batch.count * INSTANCE_INTS * 4);
-            MESHES.computeIfAbsent(batch.bone, BoneBatches::upload);
         }
 
         bytes.flip();
+
+        if (packed) {
+            List<BoneStream.Copies<Identifier>> drawn = new ArrayList<>(batches.size());
+
+            for (int index = 0; index < batches.size(); index++) {
+                Batch batch = batches.get(index);
+                drawn.add(new BoneStream.Copies<>(STREAMED.computeIfAbsent(batch.bone, BoneBatches::stream),
+                        skins.get(index), batch.count));
+                batch.count = 0;
+            }
+
+            PackBones.draw(drawn, bytes.asIntBuffer());
+
+            return;
+        }
+
+        batches.forEach(batch -> MESHES.computeIfAbsent(batch.bone, BoneBatches::upload));
 
         GpuBufferSlice[] offsets = RenderSystem.getDynamicUniforms()
                 .writeTransforms(transforms.toArray(DynamicUniforms.Transform[]::new));
@@ -235,7 +271,45 @@ public final class BoneBatches {
         }
     }
 
-    /** Iris replaces the entity shaders, so under a pack the machines go through the game's own buffers. */
+    private static BoneStream.Mesh stream(BbModelRenderer.Bone bone) {
+        float[] corners = new float[bone.quads.size() * 20];
+        int to = 0;
+
+        for (BbModelRenderer.Quad quad : bone.quads) {
+            for (int corner = 0; corner < 4; corner++) {
+                corners[to++] = quad.at()[corner].x;
+                corners[to++] = quad.at()[corner].y;
+                corners[to++] = quad.at()[corner].z;
+                corners[to++] = quad.uv()[corner][0];
+                corners[to++] = quad.uv()[corner][1];
+            }
+        }
+
+        return new BoneStream.Mesh(corners);
+    }
+
+    /** The number Iris has given what is being submitted; a pack's entity.properties tells things apart by it. */
+    private static int shaderEntity() {
+        try {
+            return ENTITY_ID == null ? 0 : (int) ENTITY_ID.invokeExact();
+        } catch (Throwable refused) {
+            return 0;
+        }
+    }
+
+    @Nullable
+    private static MethodHandle entityId() {
+        try {
+            Class<?> state = Class.forName("net.irisshaders.iris.uniforms.CapturedRenderingState");
+
+            return MethodHandles.publicLookup().unreflect(state.getMethod("getCurrentRenderedEntity"))
+                    .bindTo(state.getField("INSTANCE").get(null));
+        } catch (Throwable absent) {
+            return null;
+        }
+    }
+
+    /** Iris replaces the entity shaders, so under a pack {@link #PIPELINE} cannot draw. */
     private static boolean shaderPackInUse() {
         try {
             return SHADER_PACK != null && (boolean) SHADER_PACK.invokeExact();

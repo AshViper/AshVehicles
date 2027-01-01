@@ -111,6 +111,7 @@ com/ashvehicles/client/MouseAim.java
 com/ashvehicles/client/NationFlags.java
 com/ashvehicles/client/PassengerTiltHandler.java
 com/ashvehicles/client/PilotLoad.java
+com/ashvehicles/client/PlacementHologram.java
 com/ashvehicles/client/PlanView.java
 com/ashvehicles/client/PodCamera.java
 com/ashvehicles/client/PodDisplay.java
@@ -191,6 +192,7 @@ com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
 com/ashvehicles/client/renderer/GroundVehicleRenderer.java
 com/ashvehicles/client/renderer/HeatHaze.java
+com/ashvehicles/client/renderer/HitMarks.java
 com/ashvehicles/client/renderer/LateGlow.java
 com/ashvehicles/client/renderer/Litter.java
 com/ashvehicles/client/renderer/MountedStore.java
@@ -232,6 +234,8 @@ com/ashvehicles/client/sound/ProjectileSounds.java
 com/ashvehicles/client/sound/ReloadSounds.java
 com/ashvehicles/client/sound/SeekerSoundInstance.java
 com/ashvehicles/client/sound/SeekerSounds.java
+com/ashvehicles/client/sound/TrackSoundInstance.java
+com/ashvehicles/client/sound/TrackSounds.java
 com/ashvehicles/client/sound/TurretSoundInstance.java
 com/ashvehicles/client/sound/TurretSounds.java
 com/ashvehicles/client/sound/WarningSoundInstance.java
@@ -315,7 +319,7 @@ com/ashvehicles/match/MatchAnchors.java
 com/ashvehicles/match/MatchState.java
 com/ashvehicles/match/MatchTeam.java
 com/ashvehicles/menu/VehicleWorkbenchMenu.java
-com/ashvehicles/mixin/PartSearchMixin.java
+com/ashvehicles/mixin/ShadowPassMixin.java
 com/ashvehicles/network/AiDebugPayload.java
 com/ashvehicles/network/AircraftInputPayload.java
 com/ashvehicles/network/BlastPowerPayload.java
@@ -333,6 +337,7 @@ com/ashvehicles/network/EjectPayload.java
 com/ashvehicles/network/GroundVehicleInputPayload.java
 com/ashvehicles/network/GunCrewPayload.java
 com/ashvehicles/network/GunTriggerPayload.java
+com/ashvehicles/network/HitMarkPayload.java
 com/ashvehicles/network/HitReportPayload.java
 com/ashvehicles/network/LiveryPayload.java
 com/ashvehicles/network/MatchStatePayload.java

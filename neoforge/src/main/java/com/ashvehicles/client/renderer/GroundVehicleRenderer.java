@@ -2,6 +2,7 @@ package com.ashvehicles.client.renderer;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.weapon.ModuleHit;
 import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.client.model.GroundVehicleModel;
 import com.ashvehicles.client.model.TrackBelt;
@@ -136,13 +137,17 @@ public class GroundVehicleRenderer extends VehicleRenderer<GroundVehicleEntity> 
             boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         BakedGeoModel model = this.drawing;
 
-        if (model != null && TrackBelt.isLink(animatable.getStats().model(), bone)
-                && TrackBelt.draw(model, animatable.getStats().model(), bone,
+        boolean link = model != null && TrackBelt.isLink(animatable.getStats().model(), bone);
+
+        // 切れた側の帯は描かない（地面に落ちた帯は HitMarks が描く）。
+        int thrown = !animatable.isBroken(ModuleHit.TRACK) ? 0 : animatable.isBroken(ModuleHit.RIGHT) ? 1 : -1;
+
+        if (link && TrackBelt.draw(model, animatable.getStats().model(), bone,
                         animatable.getWheelAngle(partialTick, false),
                         animatable.getWheelAngle(partialTick, true), animatable.getRide(partialTick),
                         animatable.getStats().suspension().travel(),
-                        WheelGround.of(animatable), partialTick,
-                        link -> super.renderRecursively(poseStack, animatable, link, renderType, bufferSource,
+                        WheelGround.of(animatable), partialTick, thrown,
+                        each -> super.renderRecursively(poseStack, animatable, each, renderType, bufferSource,
                                 buffer, isReRender, partialTick, packedLight, packedOverlay, colour))) {
             return;
         }

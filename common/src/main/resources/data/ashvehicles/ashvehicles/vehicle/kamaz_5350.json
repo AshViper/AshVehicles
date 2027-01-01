@@ -625,6 +625,7 @@
     "lean": 5
   },
   "hull": {
+    "plate": {"front": 6, "rear": 4, "left": 5, "right": 5, "top": 2, "bottom": 2},
     "health": 140,
     "explosion_power": 5,
     "armour": 0,

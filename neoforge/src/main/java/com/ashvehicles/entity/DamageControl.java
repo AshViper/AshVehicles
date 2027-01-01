@@ -2,6 +2,7 @@ package com.ashvehicles.entity;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.weapon.ModuleHit;
 import com.ashvehicles.match.Deathmatch;
 import com.ashvehicles.particle.Effects;
 import com.ashvehicles.registry.ModParticles;
@@ -198,6 +199,13 @@ public final class DamageControl {
         }
 
         int work = this.machine.getDamageControlTicks();
+
+        // AI の乗員は動けなくなったら直す。
+        if (work <= 0 && this.machine.isBot() && !this.machine.isBurning()
+                && this.machine instanceof GroundVehicleEntity ground && ground.isStationary()
+                && ground.isBroken(ModuleHit.ENGINE | ModuleHit.TRACK | ModuleHit.GUN | ModuleHit.TURRET)) {
+            this.machine.setDamageControlTicks(this.machine.repairTicks());
+        }
 
         if (work <= 0) {
             return;

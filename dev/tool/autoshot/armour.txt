@@ -1,0 +1,110 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/gamemode creative
+# case 1
+/ride @s dismount
+/tp @s 0 -60 0 0 3
+/summon ashvehicles:m4_sherman 0 -60 4 {Tags:["s1"]}
+/summon ashvehicles:maus 0 -60 34 {Tags:["t1"],Heading:180f}
+wait 80
+/ride @s mount @e[tag=s1,limit=1]
+wait 20
+/tp @s 0 -60 4 0 3
+wait 60
+/data get entity @e[tag=t1,limit=1] Health
+key key.attack 4
+wait 25
+shot c1_0
+/data get entity @e[tag=t1,limit=1] Health
+/data get entity @e[tag=t1,limit=1] Broken
+wait 180
+key key.attack 4
+wait 25
+shot c1_1
+/data get entity @e[tag=t1,limit=1] Health
+/data get entity @e[tag=t1,limit=1] Broken
+wait 180
+# case 2
+/ride @s dismount
+/tp @s 60 -60 0 0 3
+/summon ashvehicles:m1a2 60 -60 4 {Tags:["s2"]}
+/summon ashvehicles:t_80bv 60 -60 34 {Tags:["t2"],Heading:90f}
+wait 80
+/ride @s mount @e[tag=s2,limit=1]
+wait 20
+/tp @s 60 -60 4 0 3
+wait 60
+/data get entity @e[tag=t2,limit=1] Health
+key key.attack 4
+wait 25
+shot c2_0
+/data get entity @e[tag=t2,limit=1] Health
+/data get entity @e[tag=t2,limit=1] Broken
+wait 180
+key key.attack 4
+wait 25
+shot c2_1
+/data get entity @e[tag=t2,limit=1] Health
+/data get entity @e[tag=t2,limit=1] Broken
+wait 180
+key key.attack 4
+wait 25
+shot c2_2
+/data get entity @e[tag=t2,limit=1] Health
+/data get entity @e[tag=t2,limit=1] Broken
+wait 180
+# case 3
+/ride @s dismount
+/tp @s 120 -60 0 0 3
+/summon ashvehicles:m1a2 120 -60 4 {Tags:["s3"]}
+/summon ashvehicles:t_80bv 120 -60 34 {Tags:["t3"],Heading:0f}
+wait 80
+/ride @s mount @e[tag=s3,limit=1]
+wait 20
+/tp @s 120 -60 4 0 3
+wait 60
+/data get entity @e[tag=t3,limit=1] Health
+key key.attack 4
+wait 25
+shot c3_0
+/data get entity @e[tag=t3,limit=1] Health
+/data get entity @e[tag=t3,limit=1] Broken
+wait 180
+key key.attack 4
+wait 25
+shot c3_1
+/data get entity @e[tag=t3,limit=1] Health
+/data get entity @e[tag=t3,limit=1] Broken
+wait 180
+key key.attack 4
+wait 25
+shot c3_2
+/data get entity @e[tag=t3,limit=1] Health
+/data get entity @e[tag=t3,limit=1] Broken
+wait 180
+# track broken: cannot drive, then repair
+/ride @s dismount
+/tp @s 180 -60 0 0 10
+/summon ashvehicles:m1a2 180 -60 6 {Tags:["b"]}
+wait 80
+/ride @s mount @e[tag=b,limit=1]
+wait 20
+/data merge entity @e[tag=b,limit=1] {Broken:2}
+/data get entity @e[tag=b,limit=1] Pos
+down key.ashvehicles.drive_forward
+wait 60
+up key.ashvehicles.drive_forward
+/data get entity @e[tag=b,limit=1] Pos
+shot broken
+key key.ashvehicles.damage_control
+wait 20
+shot repairing
+wait 440
+/data get entity @e[tag=b,limit=1] Broken
+down key.ashvehicles.drive_forward
+wait 60
+up key.ashvehicles.drive_forward
+/data get entity @e[tag=b,limit=1] Pos
+shot repaired

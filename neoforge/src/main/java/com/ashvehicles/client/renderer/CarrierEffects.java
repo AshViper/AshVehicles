@@ -3,6 +3,8 @@ package com.ashvehicles.client.renderer;
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.entity.AircraftEntity;
 import com.ashvehicles.entity.GroundVehicleEntity;
+import com.ashvehicles.vehicle.CarrierLayout;
+import com.ashvehicles.vehicle.CarrierLayout.Line;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -11,7 +13,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,24 +33,52 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 空母のカタパルトの蒸気と、制動ワイヤー。見ている側が機体の動きから読むだけで、通信はしない。
- *
- * <p>shortcut: 甲板の寸法は entity/CarrierDeck と同じ CVN-73 決め打ち。2隻目の空母が来たら定義へ移す。
+ * 空母のカタパルトの蒸気・シャトル・ブラスト・ディフレクターと、制動ワイヤー。見ている側が機体の動きと
+ * スロットルから読むだけで、通信はしない。
  */
 @EventBusSubscriber(modid = AshVehicles.MODID, value = Dist.CLIENT)
 public final class CarrierEffects {
-    private static final double DECK = 19.2;
-    private static final double CAT_X = 7.0;
-    private static final double[] WIRES = {-130.0, -112.0, -94.0, -76.0};
-    private static final double WIRE_HALF = 18.0;
+    private static final double DECK = CarrierLayout.DECK;
+    /** ディフレクターが起き切る／寝切るまでの tick。 */
+    private static final float JBD_TICKS = 30.0F;
+    /** 機体が出た後もディフレクターを立てておく tick。 */
+    private static final int JBD_LINGER = 40;
+    /** シャトルが発進位置へ戻る速さ（ブロック/tick）。 */
+    private static final double SHUTTLE_RETURN = 0.8;
     private static final int STEAM = 0xEEF2F4;
 
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
+    private static final Map<Integer, Deck> DECKS = new HashMap<>();
+
+    /** 1隻ぶんの可動部。添字はカタパルトの番号。 */
+    private static final class Deck {
+        final int[] busy = new int[CarrierLayout.CATAPULTS.length];
+        final float[] shield = new float[CarrierLayout.CATAPULTS.length];
+        final float[] shieldO = new float[CarrierLayout.CATAPULTS.length];
+        final double[] shuttle = new double[CarrierLayout.CATAPULTS.length];
+        final double[] shuttleO = new double[CarrierLayout.CATAPULTS.length];
+    }
+
+    /** ディフレクターの起き具合（0〜1）。 */
+    public static float shield(GroundVehicleEntity ship, int index, float partialTick) {
+        Deck deck = DECKS.get(ship.getId());
+
+        return deck == null ? 0.0F : Mth.lerp(partialTick, deck.shieldO[index], deck.shield[index]);
+    }
+
+    /** シャトルが発進位置から進んだ距離。 */
+    public static double shuttle(GroundVehicleEntity ship, int index, float partialTick) {
+        Deck deck = DECKS.get(ship.getId());
+
+        return deck == null ? 0.0 : Mth.lerp(partialTick, deck.shuttleO[index], deck.shuttle[index]);
+    }
 
     private static final class Track {
         double speed;
         /** 射出中。甲板の先へ抜けるか止まるまで蒸気を出し続ける。 */
         boolean launching;
+        /** 掴まっているカタパルト。-1 は無し。 */
+        int catapult = -1;
         /** 掛かっているワイヤー。-1 は無し。 */
         int wire = -1;
         int ship;
@@ -63,6 +92,7 @@ public final class CarrierEffects {
 
         if (level == null) {
             TRACKS.clear();
+            DECKS.clear();
             return;
         }
 
@@ -72,6 +102,19 @@ public final class CarrierEffects {
 
         List<GroundVehicleEntity> carriers = carriers(level);
         TRACKS.keySet().removeIf(id -> level.getEntity(id) == null);
+        DECKS.keySet().removeIf(id -> level.getEntity(id) == null);
+
+        for (GroundVehicleEntity ship : carriers) {
+            Deck deck = DECKS.computeIfAbsent(ship.getId(), id -> new Deck());
+
+            for (int i = 0; i < deck.busy.length; i++) {
+                deck.busy[i] = Math.max(deck.busy[i] - 1, 0);
+                deck.shieldO[i] = deck.shield[i];
+                deck.shield[i] = Mth.approach(deck.shield[i], deck.busy[i] > 0 ? 1.0F : 0.0F, 1.0F / JBD_TICKS);
+                deck.shuttleO[i] = deck.shuttle[i];
+                deck.shuttle[i] = Math.max(deck.shuttle[i] - SHUTTLE_RETURN, 0.0);
+            }
+        }
 
         for (Entity entity : level.entitiesForRendering()) {
             if (entity instanceof AircraftEntity aircraft && !aircraft.isRotorcraft()) {
@@ -84,21 +127,44 @@ public final class CarrierEffects {
 
     private static void follow(ClientLevel level, GroundVehicleEntity ship, AircraftEntity aircraft) {
         Vec3 bow = bow(ship);
-        Vec3 offset = aircraft.position().subtract(ship.position());
-        double x = offset.dot(port(bow));
-        double z = offset.dot(bow);
+        Vec3 at = ship.toDeck(aircraft.position());
+        double x = at.x;
+        double z = at.z;
 
-        if (Math.abs(x) > 40.0 || z < -170.0 || z > 175.0 || offset.y < DECK - 1.5 || offset.y > DECK + 2.5) {
+        if (Math.abs(x) > 42.0 || z < -170.0 || z > 175.0 || at.y < DECK - 1.5 || at.y > DECK + 2.5) {
             return;
         }
+
+        Vec3 nose = ship.toDeck(ship.position().add(aircraft.getNoseVector())).multiply(1.0, 0.0, 1.0).normalize();
 
         Track track = TRACKS.computeIfAbsent(aircraft.getId(), id -> new Track());
         double speed = (aircraft.getX() - aircraft.xo) * bow.x + (aircraft.getZ() - aircraft.zo) * bow.z;
         double gained = speed - track.speed;
         track.speed = speed;
 
-        // 射出: 艦首の線の上で、滑走より急に速くなった。
-        if (Math.abs(Math.abs(x) - CAT_X) < 4.0 && z > 40.0 && z < 165.0 && speed > 0.3 && gained > 0.035) {
+        Vec3 wheel = at.add(nose.scale(aircraft.getNoseWheel()));
+
+        // 前輪がシャトルに触れている機体は掴まっている（CarrierDeck と同じ条件）。射出の走り出しは触れた範囲を出ても保つ。
+        if (!track.launching) {
+            int touched = aircraft.isGearDown() && Math.abs(speed) < 0.6
+                    ? CarrierLayout.shuttleAt(wheel.x, wheel.z, nose.x, nose.z) : -1;
+
+            if (touched >= 0 || aircraft.getThrottle() < 0.5F || track.catapult >= 0
+                    && Math.abs(CarrierLayout.CATAPULTS[track.catapult].across(wheel.x, wheel.z)) > 3.0) {
+                track.catapult = touched;
+            }
+        }
+
+        Line line = track.catapult < 0 ? null : CarrierLayout.CATAPULTS[track.catapult];
+        double run = line == null ? 0.0 : line.along(wheel.x, wheel.z);
+
+        if (line != null && run > line.length()) {
+            line = null;
+            track.catapult = -1;
+        }
+
+        // 射出: カタパルトの上で、滑走より急に速くなった。
+        if (line != null && speed > 0.3 && gained > 0.035) {
             if (!track.launching) {
                 sound(level, aircraft.position(), SoundEvents.PISTON_EXTEND, 4.0F, 0.5F);
                 sound(level, aircraft.position(), SoundEvents.FIREWORK_ROCKET_LAUNCH, 6.0F, 0.5F);
@@ -107,22 +173,42 @@ public final class CarrierEffects {
             track.launching = true;
         }
 
-        track.launching &= z < 165.0 && speed > 0.3;
+        track.launching &= line != null && speed > 0.3;
+
+        if (line != null) {
+            Deck deck = DECKS.get(ship.getId());
+            deck.shuttle[track.catapult] = Math.max(run, 0.0);
+
+            if (aircraft.getThrottle() >= 0.5F) {
+                deck.busy[track.catapult] = JBD_LINGER;
+            }
+        }
 
         if (track.launching) {
-            steam(level.random, ship, bow, Math.copySign(CAT_X, x), z);
+            steam(level.random, ship, line, run);
         }
 
         // 制動: ワイヤーの区画で急に遅くなった。掛かるのは機体のすぐ後ろの1本。
-        if (track.wire < 0 && z > -140.0 && z < -50.0 && speed > 0.2 && gained < -0.035) {
-            track.wire = 0;
+        int behind = -1;
 
-            for (int i = 1; i < WIRES.length; i++) {
-                if (WIRES[i] < z) {
-                    track.wire = i;
+        if (track.wire < 0 && speed > 0.2 && gained < -0.035 && aircraft.getThrottle() < 0.5F) {
+            double hookX = x - nose.x * CarrierLayout.HOOK_BEHIND;
+            double hookZ = z - nose.z * CarrierLayout.HOOK_BEHIND;
+
+            for (int i = 0; i < CarrierLayout.WIRES.length; i++) {
+                Line wire = CarrierLayout.WIRES[i];
+                double past = wire.across(hookX, hookZ);
+
+                // 掛かった tick から減速が見えるまでに進む分だけ余裕を見る。離れた索は、車輪の制動と読む。
+                if (past > 0.0 && past < 12.0 + speed * 3.0 && wire.along(hookX, hookZ) > 0.0
+                        && wire.along(hookX, hookZ) < wire.length()) {
+                    behind = i;
                 }
             }
+        }
 
+        if (behind >= 0) {
+            track.wire = behind;
             track.ship = ship.getId();
             sound(level, aircraft.position(), SoundEvents.CHAIN_PLACE, 6.0F, 0.6F);
             sound(level, aircraft.position(), SoundEvents.TRIDENT_HIT_GROUND, 4.0F, 0.5F);
@@ -137,11 +223,13 @@ public final class CarrierEffects {
     }
 
     /** 線に沿って甲板から立つ蒸気。機体の後ろほど薄い。 */
-    private static void steam(RandomSource random, GroundVehicleEntity ship, Vec3 bow, double x, double z) {
+    private static void steam(RandomSource random, GroundVehicleEntity ship, Line line, double run) {
         for (int i = 0; i < 5; i++) {
             double back = random.nextDouble() * 25.0;
-            Vec3 at = ship.position().add(port(bow).scale(x + random.nextGaussian() * 1.5))
-                    .add(bow.scale(Math.max(z - back, 40.0))).add(0.0, DECK + 0.3, 0.0);
+            double along = Math.max(run - back, 0.0);
+            double off = random.nextGaussian() * 1.5;
+            Vec3 at = ship.fromDeck(new Vec3(line.x0() + line.dirX() * along + line.dirZ() * off, DECK + 0.3,
+                    line.z0() + line.dirZ() * along - line.dirX() * off));
             SmokeCloud.foam(at, new Vec3(random.nextGaussian() * 0.05, 0.05 + random.nextDouble() * 0.08,
                     random.nextGaussian() * 0.05), 1.3F + random.nextFloat() * 0.8F, 2.5F, 0.95F, -0.005F,
                     20 + random.nextInt(20), (float) (0.85 - back * 0.02), STEAM);
@@ -161,14 +249,13 @@ public final class CarrierEffects {
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 
         for (GroundVehicleEntity ship : carriers(minecraft.level)) {
-            Vec3 bow = bow(ship);
-            Vec3 port = port(bow);
             Vec3 origin = ship.getPosition(partialTick).add(0.0, DECK + 0.15, 0.0);
 
-            for (int i = 0; i < WIRES.length; i++) {
-                Vec3 middle = origin.add(bow.scale(WIRES[i]));
-                Vec3 left = middle.add(port.scale(WIRE_HALF));
-                Vec3 right = middle.add(port.scale(-WIRE_HALF));
+            for (int i = 0; i < CarrierLayout.WIRES.length; i++) {
+                Line wire = CarrierLayout.WIRES[i];
+                Vec3 left = origin.add(ship.deckVector(wire.x1(), wire.z1()));
+                Vec3 right = origin.add(ship.deckVector(wire.x0(), wire.z0()));
+                Vec3 middle = left.add(right).scale(0.5);
 
                 for (Map.Entry<Integer, Track> entry : TRACKS.entrySet()) {
                     Track track = entry.getValue();
@@ -176,7 +263,9 @@ public final class CarrierEffects {
 
                     if (track.wire == i && track.ship == ship.getId() && hooked != null) {
                         // フックは尾部の下。重心より少し後ろで引っ掛かって見える。
-                        middle = hooked.getPosition(partialTick).subtract(bow.scale(4.0)).add(0.0, 0.3, 0.0);
+                        middle = hooked.getPosition(partialTick)
+                                .subtract(hooked instanceof AircraftEntity aircraft ? aircraft.getNoseVector()
+                                        .scale(CarrierLayout.HOOK_BEHIND) : Vec3.ZERO).add(0.0, 0.3, 0.0);
                     }
                 }
 
@@ -217,8 +306,7 @@ public final class CarrierEffects {
         List<GroundVehicleEntity> found = new ArrayList<>(1);
 
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof GroundVehicleEntity ship && !ship.isWrecked()
-                    && BuiltInRegistries.ENTITY_TYPE.getKey(ship.getType()).getPath().equals("cvn73")) {
+            if (entity instanceof GroundVehicleEntity ship && !ship.isWrecked() && ship.isCarrier()) {
                 found.add(ship);
             }
         }
@@ -229,10 +317,6 @@ public final class CarrierEffects {
     private static Vec3 bow(Entity ship) {
         float yaw = ship.getYRot() * Mth.DEG_TO_RAD;
         return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
-    }
-
-    private static Vec3 port(Vec3 bow) {
-        return new Vec3(bow.z, 0.0, -bow.x);
     }
 
     private static void sound(ClientLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {

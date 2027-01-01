@@ -1,5 +1,8 @@
 package com.ashvehicles.client.model;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+
 import javax.annotation.Nullable;
 
 import org.joml.Matrix3f;
@@ -18,7 +21,10 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/** {@link BoneInstances} をいつ使うか。エンティティの段とゴーストパスの中だけで、Iris のシェーダーパック中は使わない。 */
+/**
+ * {@link BoneInstances} をいつ使うか。エンティティの段とゴーストパス、それと Iris の影の段
+ * （{@code ShadowPassMixin}）の中だけ。Iris のシェーダーパック中、ゴーストパス以外はパックのプログラムで描く。
+ */
 @EventBusSubscriber(modid = AshVehicles.MODID, value = Dist.CLIENT)
 public final class BoneGpu {
     private BoneGpu() {
@@ -28,17 +34,21 @@ public final class BoneGpu {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            begin();
+            BoneInstances.begin(GhostRenderDispatcher.shadersInUse());
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && BoneInstances.isRecording()) {
             BoneInstances.end(viewRotation());
             Minecraft.getInstance().renderBuffers().bufferSource().endLastBatch();
         }
     }
 
+    /** ゴーストパスの頭。シェーダーパックが絵を仕上げた後なので、いつもゲームのシェーダーと同じ描き方でよい。 */
     public static void begin() {
-        if (!GhostRenderDispatcher.shadersInUse()) {
-            BoneInstances.begin();
-        }
+        BoneInstances.begin();
+    }
+
+    /** シェーダーパックの影の地図に、エンティティを描き始める。 */
+    public static void beginShadows() {
+        BoneInstances.begin(true);
     }
 
     public static void end() {
@@ -57,11 +67,53 @@ public final class BoneGpu {
             return null;
         }
 
+        boolean packed = BoneInstances.isPacked();
+
         if (type == RenderType.entityTranslucentCull(texture)) {
-            return BoneInstances.faded(type);
+            return packed ? null : BoneInstances.faded(type);
         }
 
-        return type == RenderType.entityCutoutNoCull(texture) ? type : null;
+        if (type != RenderType.entityCutoutNoCull(texture)) {
+            return null;
+        }
+
+        if (packed) {
+            BoneInstances.identify(ShaderIds.ENTITY.get(), ShaderIds.BLOCK_ENTITY.get(), ShaderIds.ITEM.get());
+        }
+
+        return type;
+    }
+
+    /** Iris が今描いている物に付けている番号。パックの entity.properties はこれで物を見分ける。 */
+    private enum ShaderIds {
+        ENTITY("getCurrentRenderedEntity"),
+        BLOCK_ENTITY("getCurrentRenderedBlockEntity"),
+        ITEM("getCurrentRenderedItem");
+
+        @Nullable
+        private final MethodHandle getter;
+
+        ShaderIds(String name) {
+            MethodHandle found = null;
+
+            try {
+                Class<?> state = Class.forName("net.irisshaders.iris.uniforms.CapturedRenderingState");
+                found = MethodHandles.publicLookup().unreflect(state.getMethod(name))
+                        .bindTo(state.getField("INSTANCE").get(null));
+            } catch (ReflectiveOperationException absent) {
+                // 番号の無い Iris では 0 のまま。
+            }
+
+            this.getter = found;
+        }
+
+        private int get() {
+            try {
+                return this.getter == null ? 0 : (int) this.getter.invokeExact();
+            } catch (Throwable refused) {
+                return 0;
+            }
+        }
     }
 
     /** 1.21.1 の頂点はワールドの向きのまま来る。 */

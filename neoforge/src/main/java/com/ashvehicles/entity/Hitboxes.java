@@ -742,7 +742,7 @@ public final class Hitboxes {
             // 一度乗れば、離れても機体の上にいる限り運ばれ続ける。VehicleEntityBase.carries 参照。
             // 旋回では艦首尾の甲板が shift よりずっと大きく動くので、接触はこの者が運ばれる分だけ戻して問う。
             Vec3 at = rider.position();
-            Vec3 want = now.add(turned(at.subtract(from), turn));
+            Vec3 want = now.add(turned(at.subtract(from), turn)).add(0.0, machine.liftUnder(rider), 0.0);
 
             if (!machine.carries(rider, machine.holdsInside(rider) || resting(machine, rider, want.subtract(at)))) {
                 continue;

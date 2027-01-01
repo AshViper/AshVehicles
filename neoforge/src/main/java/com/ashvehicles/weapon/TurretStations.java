@@ -138,7 +138,7 @@ public final class TurretStations {
             }
         }
 
-        return this.vehicle.getAviator();
+        return this.station(index).onTurret() ? null : this.vehicle.getAviator();
     }
 
     /** その乗員が今持っている砲塔。持っていなければ空。 */
@@ -276,6 +276,8 @@ public final class TurretStations {
             this.shownYaw[index] = Mth.wrapDegrees(this.shownYaw[index]
                     + Mth.degreesDifference(this.shownYaw[index], this.yaw[index]) * CATCH_UP);
             this.shownPitch[index] += (this.pitch[index] - this.shownPitch[index]) * CATCH_UP;
+            // 装填は撃った時にしか送られないので、HUD が残りを読めるようこちらでも数える。
+            this.reload[index] = Math.max(this.reload[index] - 1, 0);
         }
     }
 
@@ -299,7 +301,8 @@ public final class TurretStations {
         look = look.normalize();
 
         // 車体座標系は x が右・z が車首方向なので、方位は x と z の間の角、仰角は上向き成分そのもの。
-        float wantYaw = station.clampYaw((float) Math.toDegrees(Math.atan2(look.x, look.z)));
+        float wantYaw = station.clampYaw(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(look.x, look.z))
+                - this.ridden(station, 1.0F)));
         // 運転手が三人称で覗いている間、画面中央は目線より下にある。主砲塔が同じ量だけ下げている
         // （{@code GroundVehicleEntity.tickTurret}）ので、運転手が持っている砲塔も同じ所を狙う。
         // 砲手席の乗員には倒し角が無い——あの視点は倒されていない。
@@ -355,7 +358,7 @@ public final class TurretStations {
      */
     public Vec3 direction(int index, float partialTick) {
         return Attitude.nose(new Quaternionf(this.vehicle.getAttitude(partialTick))
-                .rotateY(-this.yawOf(index, partialTick) * DEG_TO_RAD)
+                .rotateY(-(this.yawOf(index, partialTick) + this.ridden(this.station(index), partialTick)) * DEG_TO_RAD)
                 .rotateX(-this.pitchOf(index, partialTick) * DEG_TO_RAD));
     }
 
@@ -387,10 +390,17 @@ public final class TurretStations {
         double sin = Mth.sin(radians);
         double cos = Mth.cos(radians);
 
-        return ring.add(new Vec3(
+        Vec3 turned = ring.add(new Vec3(
                 local.x * cos + local.z * sin,
                 local.y,
                 -local.x * sin + local.z * cos));
+
+        return this.station(index).onTurret() ? this.vehicle.turretToHull(turned, partialTick) : turned;
+    }
+
+    /** その砲の台座自体が回っている角。主砲塔に載る砲の yaw は主砲塔から測る。 */
+    private float ridden(GroundVehicleDefinition.Station station, float partialTick) {
+        return station.onTurret() ? this.vehicle.getTurretYaw(partialTick) : 0.0F;
     }
 
     /**
@@ -429,6 +439,12 @@ public final class TurretStations {
     }
 
     /** その砲塔の弾倉の大きさ。兵装ファイルから。 */
+    public int reloadTicksOf(int index) {
+        this.ensureLayout();
+
+        return index >= 0 && index < this.guns.length ? this.guns[index].reloadTicks() : 1;
+    }
+
     public int capacityOf(int index) {
         this.ensureLayout();
 

@@ -173,6 +173,10 @@ public final class AircraftInputHandler {
         }
 
         aircraft.setInput(input);
+        if (toggleRamp) {
+            aircraft.releaseCatapult();
+        }
+
         // 速度も同送する。サーバーには見えないからだ。ここから操縦される機体はサーバー上でtickの合間に届く
         // パケットによって動かされるので、向こうからはまったく動いていないように見える。これが無いと、そこから
         // 発射される物は全て初速0で出て行っていた。AircraftEntity.getVelocity 参照。

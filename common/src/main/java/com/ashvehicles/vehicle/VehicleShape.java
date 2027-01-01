@@ -184,6 +184,8 @@ public record VehicleShape(List<Box> boxes) {
          * になる。
          */
         RAMP("ramp"),
+        /** 空母のエレベーター。{@code station} がその番号で、床ごと上下する。{@link CarrierLayout} 参照。 */
+        ELEVATOR("elevator"),
         /** 兵装倉の扉。左右で逆へ、前後軸回りに振れる。 */
         BAY_LEFT("bay_left"),
         BAY_RIGHT("bay_right"),

@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class EntitySounds {
     private static final List<LiveSounds<?>> FAMILIES =
             List.of(EngineSounds.SOUNDS, AfterburnerLoops.SOUNDS, GearSounds.SOUNDS, DiveSounds.SOUNDS, TurretSounds.SOUNDS,
-                    ProjectileSounds.SOUNDS);
+                    ProjectileSounds.SOUNDS, TrackSounds.SOUNDS);
 
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {

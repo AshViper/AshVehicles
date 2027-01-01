@@ -48,6 +48,21 @@ public final class Stance {
         return new Result((float) Math.toDegrees(low), (float) (mains / Math.sin(low)));
     }
 
+    /** いちばん前の車輪の接地点の機体座標での z（ブロック、前が正）。脚のボーンが1つも無ければ 0。 */
+    public static float frontWheel(BbModelFile model, float scale, String... gearBones) {
+        double front = Double.NEGATIVE_INFINITY;
+
+        for (String bone : gearBones) {
+            List<float[]> points = model.corners(bone);
+            double floor = points.stream().mapToDouble(p -> p[1]).min().orElse(0.0) + 0.05;
+
+            front = Math.max(front, points.stream().filter(p -> p[1] <= floor).mapToDouble(p -> -p[2] * scale)
+                    .average().orElse(Double.NEGATIVE_INFINITY));
+        }
+
+        return Double.isInfinite(front) ? 0.0F : (float) front;
+    }
+
     /** 尾輪の最下点が主輪の最下点より上にある量。 */
     private static double gap(List<float[]> tail, List<float[]> left, List<float[]> right, float scale, double pitch) {
         return lowest(tail, scale, pitch) - (lowest(left, scale, pitch) + lowest(right, scale, pitch)) / 2.0;

@@ -142,6 +142,7 @@ com/ashvehicles/client/ModKeyMappings.java
 com/ashvehicles/client/MotorLight.java
 com/ashvehicles/client/MountPoints.java
 com/ashvehicles/client/MouseAim.java
+com/ashvehicles/client/NationFlags.java
 com/ashvehicles/client/PilotLoad.java
 com/ashvehicles/client/PlanView.java
 com/ashvehicles/client/PodCamera.java
@@ -175,6 +176,7 @@ com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/ghost/geo/PlainVertices.java
 com/ashvehicles/client/item/GeneratedItemModels.java
 com/ashvehicles/client/model/BakedGeometry.java
+com/ashvehicles/client/model/BoneStream.java
 com/ashvehicles/client/model/TrackBelt.java
 com/ashvehicles/client/model/WheelGround.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
@@ -190,6 +192,7 @@ com/ashvehicles/client/renderer/AfterburnerPlume.java
 com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
+com/ashvehicles/client/renderer/HitMarks.java
 com/ashvehicles/client/renderer/Litter.java
 com/ashvehicles/client/renderer/NavLights.java
 com/ashvehicles/client/renderer/SmokeCloud.java
@@ -224,6 +227,8 @@ com/ashvehicles/client/sound/ProjectileSounds.java
 com/ashvehicles/client/sound/ReloadSounds.java
 com/ashvehicles/client/sound/SeekerSoundInstance.java
 com/ashvehicles/client/sound/SeekerSounds.java
+com/ashvehicles/client/sound/TrackSoundInstance.java
+com/ashvehicles/client/sound/TrackSounds.java
 com/ashvehicles/client/sound/TurretSoundInstance.java
 com/ashvehicles/client/sound/TurretSounds.java
 com/ashvehicles/client/sound/WarningSoundInstance.java
@@ -248,13 +253,13 @@ com/ashvehicles/data/Definitions.java
 com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
-com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/AircraftInput.java
 com/ashvehicles/entity/AircraftInterpolation.java
 com/ashvehicles/entity/AircraftProfile.java
 com/ashvehicles/entity/BlockCrusher.java
 com/ashvehicles/entity/BodyContact.java
 com/ashvehicles/entity/BulletEntity.java
+com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/ChunkStalls.java
 com/ashvehicles/entity/CorridorClaim.java
 com/ashvehicles/entity/CountermeasureEntity.java
@@ -333,6 +338,7 @@ com/ashvehicles/network/EjectPayload.java
 com/ashvehicles/network/GroundVehicleInputPayload.java
 com/ashvehicles/network/GunCrewPayload.java
 com/ashvehicles/network/GunTriggerPayload.java
+com/ashvehicles/network/HitMarkPayload.java
 com/ashvehicles/network/HitReportPayload.java
 com/ashvehicles/network/LiveryPayload.java
 com/ashvehicles/network/MatchStatePayload.java
@@ -366,6 +372,7 @@ com/ashvehicles/sensor/Sensors.java
 com/ashvehicles/sensor/Spotting.java
 com/ashvehicles/sensor/Threat.java
 com/ashvehicles/vehicle/Attitude.java
+com/ashvehicles/vehicle/CarrierLayout.java
 com/ashvehicles/vehicle/GroundVehicleDefinition.java
 com/ashvehicles/vehicle/Hitbox.java
 com/ashvehicles/vehicle/Ride.java
@@ -386,6 +393,7 @@ com/ashvehicles/weapon/GunStations.java
 com/ashvehicles/weapon/HoldFire.java
 com/ashvehicles/weapon/Impact.java
 com/ashvehicles/weapon/Magazine.java
+com/ashvehicles/weapon/ModuleHit.java
 com/ashvehicles/weapon/NapalmFires.java
 com/ashvehicles/weapon/NuclearBlast.java
 com/ashvehicles/weapon/Penetration.java

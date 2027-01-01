@@ -1,0 +1,74 @@
+# roof MG fire + HUD
+/difficulty peaceful
+/gamerule doMobSpawning false
+/time set noon
+/weather clear
+/gamemode survival
+/effect give @s resistance 600 4 true
+wait 20
+/clear @s
+/tp @s 0 -60 -7 0 10
+/summon ashvehicles:leopard_2a6 0 -60 0
+wait 40
+/item replace entity @s weapon.mainhand with ashvehicles:machine_gun_ball 64
+key key.use
+wait 10
+key key.use
+wait 10
+key key.use
+wait 10
+/summon villager 5 -60 5 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:leopard_2a6,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:leopard_2a6,limit=1]
+wait 20
+camera first
+hud on
+look 60 0
+wait 60
+shot leopard_2a6_hud
+hud off
+down key.attack
+wait 15
+orbit 0 -57 0 7 2 0 0 5
+shot leopard_2a6_fire
+orbit 0 -57 0 0.3 9 0 0 5
+shot leopard_2a6_firetop
+up key.attack
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/clear @s
+/tp @s 0 -60 -7 0 10
+/summon ashvehicles:m1a2 0 -60 0
+wait 40
+/item replace entity @s weapon.mainhand with ashvehicles:machine_gun_ball 64
+key key.use
+wait 10
+key key.use
+wait 10
+key key.use
+wait 10
+/summon villager 5 -60 5 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:m1a2,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:m1a2,limit=1]
+wait 20
+camera first
+hud on
+look 60 0
+wait 60
+shot m1a2_hud
+hud off
+down key.attack
+wait 15
+orbit 0 -57 0 7 2 0 0 5
+shot m1a2_fire
+orbit 0 -57 0 0.3 9 0 0 5
+shot m1a2_firetop
+up key.attack
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30

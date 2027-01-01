@@ -208,7 +208,7 @@ public final class Magazine {
     }
 
     /**
-     * その架台の一覧で、今の弾種の次にある物。最後まで来ていれば null。
+     * その架台の一覧で、今の弾種より後にある最初の積んでいる弾種。無ければ null。
      *
      * <p>null が「この架台の弾種は撃ち尽くした」の合図になり、切り替えはそこで次の架台へ移る。
      * {@link GroundVehicleEntity#cycleWeapon()} 参照。
@@ -224,11 +224,11 @@ public final class Magazine {
 
         int at = types.indexOf(now);
 
-        return at >= 0 && at + 1 < types.size() ? types.get(at + 1) : null;
+        return firstLoaded(vehicle, station, types, at + 1, 1);
     }
 
     /**
-     * その架台の一覧で、今の弾種の1つ前にある物。先頭まで来ていれば null。
+     * その架台の一覧で、今の弾種より前にある直近の積んでいる弾種。無ければ null。
      *
      * <p>{@link #next} の鏡。null が「この架台はこれ以上戻れない」の合図になり、切り替えは前の架台へ移る。
      * ホイールが逆へ回せるようになって初めて要る物で、キー1つで送っていた頃には行き先が無かった。
@@ -244,20 +244,22 @@ public final class Magazine {
 
         int at = types.indexOf(now);
 
-        return at > 0 ? types.get(at - 1) : null;
+        return firstLoaded(vehicle, station, types, at - 1, -1);
     }
 
-    /** その架台を一覧の先頭の弾種へ戻す。切り替えが架台へ入り直すたびに呼ぶ。 */
+    /** その架台を積んでいる先頭の弾種へ戻す（全部空なら一覧の先頭）。切り替えが架台へ入り直すたびに呼ぶ。 */
     public static void rewind(GroundVehicleEntity vehicle, Armament station) {
         List<ResourceLocation> types = types(vehicle, station);
 
         if (!types.isEmpty()) {
-            select(vehicle, station, types.get(0));
+            ResourceLocation first = firstLoaded(vehicle, station, types, 0, 1);
+
+            select(vehicle, station, first != null ? first : types.get(0));
         }
     }
 
     /**
-     * その架台を一覧の末尾の弾種へ送る。逆送りで架台へ入り直すたびに呼ぶ。
+     * その架台を積んでいる末尾の弾種へ送る（全部空なら一覧の末尾）。逆送りで架台へ入り直すたびに呼ぶ。
      *
      * <p>{@link #rewind} の鏡。前の架台へ戻ったとき先頭の弾種に着地すると、そこからもう1段戻す操作が
      * 同じ架台の中で行き場を失い、送りと戻しが対称でなくなる。
@@ -266,8 +268,23 @@ public final class Magazine {
         List<ResourceLocation> types = types(vehicle, station);
 
         if (!types.isEmpty()) {
-            select(vehicle, station, types.get(types.size() - 1));
+            ResourceLocation last = firstLoaded(vehicle, station, types, types.size() - 1, -1);
+
+            select(vehicle, station, last != null ? last : types.get(types.size() - 1));
         }
+    }
+
+    /** {@code from} から {@code step} の向きに見て、最初に1発以上ある弾種。切り替えは積んでいない弾種を飛ばす。 */
+    @Nullable
+    private static ResourceLocation firstLoaded(GroundVehicleEntity vehicle, Armament station,
+            List<ResourceLocation> types, int from, int step) {
+        for (int at = from; at >= 0 && at < types.size(); at += step) {
+            if (rounds(vehicle, station, types.get(at)) > 0) {
+                return types.get(at);
+            }
+        }
+
+        return null;
     }
 
     /**

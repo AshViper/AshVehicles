@@ -58,6 +58,7 @@ public final class ModNetwork {
                 MissileTrackPayload::handle);
         registrar.playToClient(HitReportPayload.TYPE, HitReportPayload.STREAM_CODEC,
                 HitReportPayload::handle);
+        registrar.playToClient(HitMarkPayload.TYPE, HitMarkPayload.STREAM_CODEC, HitMarkPayload::handle);
         registrar.playToClient(VehicleGonePayload.TYPE, VehicleGonePayload.STREAM_CODEC,
                 VehicleGonePayload::handle);
         // 爆風と衝突の一撃。物理を回している側だけが受け取って足す。

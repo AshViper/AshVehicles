@@ -112,6 +112,11 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
         int centreX = graphics.guiWidth() / 2;
         int centreY = graphics.guiHeight() / 2;
 
+        // 照準線は一番下に敷き、照準のマークと計器はその上に描く。
+        if (TurretSight.isShowing()) {
+            TurretSight.drawScope(graphics);
+        }
+
         drawAimPoint(graphics, centreX, centreY);
 
         // 独立砲塔の砲手は、車両の主砲ではなく自分の砲塔の照準を覗く。運転手はそうならない——1人で乗って
@@ -776,9 +781,17 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
             String label = turrets.station(index).label().toUpperCase(Locale.ROOT);
 
             panel.pair(label, AircraftHud.DIM,
-                    String.format("%d / %d", rounds, turrets.capacityOf(index))
-                            + (turrets.reloadOf(index) > 0 ? " …" : ""),
+                    String.format("%d / %d", rounds, turrets.capacityOf(index)),
                     rounds > 0 ? AircraftHud.GREEN : AircraftHud.WARNING);
+
+            // 主砲と同じ、次の射撃までの表示。
+            int reload = turrets.reloadOf(index);
+
+            if (rounds > 0 && reload > 0) {
+                panel.bar("LOAD", done(reload, turrets.reloadTicksOf(index)), seconds(reload), AircraftHud.WARNING);
+            } else if (rounds > 0) {
+                panel.line("LOADED");
+            }
         }
     }
 

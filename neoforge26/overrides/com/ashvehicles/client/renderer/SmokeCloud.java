@@ -556,7 +556,8 @@ public final class SmokeCloud {
             }
             default -> {
                 // 塊である間は濃さを保ち、薄く広がるにつれて手放す。
-                alpha = puff.opacity * puff.thin * (1.0F - lived * lived * lived)
+                // 煙の濃さ。neoforge 版の SMOKE_DENSITY と揃える。
+                alpha = puff.opacity * 0.6F * puff.thin * (1.0F - lived * lived * lived)
                         * Math.min((puff.age + partial) / 2.0F, 1.0F);
                 float heat = puff.hot == 0 || puff.cools <= 0.0F ? 0.0F
                         : 1.0F - Mth.clamp(lived / puff.cools, 0.0F, 1.0F);

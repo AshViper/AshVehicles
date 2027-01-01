@@ -1887,6 +1887,7 @@
     "lean": 5
   },
   "turret": {
+    "plate": {"front": 5, "rear": 5, "left": 5, "right": 5, "top": 2, "bottom": 2},
     "traverse_rate": 0.8,
     "elevation_rate": 0.8,
     "depression": 0,
@@ -1907,6 +1908,7 @@
     }
   },
   "hull": {
+    "plate": {"front": 6, "rear": 4, "left": 5, "right": 5, "top": 2, "bottom": 2},
     "health": 180,
     "explosion_power": 7,
     "armour": 0.3,

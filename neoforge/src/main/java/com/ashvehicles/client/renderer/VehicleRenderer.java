@@ -41,6 +41,11 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
      */
     public static final float CHARRED = 0.28F;
 
+    /** 配置ホログラムとして半透明の一色で描く機体と、その色。{@code PlacementHologram} が描く間だけ立てる。 */
+    public static VehicleEntityBase preview;
+    public static int previewColour;
+    private static final int PREVIEW_ALPHA = 110;
+
     protected VehicleRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
     }
@@ -55,6 +60,11 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
     @Override
     public Color getRenderColor(T animatable, float partialTick, int packedLight) {
         Color colour = super.getRenderColor(animatable, partialTick, packedLight);
+
+        if (animatable == preview) {
+            return Color.ofRGBA(previewColour >> 16 & 0xFF, previewColour >> 8 & 0xFF, previewColour & 0xFF,
+                    PREVIEW_ALPHA);
+        }
 
         // サーマル映像の中では、機械は熱い物として描かれる。
         //
@@ -149,6 +159,8 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
         BoneInstances.after(poseStack,
                 at -> VehicleShadow.render(animatable, partialTick, at, bufferSource, packedLight));
         super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        BoneInstances.after(poseStack,
+                at -> HitMarks.render(animatable, partialTick, at, bufferSource, packedLight));
     }
 
     /** {@link BoneGpu#batchable} の答え。 */
@@ -158,6 +170,10 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
     public RenderType getRenderType(T animatable, ResourceLocation texture, MultiBufferSource bufferSource,
             float partialTick) {
         RenderType type = super.getRenderType(animatable, texture, bufferSource, partialTick);
+
+        if (animatable == preview) {
+            type = RenderType.entityTranslucent(texture);
+        }
 
         this.gpuType = BoneGpu.batchable(type, texture, bufferSource);
 

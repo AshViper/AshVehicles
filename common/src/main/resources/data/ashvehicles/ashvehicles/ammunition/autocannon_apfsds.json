@@ -2,6 +2,7 @@
   "gun_class": "autocannon",
   "rounds_per_item": 30,
   "projectile": {
+    "penetration": 90,
     "damage": 22.0,
     "speed": 58.0,
     "gravity": 0.0245,

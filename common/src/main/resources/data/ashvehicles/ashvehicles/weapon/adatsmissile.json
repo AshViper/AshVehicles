@@ -10,6 +10,7 @@
     "salvo": 1
   },
   "projectile": {
+    "penetration": 900,
     "damage": 220.0,
     "speed": 3.0,
     "thrust": 1.0,

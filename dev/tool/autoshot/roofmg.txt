@@ -1,0 +1,162 @@
+# roof MG check: villager drives, player (seat 1) aims the gun 90 deg off the hull
+/difficulty peaceful
+/gamerule doMobSpawning false
+/time set noon
+/weather clear
+/gamemode creative
+hud off
+/tp @s 8 -60 -8
+wait 40
+/summon ashvehicles:leopard_2a6 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:leopard_2a6,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:leopard_2a6,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot leopard_2a6_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot leopard_2a6_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:m1a2 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:m1a2,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:m1a2,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot m1a2_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot m1a2_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:m4_sherman 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:m4_sherman,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:m4_sherman,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot m4_sherman_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot m4_sherman_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:merkava 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:merkava,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:merkava,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot merkava_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot merkava_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:of40 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:of40,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:of40,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot of40_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot of40_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:type10 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:type10,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:type10,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot type10_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot type10_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:type90 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:type90,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:type90,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot type90_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot type90_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:t_90m 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:t_90m,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:t_90m,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot t_90m_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot t_90m_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30
+/summon ashvehicles:kf41 0 -60 0
+wait 40
+/summon villager 3 -60 3 {NoAI:1b,Invulnerable:1b}
+/ride @e[type=villager,limit=1] mount @e[type=ashvehicles:kf41,limit=1]
+wait 5
+/ride @s mount @e[type=ashvehicles:kf41,limit=1]
+wait 20
+look 90 0
+wait 60
+orbit 0 -57.6 0 5.5 2 0 0 10
+shot kf41_side
+orbit 0 -57.6 0 0.3 7 0 0 10
+shot kf41_top
+/ride @s dismount
+wait 5
+/kill @e[type=!player]
+wait 30

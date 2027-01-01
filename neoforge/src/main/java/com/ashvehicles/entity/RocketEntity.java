@@ -1287,6 +1287,12 @@ public class RocketEntity extends VehicleProjectile implements GeoEntity {
             standing = !HitReportPayload.isDown(chasing);
             held = !Penetration.pierces(this.getRound(), plateFacing(chasing, where));
             dealt = this.warhead(chasing, where, guidance.proximity(), held);
+
+            if (!held && dealt > 0.0F
+                    && (chasing instanceof VehiclePart hull ? hull.getParent() : chasing)
+                            instanceof GroundVehicleEntity ground) {
+                ground.damageModules(null, where, this.getDeltaMovement(), this.damageSource(), dealt);
+            }
         }
 
         // 報告に載せる進行方向と撃った者は、自分が消える前に控える。

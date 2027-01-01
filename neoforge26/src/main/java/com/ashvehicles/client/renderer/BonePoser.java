@@ -9,6 +9,7 @@ import com.ashvehicles.client.model.WheelGround;
 import com.ashvehicles.vehicle.Ride;
 import com.ashvehicles.entity.AircraftEntity;
 import com.ashvehicles.entity.GroundVehicleEntity;
+import com.ashvehicles.vehicle.CarrierLayout;
 import com.ashvehicles.vehicle.GroundVehicleDefinition;
 import com.ashvehicles.vehicle.VehicleChassis;
 import com.google.gson.JsonElement;
@@ -241,6 +242,17 @@ public final class BonePoser {
                 poser.y(spinner, vehicle.getSpin(partialTick));
             } else {
                 poser.z(spinner, vehicle.getSpin(partialTick));
+            }
+        }
+
+        // shortcut: no deflectors, shuttles or wires here (CarrierEffects is not ported to 26.1)
+        if (vehicle.isCarrier()) {
+            for (int i = 0; i < CarrierLayout.ELEVATORS.length; i++) {
+                BbModelRenderer.Bone lift = poser.model.named().get("Elevator" + (i + 1));
+
+                if (lift != null) {
+                    poser.change(lift).move.y = -vehicle.getElevatorDrop(i, partialTick) * 16.0F;
+                }
             }
         }
     }

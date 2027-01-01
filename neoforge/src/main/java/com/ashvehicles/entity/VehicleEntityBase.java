@@ -11,6 +11,8 @@ import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.network.HitMarkPayload;
+import com.ashvehicles.weapon.Penetration;
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.ai.BotPilot;
 import com.ashvehicles.ai.log.BattleEvents;
@@ -1447,7 +1449,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
      * @param margin 命中を見つけた判定が箱を膨らませた量。面は同じ大きさの箱で求めないと、稜線付近で隣の
      *               面を指す（{@link Hitbox#normalAt} 参照）
      */
-    public float plateAt(VehiclePart part, Vec3 at, double margin) {
+    public float plateAt(VehiclePart part, Vec3 at, double margin, Vec3 travel) {
         List<VehicleShape.Box> shape = this.getShape().boxes();
         Hitbox box = part.hitbox();
 
@@ -1457,7 +1459,45 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
 
         Hitbox grown = box.grow(margin);
 
-        return shape.get(part.getBox()).plate().facing(grown.local(grown.normalAt(at)));
+        Vec3 normal = grown.normalAt(at);
+        float plate = this.plateOf(shape.get(part.getBox())).facing(grown.local(normal));
+
+        return Penetration.sloped(plate, travel.normalize().dot(normal));
+    }
+
+    /** 当たった場所を、この機体を見ている全員へ弾痕として送る。サーバーのみ。 */
+    void markHit(VehiclePart part, Vec3 at, float damage, boolean pierced) {
+        Hitbox box = part.hitbox();
+
+        if (this.level().isClientSide || part.isPylon() || box == null) {
+            return;
+        }
+
+        Vec3 local = box.local(at.subtract(box.centre()));
+        double[] value = {local.x, local.y, local.z};
+        int face = 0;
+
+        // 当たった点は膨らませた箱の上にあるので、一番はみ出している軸の面へ寄せる。
+        for (int axis = 1; axis < 3; axis++) {
+            if (Math.abs(value[axis]) - box.half(axis) > Math.abs(value[face]) - box.half(face)) {
+                face = axis;
+            }
+        }
+
+        for (int axis = 0; axis < 3; axis++) {
+            value[axis] = Mth.clamp(value[axis], -box.half(axis), box.half(axis));
+        }
+
+        value[face] = Math.copySign(box.half(face), value[face]);
+
+        PacketDistributor.sendToPlayersTrackingEntity(this, new HitMarkPayload(this.getId(), part.getBox(),
+                (float) value[0], (float) value[1], (float) value[2], face,
+                Mth.clamp(0.07F + damage / 1500.0F, 0.08F, 0.28F), pierced));
+    }
+
+    /** その箱の装甲。箱に書かれていなければ機体の側の値。 */
+    protected VehicleShape.Plate plateOf(VehicleShape.Box box) {
+        return box.plate();
     }
 
     /**
@@ -1482,7 +1522,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
 
             if (entry != null && entry.distanceToSqr(from) < nearest) {
                 nearest = entry.distanceToSqr(from);
-                plate = shape.get(part.getBox()).plate().facing(box.local(box.normalAt(entry)));
+                plate = this.plateOf(shape.get(part.getBox())).facing(box.local(box.normalAt(entry)));
             }
         }
 
@@ -2505,7 +2545,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         // 速すぎるから無害になる道理は無い。
         boolean runOver = !this.level().isClientSide;
         boolean carry = shift.lengthSqr() <= CARRY_LIMIT * CARRY_LIMIT
-                && (shift.lengthSqr() > 1.0E-12 || Math.abs(turn) > 1.0E-4F);
+                && (shift.lengthSqr() > 1.0E-12 || Math.abs(turn) > 1.0E-4F || this.isLifting());
 
         if (runOver) {
             Hitboxes.runOver(this, shift);
@@ -2514,6 +2554,16 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         if (carry) {
             Hitboxes.carryLater(this, before, shift, turn);
         }
+    }
+
+    /** 甲板の一部がこの tick に上下したか。空母のエレベーター。 */
+    boolean isLifting() {
+        return false;
+    }
+
+    /** {@code rider} の立つ床がこの tick に上がった量。 */
+    double liftUnder(Entity rider) {
+        return 0.0;
     }
 
     /** サーバー: この tick、{@code deck} に運ばれている。 */
@@ -2614,6 +2664,29 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
      * @param underside これ以下のブロックを床と見なす高さ。全部を数えるなら
      *                  {@link Hitboxes#UNDERSIDE_NONE}
      */
+    /** 形状のどれかの箱がプレイヤーに重なるか。観戦者は数えない。 */
+    public boolean coversPlayer() {
+        List<VehicleShape.Box> shape = this.getShape().boxes();
+
+        for (Player player : this.level().players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+
+            if (shape.isEmpty() && this.getBoundingBox().intersects(player.getBoundingBox())) {
+                return true;
+            }
+
+            for (VehicleShape.Box box : shape) {
+                if (this.hitbox(box).overlaps(player.getBoundingBox())) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /** 軸ごとの差し渡し（{@link #shapeReach}）から箱の対角まで伸ばす係数。√3。 */
     private static final double ROOM_SPHERE = 1.7320508075688772;
 

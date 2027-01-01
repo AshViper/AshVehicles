@@ -112,16 +112,23 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
      * その値、{@code tail_wheel: false} なら何もしない。
      */
     public AircraftDefinition standingOn(BbModelFile project) {
-        if (this.landingGear.groundStance() != 0.0F || !this.landingGear.tailWheel().orElse(true)) {
-            return this;
+        Map<String, String> bones = this.model.bones();
+        String nose = bones.getOrDefault("nose_gear", "");
+        String left = bones.getOrDefault("left_gear", "");
+        String right = bones.getOrDefault("right_gear", "");
+        Undercarriage gear = this.landingGear;
+
+        if (gear.noseWheel() == 0.0F) {
+            gear = gear.withNoseWheel(Stance.frontWheel(project, this.model.scale(), nose, left, right));
         }
 
-        Map<String, String> bones = this.model.bones();
-        Stance.Result stance = Stance.of(project, bones.getOrDefault("nose_gear", ""),
-                bones.getOrDefault("left_gear", ""), bones.getOrDefault("right_gear", ""), this.model.scale());
+        if (gear.groundStance() == 0.0F && gear.tailWheel().orElse(true)) {
+            Stance.Result stance = Stance.of(project, nose, left, right, this.model.scale());
+            gear = stance == null ? gear : gear.withStance(stance);
+        }
 
-        return stance == null ? this : new AircraftDefinition(this.hitbox, this.model, this.engine, this.wing,
-                this.handling, this.airframe, this.landingGear.withStance(stance), this.flaps,
+        return new AircraftDefinition(this.hitbox, this.model, this.engine, this.wing,
+                this.handling, this.airframe, gear, this.flaps,
                 this.camera, this.sound, this.radar, this.signature,
                 this.effects, this.countermeasures, this.type, this.vtol,
                 this.rotor, this.hardpoints, this.stations, this.sync);
@@ -173,7 +180,7 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
                     List.of(VehicleChassis.Seat.at(new Vec3(0.0, 0.5, 0.0))),
                     Optional.empty(), Optional.empty(), Optional.empty(), List.of()),
             new Undercarriage(40, 0.6F, 0.995F, 0.85F, 0.55F, 1.1F, 1.2F, 1.05F, true, Optional.empty(),
-                    0.0F, 0.0F, Optional.empty()),
+                    0.0F, 0.0F, Optional.empty(), 0.0F),
             new Surface(20, 0.5F, 0.4F),
             VehicleChassis.CameraMount.DEFAULT,
             VehicleChassis.Sound.DEFAULT,
@@ -1341,16 +1348,24 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
      * @param tailWheel 操向輪が後ろにあるか（尾輪式）。地上旋回の操向輪の向きと、主脚を軸に回るときの
      *                  主脚の前後（{@code AircraftEntity.gearPivot}）がこれで裏返る。省略すると
      *                  「機首上げで立つなら尾輪式」——機首上げの姿勢が尾輪式にしか無かった頃の読み方
+     * @param noseWheel いちばん前の車輪の、機体座標での z（ブロック）。カタパルトのシャトルが掴む所。0 なら模型から出す
      */
     public record Undercarriage(int cycleTicks, float dragPenalty, float rollingFriction, float brakeFriction,
             float lateralFriction, float steerRate, float steerFade, float climbHeight, boolean retractable,
-            Optional<Float> landingSpeed, float groundStance, float stancePivot, Optional<Boolean> tailWheel) {
+            Optional<Float> landingSpeed, float groundStance, float stancePivot, Optional<Boolean> tailWheel,
+            float noseWheel) {
 
         /** 模型から出した尾輪式の姿勢を入れた写し。 */
         Undercarriage withStance(Stance.Result stance) {
             return new Undercarriage(this.cycleTicks, this.dragPenalty, this.rollingFriction, this.brakeFriction,
                     this.lateralFriction, this.steerRate, this.steerFade, this.climbHeight, this.retractable,
-                    this.landingSpeed, stance.degrees(), stance.pivot(), this.tailWheel);
+                    this.landingSpeed, stance.degrees(), stance.pivot(), this.tailWheel, this.noseWheel);
+        }
+
+        Undercarriage withNoseWheel(float z) {
+            return new Undercarriage(this.cycleTicks, this.dragPenalty, this.rollingFriction, this.brakeFriction,
+                    this.lateralFriction, this.steerRate, this.steerFade, this.climbHeight, this.retractable,
+                    this.landingSpeed, this.groundStance, this.stancePivot, this.tailWheel, z);
         }
 
         /** 操向輪が主脚より後ろにあるか。{@code tail_wheel} を書かなければ機首上げで立つ機体がそう。 */
@@ -1395,7 +1410,8 @@ public record AircraftDefinition(VehicleChassis.Hitbox hitbox, VehicleChassis.Mo
                 Codec.FLOAT.optionalFieldOf("landing_speed").forGetter(Undercarriage::landingSpeed),
                 Codec.FLOAT.optionalFieldOf("ground_stance", 0.0F).forGetter(Undercarriage::groundStance),
                 Codec.FLOAT.optionalFieldOf("stance_pivot", 0.0F).forGetter(Undercarriage::stancePivot),
-                Codec.BOOL.optionalFieldOf("tail_wheel").forGetter(Undercarriage::tailWheel)
+                Codec.BOOL.optionalFieldOf("tail_wheel").forGetter(Undercarriage::tailWheel),
+                Codec.FLOAT.optionalFieldOf("nose_wheel", 0.0F).forGetter(Undercarriage::noseWheel)
         ).apply(instance, Undercarriage::new));
     }
 

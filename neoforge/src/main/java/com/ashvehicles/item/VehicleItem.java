@@ -52,6 +52,14 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
      */
     private static final double PLACING_MARGIN = 0.25;
 
+    /** 機体を置ける距離（ブロック）。 */
+    private static final double PLACING_RANGE = 24.0;
+
+    /** 地形に空きがあり、どのプレイヤーにも被らないか。 */
+    private static boolean fits(VehicleEntityBase vehicle) {
+        return vehicle.hasRoomHere(PLACING_MARGIN) && !vehicle.coversPlayer();
+    }
+
     private final Supplier<? extends EntityType<? extends T>> type;
 
     protected VehicleItem(Supplier<? extends EntityType<? extends T>> type, Properties properties) {
@@ -114,10 +122,9 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
         lines.add(Component.translatable("tooltip.ashvehicles.spec." + name, args).withStyle(ChatFormatting.GRAY));
     }
 
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+    /** クリックしたブロックから決まる、機体の原点が置かれる点。ホログラムと実際の設置が同じ答えを使う。 */
+    private Vec3 spotOn(Level level, BlockPos clicked, Direction face) {
+        BlockPos pos = clicked.relative(face);
         double y = pos.getY();
 
         // 浅瀬で（水越しに底を）クリックした艦は、その底の上ではなく上の水面に置く。開けた水面へ直接
@@ -127,7 +134,7 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
             double surface = waterSurfaceAt(level, pos);
 
             if (Double.isNaN(surface)) {
-                surface = waterSurfaceAt(level, context.getClickedPos());
+                surface = waterSurfaceAt(level, clicked);
             }
 
             if (!Double.isNaN(surface)) {
@@ -135,48 +142,76 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
             }
         }
 
+        return new Vec3(pos.getX() + 0.5, y, pos.getZ() + 0.5);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        Vec3 spot = this.spotOn(level, context.getClickedPos(), context.getClickedFace());
         Player player = context.getPlayer();
         float yaw = player == null ? 0.0F : player.getYRot();
 
-        return this.place(level, pos.getX() + 0.5, y, pos.getZ() + 0.5, yaw, player,
-                context.getItemInHand(), pos);
+        return this.place(level, spot.x, spot.y, spot.z, yaw, player, context.getItemInHand(),
+                context.getClickedPos().relative(context.getClickedFace()));
+    }
+
+    /** 今右クリックしたら機体が出る点。出る先が無ければ null。 */
+    @javax.annotation.Nullable
+    public Vec3 previewSpot(Player player) {
+        BlockHitResult hit = this.target(player);
+
+        return hit == null ? null : this.spotOn(player.level(), hit.getBlockPos(), hit.getDirection());
+    }
+
+    /** ホログラム用の、ワールドに入れない機体を置き場所へ向けて据える。空きがあるかも返す。 */
+    public boolean pose(VehicleEntityBase ghost, Vec3 spot, float yaw) {
+        @SuppressWarnings("unchecked")
+        T vehicle = (T) ghost;
+        vehicle.moveTo(spot.x, spot.y, spot.z, yaw, 0.0F);
+        this.point(vehicle, yaw);
+
+        return fits(vehicle);
+    }
+
+    /** ホログラム用の機体。ワールドには加えない。 */
+    @javax.annotation.Nullable
+    public VehicleEntityBase ghost(Level level) {
+        return this.type.get().create(level);
     }
 
     /**
-     * カーソル下に {@link #useOn} が掴めるブロックが無い、開けた水面へ艦を置く。判定はボートと同じ撃ち方
-     * （空気を貫き水面で止まる）なので、艦は海面に乗り、突き抜けない。
+     * 腕の届かないブロックを狙って右クリックした時の設置。{@value #PLACING_RANGE} ブロック先まで置ける。
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        BlockHitResult hit = this.target(player);
 
-        if (!this.floatsOnWater()) {
+        if (hit == null) {
             return InteractionResultHolder.pass(held);
         }
 
-        HitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
-
-        if (hit.getType() != HitResult.Type.BLOCK) {
-            return InteractionResultHolder.pass(held);
-        }
-
-        BlockPos hitPos = ((BlockHitResult) hit).getBlockPos();
-
-        // 進水させてよいのは水の上だけ。ここでブロックに当たったなら、それは水面越しに見えている乾いた
-        // ブロックであり、そこへ艦を置くのは意図と違う。それは useOn と地面の仕事。
-        if (!level.getFluidState(hitPos).is(FluidTags.WATER)) {
-            return InteractionResultHolder.pass(held);
-        }
-
-        Vec3 where = hit.getLocation();
-        InteractionResult result = this.place(level, where.x, where.y, where.z, player.getYRot(),
-                player, held, hitPos);
+        Vec3 spot = this.spotOn(level, hit.getBlockPos(), hit.getDirection());
+        InteractionResult result = this.place(level, spot.x, spot.y, spot.z, player.getYRot(), player, held,
+                hit.getBlockPos());
 
         if (result == InteractionResult.FAIL) {
             return InteractionResultHolder.fail(held);
         }
 
         return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
+    }
+
+    /** 設置先として狙っているブロック。艦は水面で止まる。届く範囲に無ければ null。 */
+    @javax.annotation.Nullable
+    private BlockHitResult target(Player player) {
+        Vec3 eye = player.getEyePosition();
+        BlockHitResult hit = player.level().clip(new ClipContext(eye,
+                eye.add(player.getViewVector(1.0F).scale(PLACING_RANGE)), ClipContext.Block.OUTLINE,
+                this.floatsOnWater() ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, player));
+
+        return hit.getType() == HitResult.Type.BLOCK ? hit : null;
     }
 
     /** 艦の甲板へ置く。甲板はブロックではないので、視線を艦の当たり箱に当てて場所を決める。 */
@@ -225,7 +260,7 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
         // 空いている必要があるのは中央ではなく形状全体。今や箱は世界に対して止まるので、翼端や履帯が
         // 斜面に埋まった状態で置けば永久に嵌まる。水は障害ではない。船体は水に「乗る」のではなく
         // 「浸かる」。
-        if (!vehicle.hasRoomHere(PLACING_MARGIN)) {
+        if (!fits(vehicle)) {
             return InteractionResult.FAIL;
         }
 

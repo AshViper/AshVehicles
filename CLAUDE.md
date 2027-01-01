@@ -22,12 +22,12 @@ Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（主要機能は移植
 | 場所 | 中身 |
 |---|---|
 | `{common,neoforge}/src/main/java/com/ashvehicles/` | `AshVehicles` / `AshVehiclesClient` / `Config` が入口 |
-| `client/` (189) | 描画・HUD・カメラ・音。`ghost` `model`（`model/obj` が OBJ を GeckoLib の模型に焼く。`obj-models-bake-into-the-geckolib-cache`） `renderer` `screen` `particle` `sound` `item` |
+| `client/` (195) | 描画・HUD・カメラ・音。`ghost` `model`（`model/obj` が OBJ を GeckoLib の模型に焼く。`obj-models-bake-into-the-geckolib-cache`） `renderer` `screen` `particle` `sound` `item` |
 | `entity/` (43) | `VehicleEntityBase` → `AircraftEntity` / `GroundVehicleEntity`、投射体、チャンク読み込み系 |
 | `weapon/` (20) `sensor/` (4) | 兵装定義とシーカー |
 | `match/` (9) `command/` (2) | チームデスマッチの帳簿と進行、AI の名簿と補充、`/tdm`（`/tdm ai` を含む） |
 | `ai/` (89) | 地上車両と航空機の戦闘 AI（航空機は `AirPilot` と `ai/air`、`aircraft-bots-strike-from-passes`）。車両に付く操縦役（`bots-are-a-pilot-object-on-the-vehicle`）を、観測・地図・拠点・判断・戦術・経路・射撃・操縦・記録・版の層に分けてある（`battle-ai-is-layered-with-a-discrete-action-policy`、仕様書 `85 戦闘AI`）。試合を重ねて覚える地図はワールドに保存する（`map-memory-is-counted-not-trained`） |
-| `mixin/` (29) | `ashvehicles.mixins.json`。チャンク送信・生成・描画順に手を入れている |
+| `mixin/` (31) | `ashvehicles.mixins.json`。チャンク送信・生成・描画順に手を入れている |
 | `network/` (21) `registry/` (8) `data/` (6) | パケット、登録、定義読み込みとコンテンツパック |
 | `tool/autoshot/` | 実機確認(mc-autoshot スキル)の台本。スキルが言う `tools/autoshot/` はこのプロジェクトではここ |
 | `tool/vehicle-editor.html` | 機体定義のブラウザエディタ。当たり判定箱・パイロン・座席と目・カメラ・MFD（`camera.displays`、模型から自動検出）・履帯（`model.track`、専用タブ。ゲームと同じ敷き方で描き、帯だけが見る車輪の位置と半径の直し `axles` も置く）を1画面で置き、一人称／三人称の透視プレビューを持つ（`vehicle-editor-drives-headless`） |
@@ -51,7 +51,7 @@ Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（主要機能は移植
 | `dev/tool/italy/` | フレッチャ・OF-40・アリエテ・チェンタウロ。`build.py` が jgsdf の書き出しを流用して持ち込みの模型から定義・レシピ・名前を書く。後に `boxes.js <id>:vehicle` と `tree/build.py` |
 | `dev/tool/wave4/` | ADATS・A7V・8.8cm Flak 36・BMP-1TS。`build.py` が jgsdf/tanks/heavy の書き出しで持ち込みの模型から定義・兵装3つ(57mm ノルデンフェルト・2A72・ADATS ミサイル)・レシピ・名前を書く(A7V は全砲が砲座、Flak は車外操作の砲架)。後に `boxes.js adats:vehicle a7v:vehicle flak_88:vehicle bmp_1ts:vehicle` と `tree/build.py` |
 | `dev/tool/ddg125/` | イージス艦 DDG-125。持ち込みの `F:/AIModel/BBModels/ddg125_usn.bbmodel`（実寸なので scale 1）と定義・レシピを `build.py` が書く（数値はズムウォルト流用）。後に `MIN_CUBE=12 node dev/tool/import/boxes.js ddg125:vehicle`（付けないと手すりまで箱になり 1800 個超） |
-| `dev/tool/cvn73/` | 空母 CVN-73。持ち込みの `F:/AIModel/BBModels/cvn73_usn.bbmodel`(実寸、scale 1)と定義・レシピ・名前を `build.py` が書く(DDG-125 を流用、CIWS 2基と M2 4挺、発射機1つ)。後に `MIN_CUBE=24 node dev/tool/import/boxes.js cvn73:vehicle` |
+| `dev/tool/cvn73/` | 空母 CVN-73。持ち込みの `F:/AIModel/BBModels/cvn73_usn.bbmodel`(実寸、scale 1)と定義・レシピ・名前を `build.py` が書く(DDG-125 を流用、CIWS 2基と M2 4挺、発射機1つ)。後に `MIN_CUBE=24 node dev/tool/import/boxes.js cvn73:vehicle`、最後に `dev/tool/cvn73/deck.py`(ブラスト・ディフレクターとシャトルのボーン、エレベーターの箱の mount。座標の検算は `--check`) |
 | `dev/tool/yamato/` | 戦艦大和。持ち込みの `F:/AIModel/BBModels/yamato_1945.bbmodel`(実寸、scale 1)から、砲身を砲塔ごとに束ねて対空砲身を水平にした写しと定義・兵装4つ・レシピ・名前を `build.py` が書く(CVN-73 を流用)。後に `MIN_CUBE=12 node dev/tool/import/boxes.js yamato:vehicle` と `dev/tool/tree/build.py` |
 | `dev/tool/missouri/` | 戦艦ミズーリ。持ち込みの `F:/AIModel/BBModels/missouri_1945.bbmodel`(実寸)から、主砲身を砲塔ごとに束ね、対空砲を水平にした写しと定義・兵装3つ(40mm は `bofors_40` を流用)・レシピ・名前を `build.py` が書く。後に `MIN_CUBE=12 node dev/tool/import/boxes.js missouri:vehicle` と `dev/tool/tree/build.py` |
 | `dev/tool/nelson/` | 戦艦ネルソン。持ち込みの `F:/AIModel/BBModels/nelson_1931.bbmodel`(実寸)から定義・兵装4つ・レシピ・名前を `build.py` が書く(ミズーリと同じ形)。後に `MIN_CUBE=12 node dev/tool/import/boxes.js nelson:vehicle`、`dev/tool/tree/build.py`、`dev/tool/reload/build.py --missing` |

@@ -1,4 +1,7 @@
 {
+  "turrets": [
+    {"name": "roof_mg", "seat": 1, "on_turret": true, "weapon": "ashvehicles:mg3", "ring": [0.16, 3.28, -0.66], "trunnion": [0.26, 3.38, -0.66], "barrel_length": 1.04, "elevation": 45, "depression": 8, "traverse_rate": 4.0, "elevation_rate": 3.0, "model": {"bone": "rws_gun"}, "ammunition": ["ashvehicles:machine_gun_ball", "ashvehicles:machine_gun_ap"]}
+  ],
   "hitbox": {
     "width": 3.6,
     "height": 3,
@@ -4595,6 +4598,7 @@
     "lean": 3.4
   },
   "turret": {
+    "plate": {"front": 100, "rear": 25, "left": 40, "right": 40, "top": 13, "bottom": 13},
     "traverse_rate": 3,
     "elevation_rate": 2.2,
     "depression": 10,
@@ -4634,6 +4638,7 @@
     ]
   },
   "hull": {
+    "plate": {"front": 100, "rear": 25, "left": 40, "right": 40, "top": 13, "bottom": 13},
     "cost": 300,
     "health": 380,
     "explosion_power": 4,

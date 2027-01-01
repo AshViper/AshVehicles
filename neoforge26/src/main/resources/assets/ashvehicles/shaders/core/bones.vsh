@@ -1,7 +1,7 @@
 #version 330
 
-// Minecraft's core/entity.vsh for many copies of one bone. Each copy's matrix (three rows) and light are 13 texels of
-// Instances; ModelOffset.x is the first copy of this draw.
+// Minecraft's core/entity.vsh for many copies of one bone. Each copy's matrix (three rows) and light are among its 17 texels
+// of Instances; ModelOffset.x is the first copy of this draw.
 
 #moj_import <minecraft:light.glsl>
 #moj_import <minecraft:fog.glsl>
@@ -37,11 +37,11 @@ vec4 rowAt(int texel) {
 }
 
 void main() {
-    int first = (int(ModelOffset.x + 0.5) + gl_InstanceID) * 13;
+    int first = (int(ModelOffset.x + 0.5) + gl_InstanceID) * 17;
     vec4 row0 = rowAt(first);
     vec4 row1 = rowAt(first + 4);
     vec4 row2 = rowAt(first + 8);
-    uvec4 lit = bytesAt(first + 12);
+    uvec4 lit = bytesAt(first + 13);
 
     vec4 local = vec4(Position, 1.0);
     vec3 at = vec3(dot(row0, local), dot(row1, local), dot(row2, local));

@@ -334,6 +334,37 @@ public final class GunSight {
     }
 
     /**
+     * 砲手照準の零点規正。画面中央の先に弾が落ちるには、砲腔線を視線より何度上へ向ければよいか。
+     *
+     * <p>照準の目は砲口より上にあり、弾はさらに落ちる。砲を視線と平行に据えると、砲のマークはその分だけ中央の
+     * 下に出る。距離は砲ではなく<em>視線</em>の先で測る——砲の着弾点で測ると、稜線で据えと距離が追い掛け合う。
+     * 基準距離より遠くは {@link #REFERENCE_RANGE} で打ち切る（ピッパーも空にはそこで出る）。
+     *
+     * <p>shortcut: 俯仰だけを合わせる。横にずれた砲口（同軸機銃）が近距離で目立つなら方位も同じ式で足す。
+     */
+    static float zeroElevation(GroundVehicleEntity vehicle, Vec3 eye, Vec3 view) {
+        // 曲射砲は落下が何十度にもなる別の撃ち方で、{@link GunReach} の担当。
+        Solution sight = GunReach.lobs(vehicle) ? null : solve(vehicle);
+
+        if (sight == null || sight.pipperRange() < 1.0) {
+            return 0.0F;
+        }
+
+        HitResult seen = vehicle.level().clip(new ClipContext(eye, eye.add(view.scale(REFERENCE_RANGE)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, vehicle));
+        double range = Math.max(1.0, seen.getLocation().distanceTo(eye));
+        double share = range / sight.pipperRange();
+        Vec3 bore = sight.bore().direction(1.0F);
+        Vec3 lands = sight.bore().muzzle(1.0F)
+                .add(bore.scale(range))
+                .add(sight.pipperDrop().scale(share * share))
+                .subtract(eye)
+                .normalize();
+
+        return (float) Math.toDegrees(Math.asin(bore.y) - Math.asin(lands.y));
+    }
+
+    /**
      * 独立砲塔向けの同じ処理。砲手が覗いているのは自分の砲塔の砲であって、車両の主砲ではない。
      *
      * <p>問いは車両の主砲とまったく同じで、答える相手が砲塔ごとに違うだけだ——銃口はその砲塔の耳軸と

@@ -339,6 +339,15 @@ public abstract class VehicleGeoModel<T extends Entity & GeoEntity> extends GeoM
         bone.setPosZ(rest(bone).getOffsetZ() + machineSignZ(bone) * units);
     }
 
+    /** ボーンを機体の軸（x 右、y 上、z 機首、ブロック）で動かす。根に付いた、模型が半回転していないボーン用。 */
+    protected static void slide(GeoModel<?> model, String bone, double x, double y, double z) {
+        pose(model, bone, found -> {
+            found.setPosX(rest(found).getOffsetX() - (float) x * BakedGeometry.UNITS);
+            found.setPosY(rest(found).getOffsetY() + (float) y * BakedGeometry.UNITS);
+            found.setPosZ(rest(found).getOffsetZ() - (float) z * BakedGeometry.UNITS);
+        });
+    }
+
     /**
      * {@link #slideAlongZ} と同様の処理を機体の鉛直方向に対して行い、名前ではなくボーンを渡す版。
      *

@@ -1,12 +1,16 @@
 package com.ashvehicles.entity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.match.Deathmatch;
+import com.ashvehicles.weapon.ModuleHit;
 import com.ashvehicles.data.Definitions;
+import com.ashvehicles.vehicle.CarrierLayout;
 import com.ashvehicles.vehicle.VehicleShape;
 import com.ashvehicles.vehicle.Attitude;
 import com.ashvehicles.item.WeaponItem;
@@ -657,9 +661,14 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     // 状態
     // ------------------------------------------------------------------
 
+    /** 壊れているモジュール（{@link ModuleHit} のビット）。 */
+    private static final EntityDataAccessor<Integer> DATA_BROKEN =
+            SynchedEntityData.defineId(GroundVehicleEntity.class, EntityDataSerializers.INT);
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(DATA_BROKEN, 0);
         builder.define(DATA_ATTITUDE, new Quaternionf());
         builder.define(DATA_SPEED, 0.0F);
         builder.define(DATA_TURRET_YAW, 0.0F);
@@ -678,6 +687,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         builder.define(DATA_DESIGNATED, -1);
         builder.define(DATA_STEER, 0.0F);
         builder.define(DATA_RAMP_OPEN, false);
+        builder.define(DATA_ELEVATORS, (byte) 0);
     }
 
     // 艦首の道板。開き角は model の ramp_travel（艦首側は負）。
@@ -686,9 +696,141 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     private float rampProgress;
     private float rampProgressO;
 
+    /** 空母では全エレベーター、エレベーターに載った車両ではその1基、道板のある艇では道板。 */
     public void toggleRamp() {
-        if (!this.level().isClientSide && this.getStats().model().hasRamp()) {
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (this.isCarrier()) {
+            boolean raise = this.entityData.get(DATA_ELEVATORS) != 0;
+
+            for (int i = 0; i < this.elevator.length; i++) {
+                if (this.isElevatorDown(i) == raise) {
+                    this.toggleElevator(i, this.getControllingPassenger());
+                }
+            }
+        } else if (this.getStats().model().hasRamp()) {
             this.entityData.set(DATA_RAMP_OPEN, !this.entityData.get(DATA_RAMP_OPEN));
+        } else {
+            CarrierDeck.toggleElevatorUnder(this);
+        }
+    }
+
+    // 空母のエレベーター。番号ごとの1ビットが「下ろせ」で、床の高さは両側が自分で寄せる。
+    private static final EntityDataAccessor<Byte> DATA_ELEVATORS =
+            SynchedEntityData.defineId(GroundVehicleEntity.class, EntityDataSerializers.BYTE);
+    private final float[] elevator = new float[CarrierLayout.ELEVATORS.length];
+    private final float[] elevatorO = new float[CarrierLayout.ELEVATORS.length];
+
+    public boolean isCarrier() {
+        return this.getVehicleId().getPath().equals(CarrierLayout.SHIP);
+    }
+
+    private boolean isElevatorDown(int index) {
+        return (this.entityData.get(DATA_ELEVATORS) & 1 << index) != 0;
+    }
+
+    /** 甲板の高さから下がっている量（ブロック）。 */
+    public float getElevatorDrop(int index, float partialTick) {
+        return Mth.lerp(partialTick, this.elevatorO[index], this.elevator[index]) * CarrierLayout.ELEVATOR_TRAVEL;
+    }
+
+    /** サーバー: 1基を動かす。機体が床から甲板側へはみ出していれば、甲板に引っ掛けて壊すので断る。 */
+    void toggleElevator(int index, @Nullable Entity by) {
+        for (VehicleEntityBase load : this.level().getEntitiesOfClass(VehicleEntityBase.class,
+                new AABB(this.position(), this.position()).inflate(180.0, 40.0, 180.0))) {
+            if (load != this && this.elevatorUnder(load) == index && this.overhangs(load, index)) {
+                if (by instanceof Player player) {
+                    player.displayClientMessage(Component.translatable("message.ashvehicles.elevator_overhang"), true);
+                }
+
+                return;
+            }
+        }
+
+        this.entityData.set(DATA_ELEVATORS, (byte) (this.entityData.get(DATA_ELEVATORS) ^ 1 << index));
+
+        CarrierLayout.Platform platform = CarrierLayout.ELEVATORS[index];
+        Vec3 at = this.fromDeck(new Vec3((platform.minX() + platform.maxX()) / 2.0,
+                CarrierLayout.DECK - this.getElevatorDrop(index, 1.0F), (platform.minZ() + platform.maxZ()) / 2.0));
+        this.level().playSound(null, at.x, at.y, at.z, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 3.0F, 0.5F);
+    }
+
+    /** {@code rider} が床の上にいるエレベーター。いなければ −1。 */
+    int elevatorUnder(Entity rider) {
+        if (!this.isCarrier() || this.isWrecked()) {
+            return -1;
+        }
+
+        Vec3 at = this.toDeck(rider.position());
+        int index = CarrierLayout.elevatorAt(at.x, at.z, 0.0);
+
+        if (index < 0) {
+            return -1;
+        }
+
+        double above = at.y - (CarrierLayout.DECK - this.getElevatorDrop(index, 0.0F));
+
+        return above > -1.0 && above < 3.0 ? index : -1;
+    }
+
+    private boolean overhangs(VehicleEntityBase load, int index) {
+        for (VehiclePart part : load.getParts()) {
+            Vec3 at = this.toDeck(part.position());
+
+            if (CarrierLayout.ELEVATORS[index].overhangs(at.x, at.z)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** ワールドの点を艦の座標（x 右舷、z 艦首）へ。 */
+    public Vec3 toDeck(Vec3 world) {
+        Vec3 offset = world.subtract(this.position());
+        float yaw = Attitude.heading(this.attitude) * DEG_TO_RAD;
+        double sin = Mth.sin(yaw);
+        double cos = Mth.cos(yaw);
+
+        return new Vec3(-offset.x * cos - offset.z * sin, offset.y, -offset.x * sin + offset.z * cos);
+    }
+
+    /** {@link #toDeck} の逆。 */
+    public Vec3 fromDeck(Vec3 deck) {
+        return this.position().add(this.deckVector(deck.x, deck.z)).add(0.0, deck.y, 0.0);
+    }
+
+    /** 艦の座標の水平な向きをワールドへ。 */
+    public Vec3 deckVector(double x, double z) {
+        float yaw = Attitude.heading(this.attitude) * DEG_TO_RAD;
+        double sin = Mth.sin(yaw);
+        double cos = Mth.cos(yaw);
+
+        return new Vec3(-x * cos - z * sin, 0.0, -x * sin + z * cos);
+    }
+
+    @Override
+    boolean isLifting() {
+        return !Arrays.equals(this.elevator, this.elevatorO);
+    }
+
+    @Override
+    double liftUnder(Entity rider) {
+        int index = this.isLifting() ? this.elevatorUnder(rider) : -1;
+
+        return index < 0 ? 0.0 : this.getElevatorDrop(index, 0.0F) - this.getElevatorDrop(index, 1.0F);
+    }
+
+    private void tickElevators() {
+        for (int i = 0; i < this.elevator.length; i++) {
+            float before = this.elevator[i];
+            float target = this.isElevatorDown(i) ? 1.0F : 0.0F;
+            // 現れた tick は途中を見せない。下りている床が上から降りてくると、床の上の者を潰す。
+            float step = this.tickCount <= 1 ? 1.0F : 1.0F / CarrierLayout.ELEVATOR_TICKS;
+            this.elevator[i] = Mth.approach(this.elevator[i], target, step);
+            this.elevatorO[i] = this.tickCount <= 1 ? this.elevator[i] : before;
         }
     }
 
@@ -1941,6 +2083,11 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
     }
 
     /** 砲上の一点を車体の座標系へ。姿勢は通さない。車体の上に物を描く側が使う。 */
+    /** 主砲塔に載っている点を、車体の座標で今の位置へ。 */
+    public Vec3 turretToHull(Vec3 offset, float partialTick) {
+        return this.getStats().turret().exists() ? this.onTurret(offset, partialTick) : offset;
+    }
+
     public Vec3 gunToHull(Vec3 offset, float partialTick) {
         return this.onTurret(this.onGun(offset, partialTick), partialTick);
     }
@@ -2156,6 +2303,10 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * 周りに回した位置、砲上の箱はまず俯仰量だけ耳軸周りに揺らし、その後は他の砲塔箱と同様に砲塔と共に回す。
      */
     private Vec3 mountOffset(VehicleShape.Box box) {
+        if (box.mount() == VehicleShape.Mount.ELEVATOR) {
+            return box.offset().subtract(0.0, this.getElevatorDrop(box.stationIndex(), 1.0F), 0.0);
+        }
+
         int station = this.stationOf(box);
 
         if (station >= 0) {
@@ -2183,7 +2334,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      */
     private void tickParts() {
         int stations = this.turrets.count();
-        float[] moving = new float[3 + stations * 2];
+        float[] moving = new float[3 + stations * 2 + this.elevator.length];
 
         moving[0] = this.turretYaw;
         moving[1] = this.gunPitch;
@@ -2193,6 +2344,8 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             moving[3 + i * 2] = this.turrets.yawOf(i, 1.0F);
             moving[4 + i * 2] = this.turrets.pitchOf(i, 1.0F);
         }
+
+        System.arraycopy(this.elevator, 0, moving, 3 + stations * 2, this.elevator.length);
 
         if (this.partsSettled(moving)) {
             this.carryStanders();
@@ -2244,6 +2397,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.rampProgressO = this.rampProgress;
         this.rampProgress = Mth.approach(this.rampProgress, this.entityData.get(DATA_RAMP_OPEN) ? 1.0F : 0.0F,
                 1.0F / Math.max(this.getStats().model().rampCycleTicks(), 1));
+        this.tickElevators();
         this.rideDeck();
 
         // 独立砲塔は描く側全部で寄せる。据えるのはサーバーだけ（下の分岐）で、運転しているクライアントも
@@ -2251,6 +2405,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         if (this.level().isClientSide) {
             this.turrets.clientTick();
             this.spawnDriveEffects();
+            this.smokeEngine();
 
             if (!this.isWrecked() && (this.isOperated() || this.isBotDriven())) {
                 this.spin = Mth.wrapDegrees(this.spin + SPIN_RATE);
@@ -2366,7 +2521,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
                 // あろうと砲にとっては同じ1つの引き金なので、ここで1つにまとめてから架台へ配る。
                 boolean trigger = this.input.fire() || this.crewTrigger;
 
-                this.gun.tick(trigger && selected == Armament.MAIN);
+                this.gun.tick(trigger && selected == Armament.MAIN && !this.isBroken(ModuleHit.GUN));
                 this.launcher.tick(trigger && selected == Armament.MISSILE, this.input.lock());
                 // 同軸機銃は2択のどちらでもない。独自のトリガーを持ち同じ砲架で据えられるので、既に目標へ
                 // 照準している砲手は主兵装を仕舞わずに掃射できる——同軸機銃の存在理由そのものだ。
@@ -2532,6 +2687,196 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * <p>順序が重要。操舵が方位を決め、駆動系がその方向の速度を決め、その後で初めて地面から車体姿勢を読む——
      * 車体の四隅の位置は、今どちらを向いていてどこまで進んだかで決まるからだ。
      */
+    public boolean isBroken(int module) {
+        return (this.entityData.get(DATA_BROKEN) & module) != 0;
+    }
+
+    /** 走れないほど壊れているか。 */
+    private boolean immobile() {
+        return this.isBroken(ModuleHit.ENGINE | ModuleHit.TRACK);
+    }
+
+    /**
+     * 貫通した打撃をモジュールに配る。サーバーのみ。船と車外操作の砲架には無い。
+     *
+     * @param part 当たった箱。近接信管なら null で、車体に当たった扱いになる
+     */
+    void damageModules(@Nullable VehiclePart part, Vec3 at, Vec3 travel, DamageSource source, float damage) {
+        if (this.level().isClientSide || this.isWrecked() || this.getStats().isShip() || this.isCrewed()
+                || Deathmatch.protects(this, source)) {
+            return;
+        }
+
+        List<VehicleShape.Box> boxes = this.getShape().boxes();
+        double front = 0.0;
+        double rear = 0.0;
+        double half = 0.0;
+        double top = 0.0;
+
+        for (VehicleShape.Box box : boxes) {
+            front = Math.max(front, box.offset().z + box.size().z / 2.0);
+            rear = Math.min(rear, box.offset().z - box.size().z / 2.0);
+            half = Math.max(half, Math.abs(box.offset().x) + box.size().x / 2.0);
+            top = Math.max(top, box.offset().y + box.size().y / 2.0);
+        }
+
+        Vector3f local = new Vector3f((float) (at.x - this.getX()), (float) (at.y - this.getY()),
+                (float) (at.z - this.getZ()));
+        Quaternionf toHull = new Quaternionf(this.getAttitude()).conjugate();
+        toHull.transform(local);
+
+        ModuleHit.Place place = ModuleHit.Place.HULL;
+
+        if (part != null && !part.isPylon() && part.getBox() < boxes.size()) {
+            VehicleShape.Mount mount = boxes.get(part.getBox()).mount();
+            place = mount == VehicleShape.Mount.GUN ? ModuleHit.Place.GUN
+                    : mount == VehicleShape.Mount.TURRET ? ModuleHit.Place.TURRET : ModuleHit.Place.HULL;
+        }
+
+        int hit = ModuleHit.pick(place, local.z / Math.max(local.z < 0.0F ? -rear : front, 0.1),
+                Math.abs(local.x) / Math.max(half, 0.1), local.y / Math.max(top, 0.1),
+                damage / (this.getMaxHealth() * 0.15F), this.random.nextDouble());
+
+        // 弾薬庫は乱数ではなく位置で決まる。重い弾は通れば必ず誘爆し、軽い弾はまれに。
+        double weight = damage / (this.getMaxHealth() * 0.15F);
+
+        if (place != ModuleHit.Place.GUN && this.crossesAmmo(local, toHull, travel, top)
+                && (weight >= 1.0 || this.random.nextDouble() < weight * 0.3)) {
+            this.tellCrew("message.ashvehicles.module.ammo");
+            this.setHealth(0.0F);
+            this.destroy(source);
+        } else if (hit != 0 && !this.isBroken(hit)) {
+            this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | hit | this.side(hit, at));
+            this.tellCrew(switch (hit) {
+                case ModuleHit.ENGINE -> "message.ashvehicles.module.engine";
+                case ModuleHit.TRACK -> "message.ashvehicles.module.track";
+                case ModuleHit.GUN -> "message.ashvehicles.module.gun";
+                default -> "message.ashvehicles.module.turret";
+            });
+        }
+    }
+
+    /**
+     * 装甲の外に出ている部品（履帯と主砲の砲身）に当たったか。サーバーのみ。
+     *
+     * @return {@link ModuleHit#TRACK}、{@link ModuleHit#GUN}、どちらでもなければ 0
+     */
+    int externalHit(VehiclePart part, Vec3 at) {
+        List<VehicleShape.Box> boxes = this.getShape().boxes();
+
+        if (this.getStats().isShip() || this.isCrewed() || part.isPylon() || part.getBox() >= boxes.size()) {
+            return 0;
+        }
+
+        VehicleShape.Box box = boxes.get(part.getBox());
+
+        if (box.mount() == VehicleShape.Mount.GUN) {
+            // 砲尾から砲身の 35% より先は防盾の外。独立砲塔の砲は数えない。
+            double length = this.getStats().armament().barrelLength();
+
+            return box.station().isEmpty() && at.distanceTo(this.getBreech(0, 1.0F)) > length * 0.35
+                    ? ModuleHit.GUN : 0;
+        }
+
+        if (box.mount() != VehicleShape.Mount.HULL) {
+            return 0;
+        }
+
+        double half = 0.0;
+
+        for (VehicleShape.Box each : boxes) {
+            if (each.mount() == VehicleShape.Mount.HULL) {
+                half = Math.max(half, Math.abs(each.offset().x) + each.size().x / 2.0);
+            }
+        }
+
+        Vector3f local = new Vector3f((float) (at.x - this.getX()), (float) (at.y - this.getY()),
+                (float) (at.z - this.getZ()));
+        new Quaternionf(this.getAttitude()).conjugate().transform(local);
+
+        return Math.abs(local.x) > half * 0.6 && local.y < this.getStats().suspension().wheelRadius() * 2.0F + 0.2F
+                ? ModuleHit.TRACK : 0;
+    }
+
+    /** 外部の部品を壊す。 */
+    void breakExternal(int module, Vec3 at, DamageSource source) {
+        if (!this.isWrecked() && !this.isBroken(module) && !Deathmatch.protects(this, source)) {
+            this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | module | this.side(module, at));
+            this.tellCrew(module == ModuleHit.TRACK
+                    ? "message.ashvehicles.module.track" : "message.ashvehicles.module.gun");
+        }
+    }
+
+    /** 当たった点から弾の向きへ {@link ModuleHit#REACH} 進むあいだに弾薬庫を通るか。 */
+    private boolean crossesAmmo(Vector3f from, Quaternionf toHull, Vec3 travel, double top) {
+        Vec3 ring = this.getStats().turret().ring();
+        double ringHeight = ring.y > 0.0 ? ring.y : top * 0.5;
+        Vector3f way = toHull.transform(travel.normalize().toVector3f());
+
+        for (double along = 0.0; along <= ModuleHit.REACH; along += 0.2) {
+            if (ModuleHit.ammo(from.x + way.x * along, from.y + way.y * along,
+                    from.z + way.z * along - ring.z, ringHeight)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** 切れた履帯が右側なら {@link ModuleHit#RIGHT}。車体の座標では右が負の x。 */
+    private int side(int module, Vec3 at) {
+        Vector3f local = new Vector3f((float) (at.x - this.getX()), (float) (at.y - this.getY()),
+                (float) (at.z - this.getZ()));
+        new Quaternionf(this.getAttitude()).conjugate().transform(local);
+
+        return module == ModuleHit.TRACK && local.x < 0.0F ? ModuleHit.RIGHT : 0;
+    }
+
+    /** エンジンが壊れている間、車尾から黒煙を上げる。クライアントのみ。 */
+    private void smokeEngine() {
+        if (!this.isBroken(ModuleHit.ENGINE) || this.isWrecked() || this.random.nextFloat() > 0.6F) {
+            return;
+        }
+
+        Vector3f rear = new Vector3f(0.0F, this.getBbHeight() * 0.6F, -this.getBbWidth() * 0.7F);
+        this.getAttitude(1.0F).transform(rear);
+
+        this.level().addParticle(ModParticles.BLAST_SMOKE.get().of(0x161412, 1.6F),
+                this.getX() + rear.x + this.random.nextGaussian() * 0.2, this.getY() + rear.y,
+                this.getZ() + rear.z + this.random.nextGaussian() * 0.2,
+                this.random.nextGaussian() * 0.01, 0.12, this.random.nextGaussian() * 0.01);
+    }
+
+    private void tellCrew(String key) {
+        for (Entity passenger : this.getPassengers()) {
+            if (passenger instanceof Player player) {
+                player.displayClientMessage(Component.translatable(key), true);
+            }
+        }
+    }
+
+    @Override
+    public boolean needsRepair() {
+        return super.needsRepair() || this.entityData.get(DATA_BROKEN) != 0;
+    }
+
+    @Override
+    protected void repaired() {
+        super.repaired();
+        this.entityData.set(DATA_BROKEN, 0);
+    }
+
+    @Override
+    protected VehicleShape.Plate plateOf(VehicleShape.Box box) {
+        if (!box.plate().equals(VehicleShape.Plate.NONE)) {
+            return box.plate();
+        }
+
+        return box.mount() == VehicleShape.Mount.TURRET || box.mount() == VehicleShape.Mount.GUN
+                ? this.getStats().turret().plate()
+                : this.getStats().hull().plate();
+    }
+
     private void driveTick() {
         GroundVehicleDefinition definition = this.getStats();
         this.airTicks = this.launched && !this.onGround() ? this.airTicks + 1 : 0;
@@ -2584,6 +2929,10 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      */
     private void steer(GroundVehicleDefinition.Powertrain powertrain) {
         this.turned = 0.0F;
+
+        if (this.immobile()) {
+            return;
+        }
 
         // 水から出た船は走れないのと同様に曲がれない。船体の下に舵もスクリューも噛む物が無い。
         if (this.getStats().isShip() && !this.afloat) {
@@ -2719,7 +3068,10 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         float target;
         float step;
 
-        if (this.isOutOfFuel()) {
+        if (this.immobile()) {
+            target = 0.0F;
+            step = powertrain.braking();
+        } else if (this.isOutOfFuel()) {
             // タンクが空。駆動系に渡す物が無いので、車両は転がり抵抗だけで惰行して止まる。操舵は残る
             // ——舵を効かせているのは車輪であってエンジンではない——ので、坂を下りながら向きは選べる。
             target = 0.0F;
@@ -4147,7 +4499,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * のと同じ理由で（{@code GunStations.aim}）、視線は乗員自身の角度から取らねばならない。
      */
     private void tickTurret(GroundVehicleDefinition.Turret turret) {
-        if (!turret.exists()) {
+        if (!turret.exists() || this.isBroken(ModuleHit.TURRET)) {
             return;
         }
 
@@ -5097,8 +5449,28 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
             return InteractionResult.PASS;
         }
 
+        // 弾を持ったクリックは装填の操作。入らなくても乗せず、理由の候補を言う。
+        if (held.getItem() instanceof AmmunitionItem || held.getItem() instanceof WeaponItem) {
+            player.displayClientMessage(
+                    Component.translatable("message.ashvehicles.cannot_load", held.getHoverName()), true);
+            return InteractionResult.CONSUME;
+        }
+
         if (!this.canAddPassenger(player)) {
             return InteractionResult.PASS;
+        }
+
+        // エレベーターの上か、格納庫側のその口に立つ者は、乗艦ではなく昇降を求めている。
+        if (this.isCarrier() && held.isEmpty()) {
+            Vec3 at = this.toDeck(player.position());
+            int index = CarrierLayout.elevatorAt(at.x, at.z, 3.0);
+
+            if (index >= 0 && at.y > CarrierLayout.DECK - CarrierLayout.ELEVATOR_TRAVEL - 1.0
+                    && at.y < CarrierLayout.DECK + 2.0) {
+                this.toggleElevator(index, player);
+
+                return InteractionResult.CONSUME;
+            }
         }
 
         // force 指定。ここでの意味は、ボートを降りた後にバニラが課す3秒待ちを適用しないというだけ。あの遅延は
@@ -5354,6 +5726,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.tipLift = tag.getDouble("TipLift");
         this.snapAttitude(storedHeading, tag.getFloat("HullPitch"), tag.getFloat("HullBank"));
         this.setHealth(tag.contains("Health") ? tag.getFloat("Health") : this.getMaxHealth());
+        this.entityData.set(DATA_BROKEN, tag.getInt("Broken"));
         this.setTurret(tag.getFloat("TurretYaw"), tag.getFloat("GunPitch"));
         this.turretYawO = this.turretYaw;
         this.gunPitchO = this.gunPitch;
@@ -5363,6 +5736,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.turrets.load(tag.getCompound("Turrets"));
         this.entityData.set(DATA_RAMP_OPEN, tag.getBoolean("RampOpen"));
         this.rampProgress = this.rampProgressO = tag.getBoolean("RampOpen") ? 1.0F : 0.0F;
+        this.entityData.set(DATA_ELEVATORS, tag.getByte("Elevators"));
         // 弾種の内訳は、上の3つが残弾カウンタを埋めた後で。弾種を持つ車両では内訳の方が正しく、
         // カウンタはそこから改めて書き直される。内訳を持たない古いセーブの分もここで振り分ける。
         Magazine.restore(this, tag);
@@ -5382,6 +5756,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         tag.putFloat("TipPitch", (float) this.tipPitch.angle());
         tag.putDouble("TipLift", this.tipLift);
         tag.putFloat("Health", this.getHealth());
+        tag.putInt("Broken", this.entityData.get(DATA_BROKEN));
         tag.putFloat("TurretYaw", this.turretYaw);
         tag.putFloat("GunPitch", this.gunPitch);
         this.gun.save(tag);
@@ -5389,6 +5764,7 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         this.launcher.save(tag);
         tag.put("Turrets", this.turrets.save());
         tag.putBoolean("RampOpen", this.entityData.get(DATA_RAMP_OPEN));
+        tag.putByte("Elevators", this.entityData.get(DATA_ELEVATORS));
         Magazine.save(this, tag);
         tag.putString("Armament", this.selected().name());
     }

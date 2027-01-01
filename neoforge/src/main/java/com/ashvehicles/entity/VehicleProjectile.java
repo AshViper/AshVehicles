@@ -1818,6 +1818,11 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
         return vehicle != null && this.firedFrom() == vehicle;
     }
 
+    /** 履帯と砲身を壊せる最小の貫徹力（mm）。 */
+    private static final float EXTERNAL_PENETRATION = 30.0F;
+    /** 履帯と砲身への命中が車体に渡すダメージの割合。 */
+    private static final float EXTERNAL_DAMAGE = 0.15F;
+
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         if (this.thrownOff(hit)) {
@@ -1838,16 +1843,38 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
         Entity struck = hit.getEntity();
         // そして入った面の板を抜けたか。抜けなければ半分。角度は跳弾の側で済んでいるので、ここで訊くのは
         // 厚さだけ。Penetration 参照。
-        boolean held = !Penetration.pierces(round, plateAt(struck, hit.getLocation()));
+        // 履帯と砲身は装甲の外。当たれば壊れ、車体の耐久はわずかしか減らない。小銃弾では壊れない。
+        GroundVehicleEntity ground = struck instanceof VehiclePart part
+                && part.getParent() instanceof GroundVehicleEntity machine ? machine : null;
+        int external = ground == null || round.penetration() < EXTERNAL_PENETRATION
+                ? 0 : ground.externalHit((VehiclePart) struck, hit.getLocation());
+        boolean held = external == 0
+                && !Penetration.pierces(round, plateAt(struck, hit.getLocation(), this.getDeltaMovement()));
         float damage = round.damage() * Ricochet.energy(this.deflections) * round.energyAfter(this.flown)
-                * (held ? Penetration.HELD : 1.0F);
+                * (held ? Penetration.HELD : 1.0F) * (external == 0 ? 1.0F : EXTERNAL_DAMAGE);
 
         // 撃破の判定は打撃を挟んで測る。燃えている残骸への追撃を全部「撃破」と呼ばないため。
         // HitReportPayload.isDown 参照。
         boolean standing = !HitReportPayload.isDown(struck);
 
-        struck.hurt(this.damageSource(), damage);
+        // 抜けなかった弾は何も渡さない（火災も点かない）。
+        if (!held) {
+            struck.hurt(this.damageSource(), damage);
+
+            if (external != 0) {
+                ground.breakExternal(external, hit.getLocation(), this.damageSource());
+            } else if (ground != null) {
+                ground.damageModules((VehiclePart) struck, hit.getLocation(), this.getDeltaMovement(),
+                        this.damageSource(), damage);
+            }
+        }
+
         this.struck(hit);
+
+        // 弾痕。抜けなかった弾も傷は残す。
+        if (struck instanceof VehiclePart part && part.getParent() instanceof VehicleEntityBase machine) {
+            machine.markHit(part, hit.getLocation(), round.damage(), !held);
+        }
 
         // 報告に載せる位置と進行方向は炸裂の前に控える。マークは弾が「入ってきた線」に対して描かれるし、
         // 炸裂は弾自身を消してしまうからだ。
@@ -1871,9 +1898,9 @@ public abstract class VehicleProjectile extends Projectile implements IEntityWit
      * <p>面は命中を見つけたのと同じ、膨らませた箱で求める。{@link #thrownOff} が法線をそう求めるのと同じ
      * 理由で、稜線の近くで隣の面を読まないため。
      */
-    private static float plateAt(Entity struck, Vec3 at) {
+    private static float plateAt(Entity struck, Vec3 at, Vec3 travel) {
         return struck instanceof VehiclePart part && part.getParent() instanceof VehicleEntityBase machine
-                ? machine.plateAt(part, at, PICK_INFLATION) : 0.0F;
+                ? machine.plateAt(part, at, PICK_INFLATION, travel) : 0.0F;
     }
 
     /**
