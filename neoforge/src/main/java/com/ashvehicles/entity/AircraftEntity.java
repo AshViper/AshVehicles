@@ -2101,6 +2101,13 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         this.thrustLevel = this.throttle;
     }
 
+    /** 甲板と一緒に回った姿勢はサーバーでは同期もする。飛行モデルが回っていない駐機中は他に書く者がいない。 */
+    @Override
+    public void turnWithDeck(float degrees) {
+        super.turnWithDeck(degrees);
+        this.setAttitude(this.attitude);
+    }
+
     /**
      * 機体を指向させる。Minecraft が把握している方位と仰角も追随させる。バニラはそれらを他へ送り、搭乗者の配置
      * にも使うからだ。
@@ -3500,6 +3507,9 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         this.verticalCollision = false;
     }
 
+    /** 甲板の縁にぶつかって、これより多く水平速度を失えば墜落（ブロック/tick）。タキシングは下回る。 */
+    private static final double LEDGE_WALL_SPEED = 0.5;
+
     /**
      * 機体を止めた衝突が生存可能だったかを判定する。基準になるのは {@link #move} 前の速度だ。move() は阻まれた軸
      * を0にするので、戻ってきた時点では測る物が残っていない。
@@ -3507,6 +3517,17 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
     private void detectCrash(Vec3 impactVelocity) {
         if (!this.horizontalCollision && !this.verticalCollision) {
             return;
+        }
+
+        // 甲板の縁（艦尾など）に車輪から速くぶつかれば、着地ではなく墜落。縁は進む先の箱の上面が足より高いことで分かる。
+        Vec3 along = new Vec3(impactVelocity.x, 0.0, impactVelocity.z);
+
+        if (this.horizontalCollision
+                && along.length() - this.getDeltaMovement().horizontalDistance() > LEDGE_WALL_SPEED) {
+            if (this.ledgeAhead(along, 0.5)) {
+                this.crashing = true;
+                return;
+            }
         }
 
         float limit = this.getCrashSpeed();
@@ -3550,7 +3571,7 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
             // 墜落速度が何と言おうと、接地を許される速度を下回らせない。ヘリは 50km/h で接地してよいので、
             // 進入中にスキッドがブロックの縁を引っ掛けたことが全損の原因になってはならない——実際そうなって
             // いた。墜落速度がその半分未満だったからだ。
-            if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
+if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
                 this.crashing = true;
 
                 return;
@@ -5904,6 +5925,13 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
      * からになる。ファイルがもう記述しなくなった箱は、空中に残さず機体内部へ畳み込む。
      */
     private void tickParts() {
+        if (this.partsSettled(this.stanceSink(1.0F), this.getRampAngle(1.0F), this.getBayProgress(1.0F),
+                this.getVtolProgress(1.0F), this.getWingSweep(1.0F))) {
+            this.carryStanders();
+
+            return;
+        }
+
         List<VehicleShape.Box> shape = this.getShape().boxes();
 
         List<AircraftDefinition.Hardpoint> hardpoints = this.getStats().hardpoints();
@@ -6349,6 +6377,13 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         return wing.drag() > 0.0F ? Math.sqrt(this.getStats().engine().maxThrust() / wing.drag()) : 1.0;
     }
 
+    /** 進む先に、足より高い機体の箱（甲板の縁）があるか。車輪だけが当たると当たり箱は何にも触れない。 */
+    private boolean ledgeAhead(Vec3 direction, double reach) {
+        Vec3 flat = new Vec3(direction.x, 0.0, direction.z).normalize();
+        Vec3 ahead = this.position().add(flat.scale(this.getBbWidth() / 2.0 + reach));
+        return Hitboxes.deckUnder(this, ahead.add(0.0, 2.0, 0.0), ahead.add(0.0, -1.0, 0.0)) > this.getY() + 0.1;
+    }
+
     /**
      * 操縦クライアントが検出した衝突を報告する。サーバーは機体が本当に何かに接している場合のみ受理するので、
      * 迷子のパケットが何も無い所に爆発を生み出すことはできない。
@@ -6377,7 +6412,8 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
 
         // 空中で他の機体に当たった報告も受ける。ブロックだけの検算はそれを必ず捨てていた。
         if (!WorldShape.noCollision(this.level(), this, plain) || !this.hasRoomHere(-margin)
-                || Hitboxes.touchedMachine(this, margin) != null) {
+                || Hitboxes.touchedMachine(this, margin) != null
+                || this.ledgeAhead(this.getNoseVector(), margin)) {
             this.crashing = true;
         }
     }
@@ -7496,11 +7532,21 @@ public class AircraftEntity extends VehicleEntityBase implements GeoEntity {
         double underside = this.isWrecked() ? Hitboxes.UNDERSIDE_NONE : this.scrapeLine();
         Hitbox[] boxes = new Hitbox[shape.size()];
         Vec3[] stops = new Vec3[shape.size()];
+        AABB whole = null;
 
         for (int i = 0; i < boxes.length; i++) {
             // 実際に寝ている姿の箱をブロックに対してスイープする。バンクした主翼は斜めの薄板を占めるが、その
             // 薄板を囲む直立の板で止めると、旋回でロールした機体は何も無い空気に急停止させられる。
             boxes[i] = this.hitbox(shape.get(i));
+            whole = whole == null ? boxes[i].reach() : whole.minmax(boxes[i].reach());
+        }
+
+        // 機体全体を囲む範囲に当たり得るブロックが無ければ、箱ごとに引き直しても無い。
+        if (Hitboxes.nothingAbove(this, whole.expandTowards(movement), underside)) {
+            return movement;
+        }
+
+        for (int i = 0; i < boxes.length; i++) {
             Vec3 stopped = Hitboxes.throughBlocks(this, boxes[i], movement, underside);
             stops[i] = stopped;
 

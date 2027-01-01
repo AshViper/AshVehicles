@@ -2,6 +2,7 @@ package com.ashvehicles.client.renderer;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.client.model.GroundVehicleModel;
 import com.ashvehicles.client.model.TrackBelt;
 import com.ashvehicles.client.model.WheelGround;
@@ -44,7 +45,7 @@ public class GroundVehicleRenderer extends VehicleRenderer<GroundVehicleEntity> 
             MultiBufferSource bufferSource, int packedLight) {
         super.render(vehicle, yaw, partialTick, poseStack, bufferSource, packedLight);
         this.drawAttachedMissiles(vehicle, partialTick, poseStack, bufferSource, packedLight);
-        NavLights.draw(vehicle, partialTick, poseStack, bufferSource);
+        BoneInstances.after(poseStack, at -> NavLights.draw(vehicle, partialTick, at, bufferSource));
     }
 
     /**

@@ -2,6 +2,8 @@ package com.ashvehicles.client.renderer;
 
 import com.ashvehicles.client.ThermalTargets;
 import com.ashvehicles.client.ghost.GhostRenderDispatcher;
+import com.ashvehicles.client.model.BoneGpu;
+import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.client.model.BoneMesh;
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,6 +11,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -142,15 +146,29 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
     @Override
     public void render(T animatable, float entityYaw, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight) {
-        VehicleShadow.render(animatable, partialTick, poseStack, bufferSource, packedLight);
+        BoneInstances.after(poseStack,
+                at -> VehicleShadow.render(animatable, partialTick, at, bufferSource, packedLight));
         super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    }
+
+    /** {@link BoneGpu#batchable} の答え。 */
+    private RenderType gpuType;
+
+    @Override
+    public RenderType getRenderType(T animatable, ResourceLocation texture, MultiBufferSource bufferSource,
+            float partialTick) {
+        RenderType type = super.getRenderType(animatable, texture, bufferSource, partialTick);
+
+        this.gpuType = BoneGpu.batchable(type, texture, bufferSource);
+
+        return type;
     }
 
     /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour) {
-        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour, this.gpuType)) {
             super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         }
     }

@@ -1,0 +1,36 @@
+{
+  "type": "ashvehicles:vehicle_crafting",
+  "group": "ashvehicles_vehicle",
+  "materials": [
+    {
+      "item": "ashvehicles:armor_plate",
+      "count": 48
+    },
+    {
+      "item": "ashvehicles:machine_parts",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:circuit_board",
+      "count": 5
+    },
+    {
+      "item": "ashvehicles:engine",
+      "count": 1
+    },
+    {
+      "item": "ashvehicles:avionics",
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ashvehicles:missouri"
+  },
+  "tree": {
+    "nation": "us",
+    "role": "ship",
+    "row": 11,
+    "rank": 1
+  }
+}

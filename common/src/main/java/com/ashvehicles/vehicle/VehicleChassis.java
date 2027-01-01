@@ -266,21 +266,36 @@ public final class VehicleChassis {
      *               リンクの内面が車輪に接する、本来あるべき位置になる
      * @param maxLinks 片側に描くリンク数の上限。ピッチがほぼ0になって1万個要求されるのを防ぐ保険であり、
      *                 調整用の数値ではない
+     * @param axles 帯だけが見る車軸のずらし。車輪のボーン名ごとに書く。描かれる車輪は動かない。模型の車輪の
+     *              中心が帯の通るべき位置と合わない車両で、帯の側を直すためのもの
      */
     public record Track(String link, List<String> wheels, float pitch, float spacing,
-            Optional<Float> outset, int maxLinks) {
+            Optional<Float> outset, int maxLinks, Map<String, Axle> axles) {
         public static final Codec<Track> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("link").forGetter(Track::link),
                 Codec.STRING.listOf().optionalFieldOf("wheels", List.of()).forGetter(Track::wheels),
                 Codec.FLOAT.optionalFieldOf("pitch", 0.0F).forGetter(Track::pitch),
                 Codec.FLOAT.optionalFieldOf("spacing", 1.0F).forGetter(Track::spacing),
                 Codec.FLOAT.optionalFieldOf("outset").forGetter(Track::outset),
-                Codec.INT.optionalFieldOf("max_links", 256).forGetter(Track::maxLinks)
+                Codec.INT.optionalFieldOf("max_links", 256).forGetter(Track::maxLinks),
+                Codec.unboundedMap(Codec.STRING, Axle.CODEC).optionalFieldOf("axles", Map.of())
+                        .forGetter(Track::axles)
         ).apply(instance, Track::new));
 
         /** 帯を張る対象のボーン。ここに書かれた物、無ければ転輪。 */
         public List<String> wheelsOr(List<String> roadWheels) {
             return this.wheels.isEmpty() ? roadWheels : this.wheels;
+        }
+
+        /** 帯が見る車輪の直し。模型のブロック単位（縮尺前）で、up が上、forward が車首側、radius は半径への増減。 */
+        public record Axle(float up, float forward, float radius) {
+            public static final Axle NONE = new Axle(0.0F, 0.0F, 0.0F);
+
+            public static final Codec<Axle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.FLOAT.optionalFieldOf("up", 0.0F).forGetter(Axle::up),
+                    Codec.FLOAT.optionalFieldOf("forward", 0.0F).forGetter(Axle::forward),
+                    Codec.FLOAT.optionalFieldOf("radius", 0.0F).forGetter(Axle::radius)
+            ).apply(instance, Axle::new));
         }
     }
 

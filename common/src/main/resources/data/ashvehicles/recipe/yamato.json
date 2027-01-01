@@ -1,9 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:false"
-    }
-  ],
   "type": "ashvehicles:vehicle_crafting",
   "group": "ashvehicles_vehicle",
   "materials": [
@@ -35,7 +30,7 @@
   "tree": {
     "nation": "jp",
     "role": "ship",
-    "row": 45,
+    "row": 54,
     "rank": 1
   }
 }

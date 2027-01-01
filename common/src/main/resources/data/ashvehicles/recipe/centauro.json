@@ -30,7 +30,7 @@
   "tree": {
     "nation": "eu",
     "role": "armor",
-    "row": 35,
+    "row": 43,
     "rank": 4,
     "requires": "ashvehicles:ariete"
   }

@@ -284,9 +284,9 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
      *                      hull on its suspension (Strv 103)
      */
     public record Turret(float traverseRate, float elevationRate, float depression, float elevation,
-            Vec3 ring, boolean hullElevation) {
+            Vec3 ring, boolean hullElevation, float traverse) {
         /** A vehicle with no turret at all: nothing traverses and nothing elevates. */
-        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO, false);
+        public static final Turret NONE = new Turret(0.0F, 0.0F, 0.0F, 0.0F, Vec3.ZERO, false, 180.0F);
 
         public static final Codec<Turret> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.FLOAT.optionalFieldOf("traverse_rate", 1.8F).forGetter(Turret::traverseRate),
@@ -294,12 +294,19 @@ public record GroundVehicleDefinition(VehicleChassis.Hitbox hitbox, VehicleChass
                 Codec.FLOAT.optionalFieldOf("depression", 9.0F).forGetter(Turret::depression),
                 Codec.FLOAT.optionalFieldOf("elevation", 20.0F).forGetter(Turret::elevation),
                 Vec3.CODEC.optionalFieldOf("ring", Vec3.ZERO).forGetter(Turret::ring),
-                Codec.BOOL.optionalFieldOf("hull_elevation", false).forGetter(Turret::hullElevation)
+                Codec.BOOL.optionalFieldOf("hull_elevation", false).forGetter(Turret::hullElevation),
+                // 左右の限界（車首からの度）。180 は全周。固定戦闘室の砲だけが書く。
+                Codec.FLOAT.optionalFieldOf("traverse", 180.0F).forGetter(Turret::traverse)
         ).apply(instance, Turret::new));
 
         /** Whether this vehicle has a turret worth turning. */
         public boolean exists() {
             return this.traverseRate > 0.0F || this.elevationRate > 0.0F;
+        }
+
+        /** 車体から見た方位を限界の内へ収める。 */
+        public float clampYaw(float degrees) {
+            return Mth.clamp(Mth.wrapDegrees(degrees), -this.traverse, this.traverse);
         }
     }
 

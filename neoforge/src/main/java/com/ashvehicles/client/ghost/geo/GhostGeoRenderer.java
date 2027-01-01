@@ -6,6 +6,7 @@ import com.ashvehicles.AshVehicles;
 import com.ashvehicles.client.ghost.EntityGhost;
 import com.ashvehicles.client.ghost.GhostRenderContext;
 import com.ashvehicles.client.ghost.GhostSnapshot;
+import com.ashvehicles.client.model.BoneGpu;
 import com.ashvehicles.client.model.BoneMesh;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -61,6 +62,8 @@ public final class GhostGeoRenderer extends GeoObjectRenderer<GhostAnimatable> {
         startClock(animatable);
         RenderType type = renderType(snapshot.texture(), context);
         MultiBufferSource buffers = context.buffers();
+
+        INSTANCE.gpuType = BoneGpu.batchable(type, snapshot.texture(), buffers);
 
         // 素通しの覆いを1枚挟む。GeckoLib の頂点書き込みを乗っ取る最適化 MOD の生バイト経路が、この
         // パスの外相（通常のエンティティフェーズの外）で走ってテクスチャ対応を壊すのを防ぐ。
@@ -167,11 +170,14 @@ public final class GhostGeoRenderer extends GeoObjectRenderer<GhostAnimatable> {
         poseStack.translate(-0.5F, -0.51F, -0.5F);
     }
 
+    /** 今描いているゴーストの {@link BoneGpu#batchable} の答え。 */
+    private RenderType gpuType;
+
     /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour) {
-        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour)) {
+        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour, this.gpuType)) {
             super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         }
     }

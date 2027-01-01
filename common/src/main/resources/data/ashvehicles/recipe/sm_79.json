@@ -26,7 +26,7 @@
   "tree": {
     "nation": "eu",
     "role": "bomber",
-    "row": 32,
+    "row": 40,
     "rank": 1,
     "requires": "ashvehicles:cr_42"
   }

@@ -137,6 +137,11 @@ public final class Hitboxes {
         }
     }
 
+    /** その世界にいる、この MOD の機体の全部。 */
+    static Set<VehicleEntityBase> machines(Level level) {
+        return in(level);
+    }
+
     private static Set<VehicleEntityBase> in(Level level) {
         return MACHINES.computeIfAbsent(level, ignored -> Collections.newSetFromMap(new WeakHashMap<>()));
     }
@@ -253,11 +258,12 @@ public final class Hitboxes {
             // 重なっている——数えれば、その輸送機は自分の積み荷に止められて離陸できない。
             if (machine == mover || machine == riding || machine.getRootVehicle() == mover
                     || machine == CARRYING.get()
-                    || machine.isRemoved() || bounds == null || !bounds.intersects(area)) {
+                    || machine.isRemoved() || bounds == null || !bounds.intersects(area)
+                    || onDeckOf(mover, machine)) {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(area)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || part.isPylon() || !box.reach().intersects(area)) {
@@ -273,6 +279,16 @@ public final class Hitboxes {
         }
 
         return found == null ? List.of() : found;
+    }
+
+    /**
+     * 艦の甲板に載っている機体か。数えると艦は自分の積み荷に止められて進めない。運搬の名簿は動いた tick に
+     * しか書かれないので、停泊中の艦にも答えられる足元の接触で問う。高さの条件は、横に並んだ艦を除くため。
+     */
+    private static boolean onDeckOf(Entity mover, VehicleEntityBase machine) {
+        return mover instanceof GroundVehicleEntity ship && ship.getStats().isShip()
+                && machine.getY() > ship.getY() + 1.0
+                && resting(ship, machine, Vec3.ZERO);
     }
 
     /**
@@ -537,7 +553,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(area)) {
                 Hitbox theirs = part.hitbox();
 
                 if (theirs == null || part.isPylon() || !theirs.reach().intersects(area)) {
@@ -724,25 +740,23 @@ public final class Hitboxes {
             // が跳ねていようが、その機体と一緒に動く場所だ。
             // 足が触れているかは、運ぶかどうかの<em>問い</em>ではなく、乗った状態を保つ<em>合図</em>だ。
             // 一度乗れば、離れても機体の上にいる限り運ばれ続ける。VehicleEntityBase.carries 参照。
-            if (!machine.carries(rider, machine.holdsInside(rider) || resting(machine, rider, shift))) {
+            // 旋回では艦首尾の甲板が shift よりずっと大きく動くので、接触はこの者が運ばれる分だけ戻して問う。
+            Vec3 at = rider.position();
+            Vec3 want = now.add(turned(at.subtract(from), turn));
+
+            if (!machine.carries(rider, machine.holdsInside(rider) || resting(machine, rider, want.subtract(at)))) {
                 continue;
             }
 
             rider.resetFallDistance();
 
-            if (rider instanceof VehicleEntityBase parked && !machine.level().isClientSide) {
-                parked.standOnDeck(machine);
-            }
-
             if (!owns(rider)) {
+                markOnDeck(rider, machine);
                 continue;
             }
 
             // 機体に対する相対位置を回し、機体の現在位置に対して置き直す。回転と平行移動の2手ではなく
             // 1回の移動にするので、進路上の障害物は2回ではなく1回だけ止める。
-            Vec3 at = rider.position();
-            Vec3 want = now.add(turned(at.subtract(from), turn));
-
             // 運んでいる間だけ、この機体を障害から外す。CARRYING 参照。
             CARRYING.set(machine);
 
@@ -757,8 +771,22 @@ public final class Hitboxes {
             }
 
             if (turn != 0.0F) {
-                bringRound(rider, turn);
+                // 機体の向きは yRot ではなく姿勢が持つので、yRot だけ回しても次の tick に戻る。
+                if (rider instanceof VehicleEntityBase parked) {
+                    parked.turnWithDeck(turn);
+                } else {
+                    bringRound(rider, turn);
+                }
             }
+
+            // 印は運んだ後の位置で付ける。前に付けると、見る側は艦の1歩ぶん後ろに置く。
+            markOnDeck(rider, machine);
+        }
+    }
+
+    private static void markOnDeck(Entity rider, VehicleEntityBase deck) {
+        if (rider instanceof VehicleEntityBase parked && !deck.level().isClientSide) {
+            parked.standOnDeck(deck);
         }
     }
 
@@ -823,7 +851,7 @@ public final class Hitboxes {
         AABB box = victim.getBoundingBox();
         AABB body = new AABB(box.minX, box.minY + RUN_OVER_BODY, box.minZ, box.maxX, box.maxY, box.maxZ);
 
-        for (VehiclePart part : machine.getParts()) {
+        for (VehiclePart part : machine.partsIn(body.inflate(1.0E-3))) {
             Hitbox hitbox = part.hitbox();
 
             if (hitbox != null && !part.isPylon() && hitbox.overlaps(body)) {
@@ -867,7 +895,7 @@ public final class Hitboxes {
                 return true;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(box.inflate(1.0E-3))) {
                 Hitbox hitbox = part.hitbox();
 
                 if (hitbox != null && !part.isPylon() && hitbox.overlaps(box)) {
@@ -955,7 +983,7 @@ public final class Hitboxes {
         // 直方体を1つ作る。
         AABB was = shift.lengthSqr() > 1.0E-12 ? feet.move(shift.x, shift.y, shift.z) : null;
 
-        for (VehiclePart part : machine.getParts()) {
+        for (VehiclePart part : machine.partsIn((was == null ? feet : feet.minmax(was)).inflate(1.0E-3))) {
             Hitbox hitbox = part.hitbox();
 
             if (hitbox == null || part.isPylon()) {
@@ -1060,7 +1088,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(along)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || !box.reach().intersects(along)) {
@@ -1167,7 +1195,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(along)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || part.isPylon() || box.reach().minY >= floor
@@ -1357,6 +1385,18 @@ public final class Hitboxes {
         // 地形より上でも、動く構造物（Sable の飛行船）は空にいる。WorldShape 参照。
         return !WorldShape.anyShip(level, new AABB(centre.subtract(radius, radius, radius),
                 centre.add(radius, radius, radius)));
+    }
+
+    /** {@code area} に、{@code underside} より高いブロックが1つも無いか。 */
+    static boolean nothingAbove(Entity machine, AABB area, double underside) {
+        if (area.maxY <= underside) {
+            return true;
+        }
+
+        AABB above = area.minY >= underside ? area
+                : new AABB(area.minX, underside, area.minZ, area.maxX, area.maxY, area.maxZ);
+
+        return above(blocksAround(machine, above), underside).isEmpty();
     }
 
     /** 世界のある範囲で判定する価値のある全ブロック面を、素の直方体として。 */

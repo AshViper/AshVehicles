@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.ashvehicles.entity.VehicleEntityBase;
+import com.ashvehicles.entity.VehiclePart;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -176,6 +177,28 @@ public abstract class VehicleItem<T extends VehicleEntityBase> extends Item {
         }
 
         return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
+    }
+
+    /** 艦の甲板へ置く。甲板はブロックではないので、視線を艦の当たり箱に当てて場所を決める。 */
+    public InteractionResult placeOnDeck(Player player, ItemStack held, VehicleEntityBase ship) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(player.entityInteractionRange() + 2.0));
+        Vec3 nearest = null;
+
+        for (VehiclePart part : ship.getParts()) {
+            Vec3 hit = part.hitbox() == null ? null : part.hitbox().clip(eye, end).orElse(null);
+
+            if (hit != null && (nearest == null || hit.distanceToSqr(eye) < nearest.distanceToSqr(eye))) {
+                nearest = hit;
+            }
+        }
+
+        if (nearest == null) {
+            return InteractionResult.PASS;
+        }
+
+        return this.place(player.level(), nearest.x, nearest.y + 0.05, nearest.z, player.getYRot(), player, held,
+                BlockPos.containing(nearest));
     }
 
     /**

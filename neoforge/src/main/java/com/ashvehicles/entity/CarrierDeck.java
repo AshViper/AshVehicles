@@ -23,14 +23,19 @@ final class CarrierDeck {
     private static final double CAT_START_END = 100.0;
     private static final double CAT_END = 160.0;
     private static final double CAT_ACCELERATION = 0.07;
+    /** 射出の到達速度（ブロック/tick）。2.5 = 180 km/h。 */
+    private static final double CAT_SPEED = 2.5;
+    /** 全開で掴まえてから放すまで。アフターバーナーを焚けば待たない。 */
+    private static final int CAT_DELAY = 20;
     private static final double WIRE_FROM = -140.0;
     private static final double WIRE_TO = -50.0;
     private static final double WIRE_DECELERATION = 0.06;
 
-    private enum Mode { NONE, CATAPULT, WIRE }
+    private enum Mode { NONE, HOLD, CATAPULT, WIRE }
 
     private Mode mode = Mode.NONE;
     private double speed;
+    private int held;
 
     /** この tick の速度。カタパルトも索も掛かっていなければ {@code motion} のまま。 */
     Vec3 apply(AircraftEntity aircraft, Vec3 motion) {
@@ -58,10 +63,10 @@ final class CarrierDeck {
         float throttle = aircraft.getThrottle();
 
         if (this.mode == Mode.NONE) {
-            if (throttle >= 0.95F && motion.horizontalDistance() < 1.2 && aligned > 0.96
+            if (throttle >= 0.5F && motion.horizontalDistance() < 0.6 && aligned > 0.96
                     && Math.abs(Math.abs(x) - CAT_X) < CAT_HALF_WIDTH && z > CAT_FROM && z < CAT_START_END) {
-                this.mode = Mode.CATAPULT;
-                this.speed = Math.max(along, 0.0);
+                this.mode = Mode.HOLD;
+                this.held = 0;
             } else if (throttle < 0.5F && along > 0.3 && aligned > 0.85
                     && Math.abs(x) < 30.0 && z > WIRE_FROM && z < WIRE_TO) {
                 this.mode = Mode.WIRE;
@@ -70,14 +75,30 @@ final class CarrierDeck {
         }
 
         switch (this.mode) {
+            case HOLD -> {
+                if (throttle < 0.5F) {
+                    this.mode = Mode.NONE;
+                    return motion;
+                }
+
+                this.held = throttle >= 0.99F ? this.held + 1 : 0;
+
+                if (aircraft.isAfterburning() || this.held >= CAT_DELAY) {
+                    this.mode = Mode.CATAPULT;
+                    this.speed = 0.0;
+                }
+
+                return new Vec3(0.0, motion.y, 0.0);
+            }
             case CATAPULT -> {
                 if (z > CAT_END || throttle < 0.5F) {
                     this.mode = Mode.NONE;
                     return motion;
                 }
 
-                double target = aircraft.getLandingSpeed() * 1.2;
-                this.speed = Math.min(this.speed + CAT_ACCELERATION, target);
+                // 自力がもう速ければ、それを削らない。
+                double target = Math.max(aircraft.getLandingSpeed() * 1.2, CAT_SPEED);
+                this.speed = Math.max(Math.min(this.speed + CAT_ACCELERATION, target), along);
                 return new Vec3(bow.x * this.speed, motion.y, bow.z * this.speed);
             }
             case WIRE -> {

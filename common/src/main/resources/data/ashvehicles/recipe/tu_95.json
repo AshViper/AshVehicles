@@ -30,7 +30,7 @@
   "tree": {
     "nation": "ru",
     "role": "bomber",
-    "row": 14,
+    "row": 18,
     "rank": 2,
     "requires": "ashvehicles:yak_9"
   }

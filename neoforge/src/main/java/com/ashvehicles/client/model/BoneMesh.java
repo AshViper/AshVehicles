@@ -3,6 +3,8 @@ package com.ashvehicles.client.model;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -13,6 +15,7 @@ import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -47,6 +50,7 @@ public final class BoneMesh {
     private final boolean smooth;
     /** 面ごとに、厚さ 0 の軸のビット（x=1, y=2, z=4）。 */
     private final byte[] flat;
+    private final BoneInstances.Mesh instanced;
 
     private BoneMesh(GeoBone bone) {
         int quads = bone.getCubes().stream().mapToInt(cube -> present(cube.quads())).sum();
@@ -84,6 +88,8 @@ public final class BoneMesh {
                 }
             }
         }
+
+        this.instanced = new BoneInstances.Mesh(this.vertices, this.normals, this.smooth, this.flat);
     }
 
     private static void put(Vector3f from, float[] into, int at) {
@@ -148,9 +154,20 @@ public final class BoneMesh {
     /**
      * ボーン自身の面を描いて true。GeckoLib の描き方（とそれを乗っ取る gbf）に任せるべきなら何もせず false。
      * 各レンダラーの {@code renderCubesOfBone} から呼ぶ。
+     *
+     * @param gpu {@link BoneGpu#batchable} の答え。null でなければ {@link BoneInstances} に溜めて後でまとめて描く
      */
     public static boolean draw(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
-            int packedOverlay, int colour) {
+            int packedOverlay, int colour, @Nullable RenderType gpu) {
+        if (gpu != null) {
+            if (!bone.isHidden() && !bone.getCubes().isEmpty()) {
+                BoneInstances.add(MESHES.computeIfAbsent(bone, BoneMesh::new).instanced, gpu, poseStack.last().pose(),
+                        packedLight, packedOverlay, colour);
+            }
+
+            return true;
+        }
+
         if (GBF && !(bone instanceof MeshBone) && !(buffer instanceof PlainVertices)) {
             return false;
         }

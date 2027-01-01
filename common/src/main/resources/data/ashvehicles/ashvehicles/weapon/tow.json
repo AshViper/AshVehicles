@@ -1,4 +1,5 @@
 {
+  "nation": "us",
   "type": "missile",
   "pylon": false,
   "ammo": 7,

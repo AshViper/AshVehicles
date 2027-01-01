@@ -1,6 +1,9 @@
 package com.ashvehicles.client;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 
 import javax.annotation.Nullable;
@@ -14,6 +17,7 @@ import com.ashvehicles.weapon.Magazine;
 import com.ashvehicles.weapon.TurretStations;
 import com.ashvehicles.weapon.WeaponDefinition;
 
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -633,6 +637,11 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
 
         panel.pair("SPD", AircraftHud.DIM, kmh + " km/h" + (speed < -0.001F ? " R" : ""), AircraftHud.GREEN);
 
+        // 船は押しっぱなしではなくレバーなので、今どの段かを出す。出すのは動かしている本人にだけ。
+        if (vehicle.getStats().isShip() && vehicle.getControllingPassenger() == Minecraft.getInstance().player) {
+            panel.pair("ENG", AircraftHud.DIM, I18n.get(GroundVehicleInputHandler.telegraphKey()), AircraftHud.GREEN);
+        }
+
         // 燃料。地上車両は書かなくても既定で積んでいる（{@code VehicleChassis.Fuel.GROUND}——容量1000、
         // 全開でおよそ40分）ので、燃料計が無いことは「燃料が無い」ことではなかった。運転手には減っている
         // ものが見えないまま、いつか止まる車両に見えていたはずだ。
@@ -720,6 +729,8 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
         return panel;
     }
 
+    private static final int STATION_ROWS = 8;
+
     /**
      * 自分が回している独立砲塔を1行ずつ。残弾と、装填中かどうか。
      *
@@ -740,6 +751,25 @@ public final class GroundVehicleHud implements LayeredDraw.Layer {
         }
 
         panel.divider();
+
+        // 艦の数十基は1基1行では画面から溢れるので、兵装ごとの合計にまとめる。
+        if (mine.size() > STATION_ROWS) {
+            Map<Optional<ResourceLocation>, int[]> totals = new LinkedHashMap<>();
+
+            for (int index : mine) {
+                int[] sum = totals.computeIfAbsent(turrets.station(index).weapon(), key -> new int[2]);
+                sum[0] += turrets.roundsOf(index);
+                sum[1] += turrets.capacityOf(index);
+            }
+
+            totals.forEach((weapon, sum) -> panel.pair(
+                    weapon.map(id -> Component.translatable("item." + id.getNamespace() + "." + id.getPath()).getString())
+                            .orElse("TURRET"),
+                    AircraftHud.DIM, String.format("%d / %d", sum[0], sum[1]),
+                    sum[0] > 0 ? AircraftHud.GREEN : AircraftHud.WARNING));
+
+            return;
+        }
 
         for (int index : mine) {
             int rounds = turrets.roundsOf(index);

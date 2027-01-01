@@ -1919,7 +1919,15 @@
       "WHELL21"
     ],
     "track": {
-      "link": "track_link"
+      "link": "track_link",
+      "axles": {
+        "WHELL1": {
+          "radius": -0.196
+        },
+        "WHELL5": {
+          "radius": -0.196
+        }
+      }
     }
   },
   "powertrain": {

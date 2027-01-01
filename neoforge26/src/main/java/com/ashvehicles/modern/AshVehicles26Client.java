@@ -18,6 +18,7 @@ import com.ashvehicles.client.renderer.CountermeasureRenderer;
 import com.ashvehicles.client.renderer.DesignationRenderer;
 import com.ashvehicles.client.renderer.EjectedSeatRenderer;
 import com.ashvehicles.client.renderer.BbModelRenderer;
+import com.ashvehicles.client.renderer.BoneBatches;
 import com.ashvehicles.client.renderer.BonePoser;
 import com.ashvehicles.client.renderer.BulletRenderer;
 import com.ashvehicles.client.screen.VehicleWorkbenchScreen;
@@ -38,6 +39,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -60,6 +62,7 @@ final class AshVehicles26Client {
         modBus.addListener(AshVehicles26Client::keys);
         modBus.addListener(AshVehicles26Client::screens);
         modBus.addListener(GeneratedItemModels::addTo);
+        modBus.addListener((RegisterRenderPipelinesEvent event) -> event.registerPipeline(BoneBatches.PIPELINE));
         modBus.addListener((RegisterPictureInPictureRenderersEvent event) ->
                 event.register(BbModelPip.State.class, BbModelPip::new));
         modBus.addListener((RegisterSpecialModelRendererEvent event) -> event.register(

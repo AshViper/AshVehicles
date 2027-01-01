@@ -34,7 +34,7 @@
   "tree": {
     "nation": "cn",
     "role": "fighter",
-    "row": 48,
+    "row": 57,
     "rank": 5,
     "requires": "ashvehicles:j_20"
   }

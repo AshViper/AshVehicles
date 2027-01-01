@@ -19,7 +19,8 @@ import org.joml.Quaternionf;
  * 運転している車両に適用するので、他人の戦車を狙うことはできない。
  */
 public record GroundVehicleInputPayload(GroundVehicleInput input, Quaternionf attitude, float speed,
-        float turretYaw, float gunPitch, int cycleWeapon, float sightTilt) implements CustomPacketPayload {
+        float turretYaw, float gunPitch, int cycleWeapon, float sightTilt,
+        boolean toggleRamp) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<GroundVehicleInputPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AshVehicles.MODID, "vehicle_input"));
@@ -36,10 +37,11 @@ public record GroundVehicleInputPayload(GroundVehicleInput input, Quaternionf at
                 buf.writeFloat(payload.gunPitch());
                 buf.writeByte(payload.cycleWeapon());
                 buf.writeFloat(payload.sightTilt());
+                buf.writeBoolean(payload.toggleRamp());
             },
             buf -> new GroundVehicleInputPayload(GroundVehicleInput.read(buf),
                     new Quaternionf(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()),
-                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte(), buf.readFloat()));
+                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte(), buf.readFloat(), buf.readBoolean()));
 
     @Override
     public CustomPacketPayload.Type<GroundVehicleInputPayload> type() {
@@ -65,6 +67,10 @@ public record GroundVehicleInputPayload(GroundVehicleInput input, Quaternionf at
 
             if (payload.cycleWeapon() != 0) {
                 vehicle.cycleWeapon(payload.cycleWeapon());
+            }
+
+            if (payload.toggleRamp()) {
+                vehicle.toggleRamp();
             }
         });
     }

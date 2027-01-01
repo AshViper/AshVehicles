@@ -47,7 +47,8 @@ public final class ModernOnly implements IMixinConfigPlugin {
         }
 
         // A dedicated server has no camera to mix into.
-        return client() ? List.of("EntityTrackingMixin", "CameraMixin26") : List.of("EntityTrackingMixin");
+        return client() ? List.of("EntityTrackingMixin", "PartSearchMixin26", "PartRemovalMixin26", "CameraMixin26")
+                : List.of("EntityTrackingMixin", "PartSearchMixin26");
     }
 
     @Override

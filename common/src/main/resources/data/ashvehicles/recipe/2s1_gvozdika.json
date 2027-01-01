@@ -30,7 +30,7 @@
   "tree": {
     "nation": "ru",
     "role": "artillery",
-    "row": 18,
+    "row": 25,
     "rank": 3,
     "requires": "ashvehicles:bm_21"
   }

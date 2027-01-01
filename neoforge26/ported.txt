@@ -271,6 +271,8 @@ com/ashvehicles/entity/Hitboxes.java
 com/ashvehicles/entity/HoldChests.java
 com/ashvehicles/entity/LateWorld.java
 com/ashvehicles/entity/PartHost.java
+com/ashvehicles/entity/PartSearch.java
+com/ashvehicles/entity/PartTree.java
 com/ashvehicles/entity/PlayerChunkAnchor.java
 com/ashvehicles/entity/RemoteLink.java
 com/ashvehicles/entity/RocketEntity.java

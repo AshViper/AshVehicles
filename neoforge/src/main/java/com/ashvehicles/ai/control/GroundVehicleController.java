@@ -33,7 +33,9 @@ public final class GroundVehicleController implements VehicleController {
         Vec3 aim = this.vehicle.getBotAim();
 
         // 車体固定の砲は車体を向けないと当たらない。止まっている（向き直りの微速を含む）間は舵を狙いへ回す。
-        if (aim != null && this.vehicle.getStats().turret().hullElevation() && Math.abs(drive.throttle()) <= AIMING_THROTTLE) {
+        var turret = this.vehicle.getStats().turret();
+
+        if (aim != null && (turret.hullElevation() || turret.traverse() < 180.0F) && Math.abs(drive.throttle()) <= AIMING_THROTTLE) {
             Vec3 to = aim.subtract(this.vehicle.position());
             float error = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - this.vehicle.getYRot());
             steer = Mth.clamp(error / FULL_STEER, -1.0F, 1.0F);

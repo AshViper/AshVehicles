@@ -94,27 +94,29 @@ public final class CreativeTabHeadings {
     private static final int FLAG_HEIGHT = 8;
 
     /** 12x8 の国旗。{@link NationFlags} の 8x8 は右上の三角だけを見せる図柄なので、ここでは使えない。 */
-    private static final Map<String, String[]> FLAGS = Map.of(
-            "us", new String[] {"bwbwbrrrrrrr", "wbwbwwwwwwww", "bwbwbrrrrrrr", "wbwbwwwwwwww",
-                    "rrrrrrrrrrrr", "wwwwwwwwwwww", "rrrrrrrrrrrr", "wwwwwwwwwwww"},
-            "ru", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww", "bbbbbbbbbbbb",
-                    "bbbbbbbbbbbb", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"},
-            "cn", new String[] {"rrrrryrrrrrr", "rryrrryrrrrr", "ryyyrryrrrrr", "rryrryrrrrrr",
-                    "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"},
-            "jp", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwrrwwwww", "wwwwrrrrwwww",
-                    "wwwwrrrrwwww", "wwwwwrrwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww"},
-            "de", new String[] {"kkkkkkkkkkkk", "kkkkkkkkkkkk", "kkkkkkkkkkkk", "rrrrrrrrrrrr",
-                    "rrrrrrrrrrrr", "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy"},
-            "gb", new String[] {"wwbbwrrwbbww", "bwwbwrrwbwwb", "wwwwwrrwwwww", "rrrrrrrrrrrr",
-                    "rrrrrrrrrrrr", "wwwwwrrwwwww", "bwwbwrrwbwwb", "wwbbwrrwbbww"},
-            "fr", new String[] {"bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr",
-                    "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr"},
-            "se", new String[] {"bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb", "yyyyyyyyyyyy",
-                    "yyyyyyyyyyyy", "bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb"},
-            "it", new String[] {"ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr",
-                    "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr"},
-            "il", new String[] {"wwwwwwwwwwww", "bbbbbbbbbbbb", "wwwwwbbwwwww", "wwwwbwwbwwww",
-                    "wwwwbwwbwwww", "wwwwwbbwwwww", "bbbbbbbbbbbb", "wwwwwwwwwwww"});
+    private static final Map<String, String[]> FLAGS = Map.ofEntries(
+            Map.entry("us", new String[] {"bwbwbrrrrrrr", "wbwbwwwwwwww", "bwbwbrrrrrrr", "wbwbwwwwwwww",
+                    "rrrrrrrrrrrr", "wwwwwwwwwwww", "rrrrrrrrrrrr", "wwwwwwwwwwww"}),
+            Map.entry("ru", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww", "bbbbbbbbbbbb",
+                    "bbbbbbbbbbbb", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"}),
+            Map.entry("ua", new String[] {"bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb",
+                    "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy"}),
+            Map.entry("cn", new String[] {"rrrrryrrrrrr", "rryrrryrrrrr", "ryyyrryrrrrr", "rryrryrrrrrr",
+                    "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr", "rrrrrrrrrrrr"}),
+            Map.entry("jp", new String[] {"wwwwwwwwwwww", "wwwwwwwwwwww", "wwwwwrrwwwww", "wwwwrrrrwwww",
+                    "wwwwrrrrwwww", "wwwwwrrwwwww", "wwwwwwwwwwww", "wwwwwwwwwwww"}),
+            Map.entry("de", new String[] {"kkkkkkkkkkkk", "kkkkkkkkkkkk", "kkkkkkkkkkkk", "rrrrrrrrrrrr",
+                    "rrrrrrrrrrrr", "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy"}),
+            Map.entry("gb", new String[] {"wwbbwrrwbbww", "bwwbwrrwbwwb", "wwwwwrrwwwww", "rrrrrrrrrrrr",
+                    "rrrrrrrrrrrr", "wwwwwrrwwwww", "bwwbwrrwbwwb", "wwbbwrrwbbww"}),
+            Map.entry("fr", new String[] {"bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr",
+                    "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr", "bbbbwwwwrrrr"}),
+            Map.entry("se", new String[] {"bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb", "yyyyyyyyyyyy",
+                    "yyyyyyyyyyyy", "bbbyybbbbbbb", "bbbyybbbbbbb", "bbbyybbbbbbb"}),
+            Map.entry("it", new String[] {"ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr",
+                    "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr", "ggggwwwwrrrr"}),
+            Map.entry("il", new String[] {"wwwwwwwwwwww", "bbbbbbbbbbbb", "wwwwwbbwwwww", "wwwwbwwbwwww",
+                    "wwwwbwwbwwww", "wwwwwbbwwwww", "bbbbbbbbbbbb", "wwwwwwwwwwww"}));
 
     /** 「全て」と国ごとのボタンを画面の左に縦に並べる。今の絞り込みは押せないボタンとして見える。 */
     @SubscribeEvent

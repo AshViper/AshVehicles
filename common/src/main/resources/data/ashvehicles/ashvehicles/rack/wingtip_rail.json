@@ -1,7 +1,5 @@
 {
   "mass": 40,
-  "wingtip": true,
-  "accepts": [
-    "missile"
-  ]
+  "accepts": ["missile"],
+  "wingtip": true
 }

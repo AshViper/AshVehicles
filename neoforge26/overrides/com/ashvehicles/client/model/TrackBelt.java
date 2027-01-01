@@ -395,7 +395,7 @@ public final class TrackBelt {
         // どちら向きかが「逆走する周回」の分かれ目なので、ここで一緒に読んでおく。
         Matrix4f intoLink = BakedGeometry.toRoot(link.parent).invert();
         float travelSign = handedness(intoLink);
-        List<Wheel> wheels = wheels(model, track.wheelsOr(setup.roadWheels()), intoLink);
+        List<Wheel> wheels = wheels(model, track, track.wheelsOr(setup.roadWheels()), intoLink);
 
         if (wheels.size() < 2) {
             return Shape.NONE;
@@ -427,7 +427,8 @@ public final class TrackBelt {
     private record Wheel(float x, float y, float z, float radius) {
     }
 
-    private static List<Wheel> wheels(BbModelRenderer.Model model, List<String> names, Matrix4f intoLink) {
+    private static List<Wheel> wheels(BbModelRenderer.Model model, VehicleChassis.Track track, List<String> names,
+            Matrix4f intoLink) {
         List<Wheel> found = new ArrayList<>(names.size());
 
         for (String name : names) {
@@ -449,7 +450,12 @@ public final class TrackBelt {
             float radius = Math.max(box.sizeY(), box.sizeZ()) * 0.5F;
 
             if (radius > 0.0F) {
-                found.add(new Wheel(box.centre().x(), box.centre().y(), box.centre().z(), radius));
+                // 帯だけが見るずらし。模型の +Z は車尾なので前後は符号を返す。
+                VehicleChassis.Track.Axle axle = track.axles().getOrDefault(name, VehicleChassis.Track.Axle.NONE);
+                Vector3f at = intoLink.transformDirection(new Vector3f(0.0F, axle.up(), -axle.forward()))
+                        .add(box.centre());
+
+                found.add(new Wheel(at.x(), at.y(), at.z(), Math.max(radius + axle.radius(), 0.01F)));
             }
         }
 

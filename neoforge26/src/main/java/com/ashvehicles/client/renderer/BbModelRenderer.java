@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -97,6 +98,8 @@ public class BbModelRenderer<T extends Entity>
         @Nullable public final Bone parent;
         public final List<Quad> quads = new ArrayList<>();
         final List<Bone> children = new ArrayList<>();
+        /** From the pivot to the middle of everything it carries; BonePoser fills it in when first asked. */
+        @Nullable Vector3f bore;
 
         Bone(String name, Vector3f pivot, Vector3f rest, @Nullable Bone parent) {
             this.name = name;
@@ -116,6 +119,9 @@ public class BbModelRenderer<T extends Entity>
     }
 
     private static final Map<Identifier, Model> MODELS = new HashMap<>();
+    /** Stores hang still, so one pose serves every copy. */
+    private static final Map<Model, Matrix4f[]> RESTING = new IdentityHashMap<>();
+
     /** What one kind of entity puts in the state: model, texture, pose, attitude, scale and sink. */
     private interface Read<T> {
         void read(T entity, State state, float partialTick);
@@ -288,7 +294,7 @@ public class BbModelRenderer<T extends Entity>
     private static Store store(String folder, Identifier id, Vec3 at, float yaw, float pitch) {
         Model model = weaponModel(folder, id);
 
-        return new Store(model, new BonePoser(model).matrices(), at, yaw, pitch);
+        return new Store(model, RESTING.computeIfAbsent(model, rest -> new BonePoser(rest).matrices()), at, yaw, pitch);
     }
 
     @Override
@@ -313,6 +319,8 @@ public class BbModelRenderer<T extends Entity>
 
         int light = state.lightCoords;
         Matrix4f[] posed = state.posed;
+        // An outlined machine is drawn a second time by the game, which needs its vertices.
+        boolean batched = BoneBatches.isRecording() && !state.appearsGlowing();
 
         for (Store store : state.stores) {
             Model hung = store.model();
@@ -323,8 +331,14 @@ public class BbModelRenderer<T extends Entity>
             poseStack.translate(store.at().x, store.at().y, -store.at().z);
             poseStack.mulPose(Axis.YP.rotationDegrees(-store.yaw()));
             poseStack.mulPose(Axis.XP.rotationDegrees(store.pitch()));
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(hung.texture()),
-                    (pose, consumer) -> draw(hung, store.posed(), pose, consumer, light));
+
+            if (batched) {
+                BoneBatches.add(hung, hung.texture(), store.posed(), poseStack.last(), light);
+            } else {
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(hung.texture()),
+                        (pose, consumer) -> draw(hung, store.posed(), pose, consumer, light));
+            }
+
             poseStack.popPose();
         }
         poseStack.pushPose();
@@ -337,6 +351,19 @@ public class BbModelRenderer<T extends Entity>
         }
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(state.scale, state.scale, state.scale);
+
+        if (batched) {
+            BoneBatches.add(model, state.texture, posed, poseStack.last(), light);
+
+            for (Matrix4f at : state.links) {
+                BoneBatches.add(state.link, state.texture, at, poseStack.last(), light);
+            }
+
+            poseStack.popPose();
+
+            return;
+        }
+
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture),
                 (pose, consumer) -> draw(model, posed, pose, consumer, light));
         if (state.link != null) {

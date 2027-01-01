@@ -76,7 +76,6 @@ RADARS = {
     'aircraft/b_21': 30,
     'aircraft/mig_21mf': 30,     # RP-22 Sapfir
     'aircraft/mq_9': 25,         # Lynx
-    'vehicle/zumwalt': 150,      # AN/SPY-3
     'vehicle/ddg125': 150,      # AN/SPY-6(V)1
     'vehicle/cvn73': 150,       # AN/SPS-48 / SPS-49
     'vehicle/yamato': 70,        # Type 21

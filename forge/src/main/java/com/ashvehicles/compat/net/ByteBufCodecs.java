@@ -84,6 +84,11 @@ public final class ByteBufCodecs {
                         }));
     }
 
+    /** The JSON path above has no NBT limit to lift. */
+    public static <T> StreamCodec<ByteBuf, T> fromCodecTrusted(Codec<T> codec) {
+        return fromCodec(codec);
+    }
+
     private static byte[] pack(String text) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 

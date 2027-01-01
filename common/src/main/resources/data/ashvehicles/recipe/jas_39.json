@@ -30,7 +30,7 @@
   "tree": {
     "nation": "eu",
     "role": "fighter",
-    "row": 29,
+    "row": 37,
     "rank": 3,
     "requires": "ashvehicles:spitfire"
   }

@@ -2548,7 +2548,63 @@
       "WHELL20"
     ],
     "track": {
-      "link": "track_link"
+      "link": "track_link",
+      "axles": {
+        "WHELL7": {
+          "radius": -0.106
+        },
+        "WHELL2": {
+          "radius": -0.106
+        },
+        "WHELL3": {
+          "radius": -0.106
+        },
+        "WHELL13": {
+          "radius": -0.106
+        },
+        "WHELL4": {
+          "radius": -0.106
+        },
+        "WHELL14": {
+          "radius": -0.106
+        },
+        "WHELL5": {
+          "radius": -0.106
+        },
+        "WHELL12": {
+          "radius": -0.106
+        },
+        "WHELL6": {
+          "radius": -0.106
+        },
+        "WHELL11": {
+          "radius": -0.106
+        },
+        "WHELL19": {
+          "radius": -0.106
+        },
+        "WHELL9": {
+          "radius": -0.106
+        },
+        "WHELL20": {
+          "radius": -0.106
+        },
+        "WHELL15": {
+          "radius": -0.106
+        },
+        "WHELL8": {
+          "radius": -0.116
+        },
+        "WHELL16": {
+          "radius": -0.116
+        },
+        "WHELL10": {
+          "radius": -0.135
+        },
+        "WHELL17": {
+          "radius": -0.135
+        }
+      }
     }
   },
   "powertrain": {

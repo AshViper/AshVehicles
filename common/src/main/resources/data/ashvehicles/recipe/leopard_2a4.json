@@ -30,7 +30,7 @@
   "tree": {
     "nation": "de",
     "role": "armor",
-    "row": 24,
+    "row": 31,
     "rank": 3,
     "requires": "ashvehicles:panther"
   }

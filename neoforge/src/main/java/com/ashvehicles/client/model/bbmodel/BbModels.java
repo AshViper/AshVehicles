@@ -119,7 +119,10 @@ public final class BbModels {
                         }
                     });
 
-                    Minecraft.getInstance().execute(() -> register(textures));
+                    Minecraft.getInstance().execute(() -> {
+                        com.ashvehicles.client.model.BoneInstances.clear();
+                        register(textures);
+                    });
 
                     if (!tasks.isEmpty()) {
                         LOGGER.info("Baked {} bbmodel(s) into the GeckoLib cache", tasks.size());

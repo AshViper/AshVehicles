@@ -27,7 +27,6 @@
     "nation": "us",
     "role": "ship",
     "row": 10,
-    "rank": 3,
-    "requires": "ashvehicles:pt_boat"
+    "rank": 3
   }
 }

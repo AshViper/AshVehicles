@@ -261,10 +261,11 @@ public final class AircraftGhostAdapter implements GhostAdapter<AircraftEntity> 
         double ab = then == null ? now.afterburner() : Mth.lerp(partialTick, then.afterburner(), now.afterburner());
         float time = (snapshot.gameTime() % 100000L) + partialTick;
 
-        NavLights.draw(now.stats(), now.lights(), snapshot.entityId(), time, attitude, context.poseStack(),
-                context.buffers());
-        AfterburnerPlume.draw(ghost, snapshot.entityId(), now.nozzles(), ab, time, attitude, context.poseStack(),
-                context.buffers());
+        com.ashvehicles.client.model.BoneInstances.after(context.poseStack(), at -> {
+            NavLights.draw(now.stats(), now.lights(), snapshot.entityId(), time, attitude, at, context.buffers());
+            AfterburnerPlume.draw(ghost, snapshot.entityId(), now.nozzles(), ab, time, attitude, at,
+                    context.buffers());
+        });
     }
 
     /** 撮影時に主翼の下に吊られていた物。 */

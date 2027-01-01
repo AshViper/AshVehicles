@@ -146,13 +146,13 @@ def station(seat, mount, rest):
 
 
 # Seat 0 lays all three main turrets (1 is the vehicle's own turret). A seat fires every station it holds.
-# shortcut: of the 24 triple 25mm mounts a side only four work; more cost a sync and tick each
+# shortcut: all 48 triple 25mm mounts sync and tick; thin them out if a moving Yamato costs too much
 turrets = ([station(0, "Main2", 0), station(0, "Main3", 180),
             station(1, "Second1", 0), station(1, "Second2", 180)]
            + [station(2, f"RHA{i}", 90) for i in range(1, 7)]
            + [station(3, f"LHA{i}", -90) for i in range(1, 7)]
-           + [station(4, f"RAA{i}", 90) for i in (1, 4, 11, 16)]
-           + [station(5, f"LAA{i}", -90) for i in (1, 4, 11, 16)])
+           + [station(4, f"RAA{i}", 90) for i in range(1, 25)]
+           + [station(5, f"LAA{i}", -90) for i in range(1, 25)])
 ring, trunnion, length, barrels = gun_geometry("Main1", 0)
 
 base = load(D + "ashvehicles/vehicle/cvn73.json")
@@ -173,7 +173,7 @@ seats = [{"pos": [0.0, 35.03, -1.6], "eye": eye}]
 for x, y, z in ([0.0, 25.0, 12.2], [13.5, 18.0, 17.4], [-13.5, 18.0, 17.4], [18.0, 12.5, 11.2], [-18.0, 12.5, 11.2]):
     seats.append({"pos": [x, round(y - 1.02, 2), z], "eye": [x, y, z], "mount": "hull"})
 base["hull"] = {"health": 9000, "explosion_power": 14, "armour": 12, "seats": seats}
-base["camera"] = {"pos": [0.0, 70.0, -200.0], "tilt": 14, "cockpit": eye}
+base["camera"] = {"pos": [0.0, -7.0, -111.6], "tilt": 14, "cockpit": eye}
 # Type 21 radar: about 70 km against aircraft (tool/ranges/apply.py: real km = blocks / 1000).
 base["radar"].update(range=70000)
 base["hitbox"].update(width=20.0, height=60.0, boxes=[])

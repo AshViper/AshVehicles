@@ -161,6 +161,7 @@ com/ashvehicles/client/item/VehicleItemRenderer.java
 com/ashvehicles/client/model/AircraftAnimations.java
 com/ashvehicles/client/model/AircraftModel.java
 com/ashvehicles/client/model/BakedGeometry.java
+com/ashvehicles/client/model/BoneGpu.java
 com/ashvehicles/client/model/BoneMesh.java
 com/ashvehicles/client/model/FoldingWings.java
 com/ashvehicles/client/model/GroundVehicleModel.java
@@ -184,6 +185,7 @@ com/ashvehicles/client/particle/WeaponParticle.java
 com/ashvehicles/client/renderer/AfterburnerPlume.java
 com/ashvehicles/client/renderer/AircraftRenderer.java
 com/ashvehicles/client/renderer/BulletRenderer.java
+com/ashvehicles/client/renderer/CarrierEffects.java
 com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
@@ -254,10 +256,10 @@ com/ashvehicles/data/Definitions.java
 com/ashvehicles/data/Nations.java
 com/ashvehicles/entity/AircraftChunkLoader.java
 com/ashvehicles/entity/AircraftEntity.java
-com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/AircraftProfile.java
 com/ashvehicles/entity/BlockCrusher.java
 com/ashvehicles/entity/BulletEntity.java
+com/ashvehicles/entity/CarrierDeck.java
 com/ashvehicles/entity/ChunkStalls.java
 com/ashvehicles/entity/CountermeasureEntity.java
 com/ashvehicles/entity/CrewSafety.java
@@ -271,6 +273,8 @@ com/ashvehicles/entity/GroundVehicleEntity.java
 com/ashvehicles/entity/Hitboxes.java
 com/ashvehicles/entity/HoldChests.java
 com/ashvehicles/entity/LateWorld.java
+com/ashvehicles/entity/PartSearch.java
+com/ashvehicles/entity/PartTree.java
 com/ashvehicles/entity/PlayerChunkAnchor.java
 com/ashvehicles/entity/RemoteLink.java
 com/ashvehicles/entity/RocketEntity.java
@@ -311,6 +315,7 @@ com/ashvehicles/match/MatchAnchors.java
 com/ashvehicles/match/MatchState.java
 com/ashvehicles/match/MatchTeam.java
 com/ashvehicles/menu/VehicleWorkbenchMenu.java
+com/ashvehicles/mixin/PartSearchMixin.java
 com/ashvehicles/network/AiDebugPayload.java
 com/ashvehicles/network/AircraftInputPayload.java
 com/ashvehicles/network/BlastPowerPayload.java

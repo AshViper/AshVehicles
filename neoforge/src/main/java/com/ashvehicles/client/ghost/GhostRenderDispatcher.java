@@ -8,6 +8,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.ashvehicles.client.model.BoneGpu;
 import com.ashvehicles.AshVehicles;
 import com.ashvehicles.client.ghost.dh.DHFog;
 import com.ashvehicles.client.ghost.dh.DHIntegration;
@@ -389,12 +390,15 @@ public final class GhostRenderDispatcher {
 
         // 第1フェーズ。クライアントが構築した世界の中に立つ全てを、その世界自身の光と霧で描く。ゲームが描いたのと
         // 正確に同じになるようにするためだ。霧に触れる前にフラッシュする。
+        BoneGpu.begin();
+
         for (Draw draw : draws) {
             if (draw.inWorld()) {
                 draw.render(eye, partialTick, poseStack, buffers, camera, dispatcher, farPlane);
             }
         }
 
+        BoneGpu.flush();
         buffers.endBatch();
 
         // 第2フェーズ。その外の全てを、何にも照らされず自動霧からも外して描く。自動霧を切るのは、それが引き寄せ後の
@@ -412,6 +416,7 @@ public final class GhostRenderDispatcher {
 
             // 霧を動かしたままの状態で行う。さもないと、この時点以降に描かれるバッチ済みジオメトリが「霧から出てきた
             // ジオメトリ」になってしまい、それは誤ったジオメトリだ。
+            BoneGpu.end();
             buffers.endBatch();
             // 味方の影もここで流す。AFTER_LEVEL ではこの後に行列を戻すので、後の番では別の画面へ落ちる。
             // 輪郭を引く処理そのものは GhostOutline が後で1回だけ走らせる。

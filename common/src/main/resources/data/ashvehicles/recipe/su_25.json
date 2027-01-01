@@ -30,7 +30,7 @@
   "tree": {
     "nation": "ru",
     "role": "attacker",
-    "row": 13,
+    "row": 17,
     "rank": 3,
     "requires": "ashvehicles:mig_21mf"
   }

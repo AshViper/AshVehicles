@@ -34,9 +34,11 @@ public final class AutoShot {
     private Deque<String> script;
     private boolean creating;
     private int wait = 60;
+    private long frames, since;
 
     public AutoShot() {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, this::tick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, event -> frames++);
     }
 
     private void tick(ClientTickEvent.Post event) {
@@ -78,6 +80,34 @@ public final class AutoShot {
             command(mc, line);
         } else if (a[0].equals("wait")) {
             wait = Integer.parseInt(a[1]);
+        } else if (a[0].equals("fps")) {
+            mc.options.enableVsync().set(false);
+            mc.options.framerateLimit().set(260);
+            // 26.1 drops to 30 after a minute without input
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            long now = System.nanoTime();
+            LOG.info("[autoshot] FPS {} {} entities={}", a[1], Math.round(frames * 1.0E10 / Math.max(1L, now - since)) / 10.0,
+                        mc.level.getEntityCount());
+            frames = 0;
+            since = now;
+        } else if (a[0].equals("distance")) {
+            mc.options.renderDistance().set(Integer.parseInt(a[1]));
+            mc.options.simulationDistance().set(Integer.parseInt(a[1]));
+        } else if (a[0].equals("parts")) {
+            int wrong = 0;
+            int found = 0;
+            for (net.minecraft.world.entity.Entity one : mc.level.entitiesForRendering()) {
+                net.minecraft.world.phys.AABB box = one.getBoundingBox().inflate(4.0);
+                java.util.Set<Object> want = new java.util.HashSet<>();
+                for (var part : mc.level.dragonParts()) if (part.getBoundingBox().intersects(box)) want.add(part);
+                java.util.Set<Object> got = new java.util.HashSet<>(mc.level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                        part -> part instanceof net.neoforged.neoforge.entity.PartEntity));
+                found += got.size();
+                if (!got.equals(want)) wrong++;
+            }
+            LOG.info("[autoshot] FPS parts-{} {}", wrong == 0 && found > 0 ? "OK" : "FAIL", found);
+        } else if (a[0].equals("hud")) {
+            mc.options.hideGui = a[1].equals("off");
         } else if (a[0].equals("shot")) {
             Screenshot.grab(mc.gameDirectory, a[1] + ".png", mc.getMainRenderTarget(), 1, c -> { });
             wait = 5;

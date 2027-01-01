@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Nations {
     /** クリエイティブタブに並ぶ順。{@code de-ww2} のような時代の枝は国にまとめる。 */
-    public static final List<String> ORDER = List.of("us", "ru", "cn", "jp", "de", "gb", "fr", "se", "it", "il");
+    public static final List<String> ORDER = List.of("us", "ru", "ua", "cn", "jp", "de", "gb", "fr", "se", "it", "il");
 
     private static final Map<String, String> VEHICLES = Map.ofEntries(
             Map.entry("2s1_gvozdika", "ru"), Map.entry("bm_21", "ru"), Map.entry("bmd_4", "ru"),
@@ -22,12 +22,12 @@ public final class Nations {
             Map.entry("m3a3_bradley", "us"), Map.entry("m_777", "us"), Map.entry("mt_lb", "ru"),
             Map.entry("otomatic", "it"), Map.entry("freccia", "it"), Map.entry("of40", "it"),
             Map.entry("ariete", "it"), Map.entry("centauro", "it"),
-            Map.entry("p_1000", "de"), Map.entry("pantsir_s1", "ru"), Map.entry("pt_boat", "us"),
+            Map.entry("p_1000", "de"), Map.entry("fv721", "gb"), Map.entry("maus", "de"), Map.entry("jagdtiger", "de"), Map.entry("a7v", "de"), Map.entry("flak_88", "de"), Map.entry("adats", "us"), Map.entry("bmp_1ts", "ua"), Map.entry("pantsir_s1", "ru"),
             Map.entry("pzh_2000", "de"), Map.entry("t_64bv", "ru"), Map.entry("t_80bv", "ru"),
             Map.entry("t_80u", "ru"), Map.entry("t_90m", "ru"), Map.entry("tos", "ru"), Map.entry("type81", "jp"), Map.entry("type10", "jp"),
             Map.entry("type16", "jp"), Map.entry("type90", "jp"),
             Map.entry("type87", "jp"), Map.entry("m1a2", "us"), Map.entry("gepard", "de"),
-            Map.entry("zu_23", "ru"), Map.entry("zumwalt", "us"), Map.entry("ddg125", "us"), Map.entry("cvn73", "us"), Map.entry("yamato", "jp"),
+            Map.entry("zu_23", "ru"), Map.entry("ddg125", "us"), Map.entry("cvn73", "us"), Map.entry("yamato", "jp"), Map.entry("nelson", "gb"), Map.entry("missouri", "us"), Map.entry("lcu1610", "us"), Map.entry("lcu_mk10", "gb"),
             Map.entry("tiger_1", "de"), Map.entry("panther", "de"), Map.entry("m4_sherman", "us"),
             Map.entry("t_34_85", "ru"), Map.entry("kv_1", "ru"), Map.entry("kv_2", "ru"), Map.entry("is_2", "ru"), Map.entry("strv_103", "se"), Map.entry("leclerc", "fr"), Map.entry("challenger_2", "gb"),
             Map.entry("chi_ha", "jp"), Map.entry("churchill", "gb"), Map.entry("merkava", "il"));

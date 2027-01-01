@@ -121,19 +121,13 @@ final class VehicleCollisions {
     }
 
     private static boolean overlaps(VehiclePart[] mine, GroundVehicleEntity self, VehicleEntityBase other) {
-        VehiclePart[] theirs = other.getParts();
-
-        if (mine.length == 0 || theirs.length == 0) {
+        if (mine.length == 0 || other.getParts().length == 0) {
             return self.getBoundingBox().inflate(CONTACT_MARGIN).intersects(other.getBoundingBox());
         }
 
         for (VehiclePart a : mine) {
-            AABB box = a.getBoundingBox().inflate(CONTACT_MARGIN);
-
-            for (VehiclePart b : theirs) {
-                if (box.intersects(b.getBoundingBox())) {
-                    return true;
-                }
+            if (!other.partsIn(a.getBoundingBox().inflate(CONTACT_MARGIN)).isEmpty()) {
+                return true;
             }
         }
 

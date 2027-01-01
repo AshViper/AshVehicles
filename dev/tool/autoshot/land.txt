@@ -1,0 +1,71 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doTileDrops false
+/time set noon
+/weather clear
+/gamemode creative
+wait 1
+camera first
+/kill @e[type=!player]
+wait 10
+/tp @s 0 -60 0 0 8
+wait 200
+/fill -10 -60 30 10 -60 60 stone
+/fill -10 -59 33 10 -59 60 stone
+/fill -10 -58 36 10 -58 60 stone
+/fill -10 -57 39 10 -57 60 stone
+/fill -10 -56 42 10 -56 60 stone
+/fill -10 -55 45 10 -55 60 stone
+/fill -10 -60 90 10 -50 92 obsidian
+wait 20
+/summon ashvehicles:m1a2 0 -60 15 {Tags:["t"]}
+wait 80
+/ride @s mount @e[tag=t,limit=1]
+wait 60
+down key.ashvehicles.drive_forward
+wait 70
+up key.ashvehicles.drive_forward
+# steps
+/data get entity @e[tag=t,limit=1] Pos
+down key.ashvehicles.drive_forward
+wait 200
+up key.ashvehicles.drive_forward
+wait 20
+# wall
+/data get entity @e[tag=t,limit=1] Pos
+/data get entity @e[tag=t,limit=1] Health
+camera back
+wait 3
+shot steps
+/ride @s dismount
+wait 5
+camera first
+/kill @e[tag=t]
+/tp @s 60 -60 0 0 3
+wait 200
+/summon ashvehicles:m1a2 60 -60 15 {Tags:["t"]}
+/summon ashvehicles:2s1_gvozdika 60 -60 45 {Tags:["g"]}
+/summon ashvehicles:ddg125 180 -60 60 {Tags:["dd"]}
+wait 100
+/ride @s mount @e[tag=t,limit=1]
+wait 80
+/data get entity @e[tag=g,limit=1] Health
+key key.attack 4
+wait 60
+# shot tank
+/data get entity @e[tag=g,limit=1] Health
+down key.ashvehicles.drive_forward
+wait 160
+up key.ashvehicles.drive_forward
+wait 20
+# rammed
+/data get entity @e[tag=t,limit=1] Pos
+/data get entity @e[tag=g,limit=1] Pos
+/data get entity @e[tag=g,limit=1] Health
+/ride @s dismount
+wait 5
+/summon ashvehicles:f_15 30 -30 40 {Tags:["fall"]}
+wait 120
+# fall
+/data get entity @e[tag=fall,limit=1] Pos
+/data get entity @e[tag=fall,limit=1] Health

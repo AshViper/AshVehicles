@@ -4141,7 +4141,7 @@
       "driver_hatch": "LUK3"
     },
     "road_wheels": [
-      "WHELL1", "WHELL2", "WHELL3", "WHELL4", "WHELL5", "WHELL6", "WHELL7", "WHELL9", "WHELL11",
+      "WHELL1", "WHELL2", "WHELL3", "WHELL4", "WHELL5", "WHELL6", "WHELL7", "WHELL9", "WHELL10", "WHELL11",
       "WHELL12", "WHELL13", "WHELL14", "WHELL15", "wher", "wher2", "wher3", "wher4", "wher5",
       "wher6", "wher7", "wher8"
     ],
@@ -4149,7 +4149,7 @@
       "link": "track_link",
       "outset": -0.033,
       "wheels": [
-        "WHELL1", "WHELL2", "WHELL3", "WHELL4", "WHELL5", "WHELL6", "WHELL7", "WHELL9", "WHELL11",
+        "WHELL1", "WHELL2", "WHELL3", "WHELL4", "WHELL5", "WHELL6", "WHELL7", "WHELL9", "WHELL10", "WHELL11",
         "WHELL12", "WHELL13", "WHELL14", "WHELL15"
       ]
     }

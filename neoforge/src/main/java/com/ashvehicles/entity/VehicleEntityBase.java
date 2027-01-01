@@ -1,6 +1,7 @@
 package com.ashvehicles.entity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -114,6 +115,67 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
     private static final EntityDataAccessor<Vector3f> DATA_CARRIER_AT =
             SynchedEntityData.defineId(VehicleEntityBase.class, EntityDataSerializers.VECTOR3);
     private long deckSeen;
+    /** パーツの索引。置き直したら次に訊かれた時に組み直す。 */
+    private PartTree partTree;
+    private int partTreeAt = -1;
+
+    /** 直立した箱が {@code box} に触れるパーツ。 */
+    final List<VehiclePart> partsIn(AABB box) {
+        if (this.partTree == null || this.partTreeAt != this.placement) {
+            // 一度も置いていない間の並びは無意味なので引き継がない。
+            this.partTree = new PartTree(this.parts, this.partTreeAt > 0 ? this.partTree : null);
+            this.partTreeAt = this.placement;
+        }
+
+        return this.partTree.in(box);
+    }
+
+    private Vec3 partsAt;
+    private Quaternionf partsAttitude;
+    private VehicleShape partsShape;
+    private int partsVersion;
+    private float[] partsMoving;
+    private boolean partsResting;
+    private int placement;
+
+    /** 箱を置き直すたびに変わる番号。同じ番号なら箱は1つも動いていない。 */
+    public final int placement() {
+        return this.placement;
+    }
+
+    /**
+     * 前に箱を置いた時から何も動いておらず、置き直さなくてよいか。駐機した100機の数万個の箱を毎 tick
+     * 組み直さないための物。
+     *
+     * @param moving 箱を動かす可動部の値の全部。足し忘れると、その部分の箱が止まったまま取り残される
+     */
+    protected final boolean partsSettled(float... moving) {
+        VehicleShape shape = this.getShape();
+
+        if (shape != this.partsShape || this.shapeVersion != this.partsVersion
+                || !this.position().equals(this.partsAt) || !this.attitude.equals(this.partsAttitude)
+                || !Arrays.equals(moving, this.partsMoving)) {
+            this.partsShape = shape;
+            this.partsVersion = this.shapeVersion;
+            this.partsAt = this.position();
+            this.partsAttitude = new Quaternionf(this.attitude);
+            this.partsMoving = moving;
+            this.partsResting = false;
+
+            return false;
+        }
+
+        if (!this.partsResting) {
+            // 前回位置を今の位置へ揃える。でないと補間が止まった箱を動かし続ける。
+            for (VehiclePart part : this.parts) {
+                part.setOldPosAndRot();
+            }
+
+            this.partsResting = true;
+        }
+
+        return true;
+    }
 
     /** 鎖で引いている機体のエンティティ番号。居なければ -1。描く側が鎖を引くために（{@link TowChain}）。 */
     private static final EntityDataAccessor<Integer> DATA_TOWED =
@@ -2475,7 +2537,8 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         }
 
         if (!this.level().isClientSide) {
-            if (this.deckSeen != this.level().getGameTime()) {
+            // 運転クライアントの報告が来ない tick は艦が動かず運搬も無い。その都度消すと駐機がガクつく。
+            if (this.level().getGameTime() - this.deckSeen > 5) {
                 this.entityData.set(DATA_CARRIER, -1);
             }
         } else if (!this.isControlledByLocalInstance() && !this.isPassenger()
@@ -2515,6 +2578,7 @@ public abstract class VehicleEntityBase extends VehicleEntity implements PartHos
         }
 
         this.placed = union;
+        this.placement++;
     }
 
     /**

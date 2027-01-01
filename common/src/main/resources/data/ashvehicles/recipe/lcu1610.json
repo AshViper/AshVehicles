@@ -1,23 +1,18 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:false"
-    }
-  ],
   "type": "ashvehicles:vehicle_crafting",
   "group": "ashvehicles_vehicle",
   "materials": [
     {
-      "item": "ashvehicles:steel_plate",
-      "count": 8
+      "item": "ashvehicles:armor_plate",
+      "count": 10
     },
     {
       "item": "ashvehicles:machine_parts",
-      "count": 2
+      "count": 3
     },
     {
       "item": "ashvehicles:circuit_board",
-      "count": 1
+      "count": 2
     },
     {
       "item": "ashvehicles:engine",
@@ -26,12 +21,12 @@
   ],
   "result": {
     "count": 1,
-    "id": "ashvehicles:pt_boat"
+    "id": "ashvehicles:lcu1610"
   },
   "tree": {
     "nation": "us",
     "role": "ship",
-    "row": 10,
-    "rank": 1
+    "row": 12,
+    "rank": 3
   }
 }

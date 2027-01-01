@@ -30,7 +30,7 @@ JEI と Distant Horizons は任意です。
 ## 開発環境で起動する
 
 JDK 21 が必要です（Forge 版用の Java 17 は Gradle が自動で取得します）。
-`gradle.properties` で Gradle に最大 20 GB（`-Xmx20G`）を割り当てています。メモリが少ない PC では下げてください。
+`gradle.properties` で Gradle に最大 6 GB（`-Xmx6G`）を割り当てています。メモリが少ない PC では下げてください。
 
 リポジトリのルートで実行します。Windows の PowerShell では `gradlew` を `.\gradlew` に置き換えてください。
 
