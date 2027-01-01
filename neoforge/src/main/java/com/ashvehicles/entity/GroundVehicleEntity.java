@@ -2182,6 +2182,24 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
      * あって Minecraft の物ではない。
      */
     private void tickParts() {
+        int stations = this.turrets.count();
+        float[] moving = new float[3 + stations * 2];
+
+        moving[0] = this.turretYaw;
+        moving[1] = this.gunPitch;
+        moving[2] = this.getRampAngle(1.0F);
+
+        for (int i = 0; i < stations; i++) {
+            moving[3 + i * 2] = this.turrets.yawOf(i, 1.0F);
+            moving[4 + i * 2] = this.turrets.pitchOf(i, 1.0F);
+        }
+
+        if (this.partsSettled(moving)) {
+            this.carryStanders();
+
+            return;
+        }
+
         List<VehicleShape.Box> shape = this.getShape().boxes();
 
         for (int i = 0; i < this.parts.length; i++) {
@@ -2392,7 +2410,44 @@ public class GroundVehicleEntity extends VehicleEntityBase implements GeoEntity 
         }
         this.settleDeck();
         this.tickParts();
-        this.checkInsideBlocks();
+
+        AABB whole = this.inKeel();
+
+        try {
+            this.checkInsideBlocks();
+        } finally {
+            this.setBoundingBox(whole);
+        }
+    }
+
+    /**
+     * 船の素の直方体を、中央の1ブロック角の柱にすり替える。返すのは元の箱。
+     *
+     * <p>ゲームは水と「中にいるブロック」を、素の直方体が覆う全ブロックを読んで調べる。20ブロック角の船では
+     * 1隻で毎 tick 1万個を超え、100隻でゲームが止まった。船は自分の水面を自分で測るので、柱で足りる。
+     */
+    private AABB inKeel() {
+        AABB whole = this.getBoundingBox();
+
+        if (this.getStats().isShip()) {
+            Vec3 middle = whole.getCenter();
+
+            this.setBoundingBox(new AABB(middle.x - 0.5, whole.minY, middle.z - 0.5,
+                    middle.x + 0.5, whole.maxY, middle.z + 0.5));
+        }
+
+        return whole;
+    }
+
+    @Override
+    protected boolean updateInWaterStateAndDoFluidPushing() {
+        AABB whole = this.inKeel();
+
+        try {
+            return super.updateInWaterStateAndDoFluidPushing();
+        } finally {
+            this.setBoundingBox(whole);
+        }
     }
 
     /**

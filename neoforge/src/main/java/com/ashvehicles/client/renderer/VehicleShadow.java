@@ -1,11 +1,14 @@
 package com.ashvehicles.client.renderer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.ashvehicles.entity.VehiclePart;
 import com.ashvehicles.vehicle.Hitbox;
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -24,7 +27,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 機体の形の影。当たり判定の箱を真下へ落とした輪郭を升目に塗り、地面の高さに敷く。
  *
- * <p>升目を一度だけ塗るのは、箱ごとに板を描くと重なった所が二重に濃くなるからだ。
+ * <p>升目を一度だけ塗るのは、箱ごとに板を描くと重なった所が二重に濃くなるからだ。塗るのは箱が動いた tick だけで、
+ * 止まっている機体は {@link #RECHECK} tick ごとに地面を見直す。
  */
 final class VehicleShadow {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
@@ -33,9 +37,21 @@ final class VehicleShadow {
     private static final int DEPTH = 24;
     private static final int ALPHA = 110;
     private static final float LIFT = 0.015F;
+    private static final int RECHECK = 20;
     private static final int[][] EDGES = {
             {0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}
     };
+
+    /** 機体ごとの影。鍵は同一性で比べる（Entity の等しさは番号だけなので、ワールドを移ると別の機体と重なる）。 */
+    private static final Map<VehicleEntityBase, Shadow> SHADOWS = new MapMaker().weakKeys().makeMap();
+
+    /** 板ごとに x0, x1, z0, z1（塗った時の機体の位置から）と地面の高さ。 */
+    private static final class Shadow {
+        private long checked = Long.MIN_VALUE;
+        private long painted;
+        private int boxes;
+        private double[] quads = new double[0];
+    }
 
     private VehicleShadow() {
     }
@@ -50,9 +66,47 @@ final class VehicleShadow {
             return;
         }
 
-        // 箱は今 tick の位置にあり、描く機体は補間した位置にいる。
-        Vec3 origin = machine.getPosition(partialTick);
-        Vec3 shift = origin.subtract(machine.position());
+        Shadow shadow = SHADOWS.computeIfAbsent(machine, key -> new Shadow());
+        long now = machine.level().getGameTime();
+
+        if (shadow.checked != now) {
+            shadow.checked = now;
+            paint(machine, shadow, now);
+        }
+
+        if (shadow.quads.length == 0) {
+            return;
+        }
+
+        double height = machine.getPosition(partialTick).y;
+        VertexConsumer quads = buffers.getBuffer(RenderType.entityShadow(WHITE));
+        PoseStack.Pose pose = poseStack.last();
+
+        for (int at = 0; at < shadow.quads.length; at += 5) {
+            float x0 = (float) shadow.quads[at];
+            float x1 = (float) shadow.quads[at + 1];
+            float z0 = (float) shadow.quads[at + 2];
+            float z1 = (float) shadow.quads[at + 3];
+            double ground = shadow.quads[at + 4];
+            // 高く上がるほど薄くする。
+            int alpha = (int) (ALPHA * Mth.clamp(1.0 - (height - ground) / DEPTH, 0.0, 1.0));
+            float y = (float) (ground - height) + LIFT;
+
+            vertex(quads, pose, x0, y, z0, alpha, packedLight);
+            vertex(quads, pose, x0, y, z1, alpha, packedLight);
+            vertex(quads, pose, x1, y, z1, alpha, packedLight);
+            vertex(quads, pose, x1, y, z0, alpha, packedLight);
+        }
+    }
+
+    private static void paint(VehicleEntityBase machine, Shadow shadow, long now) {
+        int moved = machine.placement();
+
+        if (moved == shadow.boxes && now - shadow.painted < RECHECK) {
+            return;
+        }
+
+        Vec3 origin = machine.position();
         List<Vec3[]> boxes = new ArrayList<>();
         double minX = Double.MAX_VALUE;
         double minZ = Double.MAX_VALUE;
@@ -68,7 +122,7 @@ final class VehicleShadow {
             Vec3[] corners = new Vec3[8];
 
             for (int i = 0; i < 8; i++) {
-                Vec3 corner = box.centre().add(shift);
+                Vec3 corner = box.centre();
 
                 for (int axis = 0; axis < 3; axis++) {
                     corner = corner.add(box.axis(axis).scale((i >> axis & 1) == 0 ? -box.half(axis) : box.half(axis)));
@@ -84,7 +138,12 @@ final class VehicleShadow {
             boxes.add(corners);
         }
 
+        shadow.boxes = moved;
+        shadow.painted = now;
+
         if (boxes.isEmpty()) {
+            shadow.quads = new double[0];
+
             return;
         }
 
@@ -131,8 +190,8 @@ final class VehicleShadow {
         }
 
         Level level = machine.level();
-        VertexConsumer quads = buffers.getBuffer(RenderType.entityShadow(WHITE));
-        PoseStack.Pose pose = poseStack.last();
+        double[] quads = new double[320];
+        int count = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
         for (int row = 0; row < depth; row++) {
@@ -151,24 +210,23 @@ final class VehicleShadow {
                 }
 
                 if (!Double.isNaN(ground)) {
-                    // 高く上がるほど薄くする。
-                    int alpha = (int) (ALPHA * Mth.clamp(1.0 - (origin.y - ground) / DEPTH, 0.0, 1.0));
-                    float x0 = (float) ((firstX + run) * cell - origin.x);
-                    float x1 = (float) ((firstX + column) * cell - origin.x);
-                    float z0 = (float) ((firstZ + row) * cell - origin.z);
-                    float z1 = (float) (z0 + cell);
-                    float y = (float) (ground - origin.y) + LIFT;
+                    if (count == quads.length) {
+                        quads = Arrays.copyOf(quads, count * 2);
+                    }
 
-                    vertex(quads, pose, x0, y, z0, alpha, packedLight);
-                    vertex(quads, pose, x0, y, z1, alpha, packedLight);
-                    vertex(quads, pose, x1, y, z1, alpha, packedLight);
-                    vertex(quads, pose, x1, y, z0, alpha, packedLight);
+                    quads[count++] = (firstX + run) * cell - origin.x;
+                    quads[count++] = (firstX + column) * cell - origin.x;
+                    quads[count++] = (firstZ + row) * cell - origin.z;
+                    quads[count++] = (firstZ + row + 1) * cell - origin.z;
+                    quads[count++] = ground;
                 }
 
                 run = column;
                 ground = here;
             }
         }
+
+        shadow.quads = Arrays.copyOf(quads, count);
     }
 
     /** その点の真下で最初に当たる面の高さ。{@link #DEPTH} まで何も無ければ NaN。 */

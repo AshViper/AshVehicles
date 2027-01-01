@@ -42,14 +42,15 @@ public final class BoneMesh {
     private static final Map<GeoBone, BoneMesh> MESHES = new MapMaker().weakKeys().makeMap();
 
     /** 面ごとに4頂点。頂点は x, y, z, u, v。 */
-    static final int STRIDE = 5;
+    private static final int STRIDE = 5;
 
-    final float[] vertices;
+    private final float[] vertices;
     /** 面ごとに1本、{@link #smooth} なら頂点ごとに1本。 */
-    final float[] normals;
-    final boolean smooth;
+    private final float[] normals;
+    private final boolean smooth;
     /** 面ごとに、厚さ 0 の軸のビット（x=1, y=2, z=4）。 */
     private final byte[] flat;
+    private final BoneInstances.Mesh instanced;
 
     private BoneMesh(GeoBone bone) {
         int quads = bone.getCubes().stream().mapToInt(cube -> present(cube.quads())).sum();
@@ -87,6 +88,8 @@ public final class BoneMesh {
                 }
             }
         }
+
+        this.instanced = new BoneInstances.Mesh(this.vertices, this.normals, this.smooth, this.flat);
     }
 
     private static void put(Vector3f from, float[] into, int at) {
@@ -151,12 +154,17 @@ public final class BoneMesh {
     /**
      * ボーン自身の面を描いて true。GeckoLib の描き方（とそれを乗っ取る gbf）に任せるべきなら何もせず false。
      * 各レンダラーの {@code renderCubesOfBone} から呼ぶ。
+     *
+     * @param gpu {@link BoneGpu#batchable} の答え。null でなければ {@link BoneInstances} に溜めて後でまとめて描く
      */
     public static boolean draw(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour, @Nullable RenderType gpu) {
-        if (gpu != null && !bone.isHidden() && !bone.getCubes().isEmpty()
-                && BoneGpu.draw(MESHES.computeIfAbsent(bone, BoneMesh::new), gpu, poseStack.last(), packedLight,
-                        packedOverlay, colour)) {
+        if (gpu != null) {
+            if (!bone.isHidden() && !bone.getCubes().isEmpty()) {
+                BoneInstances.add(MESHES.computeIfAbsent(bone, BoneMesh::new).instanced, gpu, poseStack.last().pose(),
+                        packedLight, packedOverlay, colour);
+            }
+
             return true;
         }
 
@@ -170,15 +178,6 @@ public final class BoneMesh {
         }
 
         return true;
-    }
-
-    int quads() {
-        return this.flat.length;
-    }
-
-    /** {@link BoneGpu#clear}。 */
-    public static void releaseBuffers() {
-        BoneGpu.clear();
     }
 
     private void write(PoseStack.Pose last, VertexConsumer buffer, int packedLight,

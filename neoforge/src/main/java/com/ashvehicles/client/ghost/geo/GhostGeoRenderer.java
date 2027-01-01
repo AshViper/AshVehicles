@@ -6,8 +6,8 @@ import com.ashvehicles.AshVehicles;
 import com.ashvehicles.client.ghost.EntityGhost;
 import com.ashvehicles.client.ghost.GhostRenderContext;
 import com.ashvehicles.client.ghost.GhostSnapshot;
+import com.ashvehicles.client.model.BoneGpu;
 import com.ashvehicles.client.model.BoneMesh;
-import net.minecraft.client.renderer.OutlineBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -63,8 +63,7 @@ public final class GhostGeoRenderer extends GeoObjectRenderer<GhostAnimatable> {
         RenderType type = renderType(snapshot.texture(), context);
         MultiBufferSource buffers = context.buffers();
 
-        INSTANCE.gpuType = !(buffers instanceof OutlineBufferSource)
-                && type == RenderType.entityCutoutNoCull(snapshot.texture()) ? type : null;
+        INSTANCE.gpuType = BoneGpu.batchable(type, snapshot.texture(), buffers);
 
         // 素通しの覆いを1枚挟む。GeckoLib の頂点書き込みを乗っ取る最適化 MOD の生バイト経路が、この
         // パスの外相（通常のエンティティフェーズの外）で走ってテクスチャ対応を壊すのを防ぐ。
@@ -171,7 +170,7 @@ public final class GhostGeoRenderer extends GeoObjectRenderer<GhostAnimatable> {
         poseStack.translate(-0.5F, -0.51F, -0.5F);
     }
 
-    /** 今描いているゴーストを頂点バッファで描いてよい描画型。駄目なら null。 */
+    /** 今描いているゴーストの {@link BoneGpu#batchable} の答え。 */
     private RenderType gpuType;
 
     /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */

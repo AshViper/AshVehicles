@@ -137,6 +137,11 @@ public final class Hitboxes {
         }
     }
 
+    /** その世界にいる、この MOD の機体の全部。 */
+    static Set<VehicleEntityBase> machines(Level level) {
+        return in(level);
+    }
+
     private static Set<VehicleEntityBase> in(Level level) {
         return MACHINES.computeIfAbsent(level, ignored -> Collections.newSetFromMap(new WeakHashMap<>()));
     }
@@ -258,7 +263,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(area)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || part.isPylon() || !box.reach().intersects(area)) {
@@ -548,7 +553,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(area)) {
                 Hitbox theirs = part.hitbox();
 
                 if (theirs == null || part.isPylon() || !theirs.reach().intersects(area)) {
@@ -846,7 +851,7 @@ public final class Hitboxes {
         AABB box = victim.getBoundingBox();
         AABB body = new AABB(box.minX, box.minY + RUN_OVER_BODY, box.minZ, box.maxX, box.maxY, box.maxZ);
 
-        for (VehiclePart part : machine.getParts()) {
+        for (VehiclePart part : machine.partsIn(body.inflate(1.0E-3))) {
             Hitbox hitbox = part.hitbox();
 
             if (hitbox != null && !part.isPylon() && hitbox.overlaps(body)) {
@@ -890,7 +895,7 @@ public final class Hitboxes {
                 return true;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(box.inflate(1.0E-3))) {
                 Hitbox hitbox = part.hitbox();
 
                 if (hitbox != null && !part.isPylon() && hitbox.overlaps(box)) {
@@ -978,7 +983,7 @@ public final class Hitboxes {
         // 直方体を1つ作る。
         AABB was = shift.lengthSqr() > 1.0E-12 ? feet.move(shift.x, shift.y, shift.z) : null;
 
-        for (VehiclePart part : machine.getParts()) {
+        for (VehiclePart part : machine.partsIn((was == null ? feet : feet.minmax(was)).inflate(1.0E-3))) {
             Hitbox hitbox = part.hitbox();
 
             if (hitbox == null || part.isPylon()) {
@@ -1083,7 +1088,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(along)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || !box.reach().intersects(along)) {
@@ -1190,7 +1195,7 @@ public final class Hitboxes {
                 continue;
             }
 
-            for (VehiclePart part : machine.getParts()) {
+            for (VehiclePart part : machine.partsIn(along)) {
                 Hitbox box = part.hitbox();
 
                 if (box == null || part.isPylon() || box.reach().minY >= floor
@@ -1380,6 +1385,18 @@ public final class Hitboxes {
         // 地形より上でも、動く構造物（Sable の飛行船）は空にいる。WorldShape 参照。
         return !WorldShape.anyShip(level, new AABB(centre.subtract(radius, radius, radius),
                 centre.add(radius, radius, radius)));
+    }
+
+    /** {@code area} に、{@code underside} より高いブロックが1つも無いか。 */
+    static boolean nothingAbove(Entity machine, AABB area, double underside) {
+        if (area.maxY <= underside) {
+            return true;
+        }
+
+        AABB above = area.minY >= underside ? area
+                : new AABB(area.minX, underside, area.minZ, area.maxX, area.maxY, area.maxZ);
+
+        return above(blocksAround(machine, above), underside).isEmpty();
     }
 
     /** 世界のある範囲で判定する価値のある全ブロック面を、素の直方体として。 */

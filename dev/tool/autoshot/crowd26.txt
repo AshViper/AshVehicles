@@ -1,0 +1,161 @@
+/gamerule spawn_mobs false
+/gamerule advance_time false
+/time set noon
+/weather clear
+/gamemode spectator
+hud off
+fps warm
+/tp @s 0 -60 0 0 0
+/summon ashvehicles:f_15 0 -60 25
+/summon ashvehicles:m1a2 14 -60 25
+wait 100
+/tp @s 14 -54 14 30 22
+wait 20
+shot near
+/tp @s -10 -55 40 -140 15
+wait 20
+shot rear
+/kill @e[type=!player]
+/tp @s 0 -40 -5 0 20
+wait 60
+fps reset
+wait 100
+fps empty
+/summon ashvehicles:f_15 -77 -60 12
+/summon ashvehicles:m1a2 -63 -60 12
+/summon ashvehicles:su_27 -49 -60 12
+/summon ashvehicles:t_90m -35 -60 12
+/summon ashvehicles:ah-64 -21 -60 12
+/summon ashvehicles:type10 -7 -60 12
+/summon ashvehicles:f_16 7 -60 12
+/summon ashvehicles:leopard_2a6 21 -60 12
+/summon ashvehicles:a_10 35 -60 12
+/summon ashvehicles:pantsir_s1 49 -60 12
+/summon ashvehicles:f_22 63 -60 12
+/summon ashvehicles:tiger_1 77 -60 12
+/summon ashvehicles:type10 -77 -60 24
+/summon ashvehicles:f_16 -63 -60 24
+/summon ashvehicles:leopard_2a6 -49 -60 24
+/summon ashvehicles:a_10 -35 -60 24
+/summon ashvehicles:pantsir_s1 -21 -60 24
+/summon ashvehicles:f_22 -7 -60 24
+/summon ashvehicles:tiger_1 7 -60 24
+/summon ashvehicles:f_15 21 -60 24
+/summon ashvehicles:m1a2 35 -60 24
+/summon ashvehicles:su_27 49 -60 24
+/summon ashvehicles:t_90m 63 -60 24
+/summon ashvehicles:ah-64 77 -60 24
+/summon ashvehicles:f_22 -77 -60 36
+/summon ashvehicles:tiger_1 -63 -60 36
+/summon ashvehicles:f_15 -49 -60 36
+/summon ashvehicles:m1a2 -35 -60 36
+/summon ashvehicles:su_27 -21 -60 36
+/summon ashvehicles:t_90m -7 -60 36
+/summon ashvehicles:ah-64 7 -60 36
+/summon ashvehicles:type10 21 -60 36
+/summon ashvehicles:f_16 35 -60 36
+/summon ashvehicles:leopard_2a6 49 -60 36
+/summon ashvehicles:a_10 63 -60 36
+/summon ashvehicles:pantsir_s1 77 -60 36
+/summon ashvehicles:t_90m -77 -60 48
+/summon ashvehicles:ah-64 -63 -60 48
+/summon ashvehicles:type10 -49 -60 48
+/summon ashvehicles:f_16 -35 -60 48
+/summon ashvehicles:leopard_2a6 -21 -60 48
+/summon ashvehicles:a_10 -7 -60 48
+/summon ashvehicles:pantsir_s1 7 -60 48
+/summon ashvehicles:f_22 21 -60 48
+/summon ashvehicles:tiger_1 35 -60 48
+/summon ashvehicles:f_15 49 -60 48
+/summon ashvehicles:m1a2 63 -60 48
+/summon ashvehicles:su_27 77 -60 48
+/summon ashvehicles:a_10 -77 -60 60
+/summon ashvehicles:pantsir_s1 -63 -60 60
+/summon ashvehicles:f_22 -49 -60 60
+/summon ashvehicles:tiger_1 -35 -60 60
+/summon ashvehicles:f_15 -21 -60 60
+/summon ashvehicles:m1a2 -7 -60 60
+/summon ashvehicles:su_27 7 -60 60
+/summon ashvehicles:t_90m 21 -60 60
+/summon ashvehicles:ah-64 35 -60 60
+/summon ashvehicles:type10 49 -60 60
+/summon ashvehicles:f_16 63 -60 60
+/summon ashvehicles:leopard_2a6 77 -60 60
+/summon ashvehicles:m1a2 -77 -60 72
+/summon ashvehicles:su_27 -63 -60 72
+/summon ashvehicles:t_90m -49 -60 72
+/summon ashvehicles:ah-64 -35 -60 72
+/summon ashvehicles:type10 -21 -60 72
+/summon ashvehicles:f_16 -7 -60 72
+/summon ashvehicles:leopard_2a6 7 -60 72
+/summon ashvehicles:a_10 21 -60 72
+/summon ashvehicles:pantsir_s1 35 -60 72
+/summon ashvehicles:f_22 49 -60 72
+/summon ashvehicles:tiger_1 63 -60 72
+/summon ashvehicles:f_15 77 -60 72
+/summon ashvehicles:f_16 -77 -60 84
+/summon ashvehicles:leopard_2a6 -63 -60 84
+/summon ashvehicles:a_10 -49 -60 84
+/summon ashvehicles:pantsir_s1 -35 -60 84
+/summon ashvehicles:f_22 -21 -60 84
+/summon ashvehicles:tiger_1 -7 -60 84
+/summon ashvehicles:f_15 7 -60 84
+/summon ashvehicles:m1a2 21 -60 84
+/summon ashvehicles:su_27 35 -60 84
+/summon ashvehicles:t_90m 49 -60 84
+/summon ashvehicles:ah-64 63 -60 84
+/summon ashvehicles:type10 77 -60 84
+/summon ashvehicles:tiger_1 -77 -60 96
+/summon ashvehicles:f_15 -63 -60 96
+/summon ashvehicles:m1a2 -49 -60 96
+/summon ashvehicles:su_27 -35 -60 96
+/summon ashvehicles:t_90m -21 -60 96
+/summon ashvehicles:ah-64 -7 -60 96
+/summon ashvehicles:type10 7 -60 96
+/summon ashvehicles:f_16 21 -60 96
+/summon ashvehicles:leopard_2a6 35 -60 96
+/summon ashvehicles:a_10 49 -60 96
+/summon ashvehicles:pantsir_s1 63 -60 96
+/summon ashvehicles:f_22 77 -60 96
+/summon ashvehicles:ah-64 -77 -60 108
+/summon ashvehicles:type10 -63 -60 108
+/summon ashvehicles:f_16 -49 -60 108
+/summon ashvehicles:leopard_2a6 -35 -60 108
+/summon ashvehicles:a_10 -21 -60 108
+/summon ashvehicles:pantsir_s1 -7 -60 108
+/summon ashvehicles:f_22 7 -60 108
+/summon ashvehicles:tiger_1 21 -60 108
+/summon ashvehicles:f_15 35 -60 108
+/summon ashvehicles:m1a2 49 -60 108
+/summon ashvehicles:su_27 63 -60 108
+/summon ashvehicles:t_90m 77 -60 108
+/summon ashvehicles:pantsir_s1 -77 -60 120
+/summon ashvehicles:f_22 -63 -60 120
+/summon ashvehicles:tiger_1 -49 -60 120
+/summon ashvehicles:f_15 -35 -60 120
+/summon ashvehicles:m1a2 -21 -60 120
+/summon ashvehicles:su_27 -7 -60 120
+/summon ashvehicles:t_90m 7 -60 120
+/summon ashvehicles:ah-64 21 -60 120
+/summon ashvehicles:type10 35 -60 120
+/summon ashvehicles:f_16 49 -60 120
+/summon ashvehicles:leopard_2a6 63 -60 120
+/summon ashvehicles:a_10 77 -60 120
+wait 300
+shot crowd
+parts
+fps reset
+wait 200
+fps crowd1
+wait 200
+fps crowd2
+/tp @s 0 -35 -140 0 8
+wait 200
+shot ghosts
+fps reset
+wait 200
+fps ghosts
+/tp @s 0 -40 -5 0 20
+/time set midnight
+wait 60
+shot crowd_night

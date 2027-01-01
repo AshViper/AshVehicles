@@ -1,0 +1,131 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule randomTickSpeed 0
+/time set noon
+/weather clear
+/gamemode creative
+/tp @s 0 -20 150 0 40
+wait 160
+/forceload add -32 -48 31 207
+/forceload add -32 208 31 463
+wait 160
+/fill -25 -60 0 25 -50 31 water
+/fill -25 -60 32 25 -50 63 water
+/fill -25 -60 64 25 -50 95 water
+/fill -25 -60 96 25 -50 127 water
+/fill -25 -60 128 25 -50 159 water
+/fill -25 -60 160 25 -50 191 water
+/fill -25 -60 192 25 -50 223 water
+/fill -25 -60 224 25 -50 255 water
+/fill -25 -60 256 25 -50 287 water
+/fill -25 -60 288 25 -50 319 water
+/fill -25 -60 320 25 -50 351 water
+/fill -25 -60 352 25 -50 383 water
+/fill -25 -60 384 25 -50 415 water
+/fill -25 -60 416 25 -50 447 water
+/summon ashvehicles:cvn73 0 -49 100 {Tags:["cv"]}
+wait 900
+/summon ashvehicles:a_10 0 -29.5 60 {Tags:["p"]}
+/summon ashvehicles:m1a2 -12 -29.5 90 {Tags:["t"]}
+/summon ashvehicles:uh_60 0 -29.5 130 {Tags:["h"]}
+/summon minecraft:armor_stand 5 -29.5 100 {Tags:["st"]}
+/summon minecraft:cow -6 -29.5 105 {Tags:["cow"],NoAI:1b}
+wait 100
+# parked
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+/ride @s mount @e[tag=cv,limit=1]
+wait 40
+down key.ashvehicles.drive_forward
+wait 400
+up key.ashvehicles.drive_forward
+down key.ashvehicles.drive_forward
+down key.ashvehicles.steer_left
+wait 60
+up key.ashvehicles.steer_left
+up key.ashvehicles.drive_forward
+# underway
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+/ride @s dismount
+wait 5
+/ride @s mount @e[tag=t,limit=1]
+wait 10
+down key.ashvehicles.drive_forward
+wait 60
+up key.ashvehicles.drive_forward
+wait 10
+# tank on moving deck
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+camera back
+wait 3
+shot sea1
+/ride @s dismount
+wait 5
+/ride @s mount @e[tag=h,limit=1]
+wait 20
+down key.ashvehicles.throttle_up
+wait 60
+up key.ashvehicles.throttle_up
+wait 10
+# up
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+down key.ashvehicles.throttle_down
+wait 140
+up key.ashvehicles.throttle_down
+wait 40
+# landed on moving deck
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+shot sea2
+/ride @s dismount
+wait 5
+/kill @e[tag=p]
+wait 3
+/execute at @e[tag=cv,limit=1] run summon ashvehicles:a_10 ~ ~24 ~-40 {Tags:["p"],GearDown:1b}
+/ride @s mount @e[tag=p,limit=1]
+wait 100
+# touchdown
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+shot sea3
+/ride @s dismount
+wait 5
+wait 160
+# stopped
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cv,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=p,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=t,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=h,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=st,limit=1] Pos
+/execute as @e[tag=cv] at @s run data get entity @e[tag=cow,limit=1] Pos
+/data get entity @e[tag=p,limit=1] Health
+/data get entity @e[tag=t,limit=1] Health
+/data get entity @e[tag=h,limit=1] Health
+/data get entity @e[tag=cv,limit=1] Health

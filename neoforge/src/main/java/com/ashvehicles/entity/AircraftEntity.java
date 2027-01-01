@@ -5925,6 +5925,13 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
      * からになる。ファイルがもう記述しなくなった箱は、空中に残さず機体内部へ畳み込む。
      */
     private void tickParts() {
+        if (this.partsSettled(this.stanceSink(1.0F), this.getRampAngle(1.0F), this.getBayProgress(1.0F),
+                this.getVtolProgress(1.0F), this.getWingSweep(1.0F))) {
+            this.carryStanders();
+
+            return;
+        }
+
         List<VehicleShape.Box> shape = this.getShape().boxes();
 
         List<AircraftDefinition.Hardpoint> hardpoints = this.getStats().hardpoints();
@@ -7525,11 +7532,21 @@ if (this.horizontalCollision && before - after > Math.max(limit, safe)) {
         double underside = this.isWrecked() ? Hitboxes.UNDERSIDE_NONE : this.scrapeLine();
         Hitbox[] boxes = new Hitbox[shape.size()];
         Vec3[] stops = new Vec3[shape.size()];
+        AABB whole = null;
 
         for (int i = 0; i < boxes.length; i++) {
             // 実際に寝ている姿の箱をブロックに対してスイープする。バンクした主翼は斜めの薄板を占めるが、その
             // 薄板を囲む直立の板で止めると、旋回でロールした機体は何も無い空気に急停止させられる。
             boxes[i] = this.hitbox(shape.get(i));
+            whole = whole == null ? boxes[i].reach() : whole.minmax(boxes[i].reach());
+        }
+
+        // 機体全体を囲む範囲に当たり得るブロックが無ければ、箱ごとに引き直しても無い。
+        if (Hitboxes.nothingAbove(this, whole.expandTowards(movement), underside)) {
+            return movement;
+        }
+
+        for (int i = 0; i < boxes.length; i++) {
             Vec3 stopped = Hitboxes.throughBlocks(this, boxes[i], movement, underside);
             stops[i] = stopped;
 

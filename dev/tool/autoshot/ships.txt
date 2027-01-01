@@ -1,0 +1,132 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set noon
+/weather clear
+/gamemode spectator
+hud off
+distance 24
+/tp @s 0 70 -60 0 25
+wait 300
+fps reset
+wait 60
+fps empty
+/summon ashvehicles:cvn73 -180 -60 10
+/summon ashvehicles:ddg125 -140 -60 10
+/summon ashvehicles:yamato -100 -60 10
+/summon ashvehicles:missouri -60 -60 10
+/summon ashvehicles:nelson -20 -60 10
+/summon ashvehicles:ddg125 20 -60 10
+/summon ashvehicles:lcu_mk10 60 -60 10
+/summon ashvehicles:lcu1610 100 -60 10
+/summon ashvehicles:cvn73 140 -60 10
+/summon ashvehicles:ddg125 180 -60 10
+/summon ashvehicles:yamato -180 -60 42
+/summon ashvehicles:missouri -140 -60 42
+/summon ashvehicles:nelson -100 -60 42
+/summon ashvehicles:ddg125 -60 -60 42
+/summon ashvehicles:lcu_mk10 -20 -60 42
+/summon ashvehicles:lcu1610 20 -60 42
+/summon ashvehicles:cvn73 60 -60 42
+/summon ashvehicles:ddg125 100 -60 42
+/summon ashvehicles:yamato 140 -60 42
+/summon ashvehicles:missouri 180 -60 42
+/summon ashvehicles:nelson -180 -60 74
+/summon ashvehicles:ddg125 -140 -60 74
+/summon ashvehicles:lcu_mk10 -100 -60 74
+/summon ashvehicles:lcu1610 -60 -60 74
+/summon ashvehicles:cvn73 -20 -60 74
+/summon ashvehicles:ddg125 20 -60 74
+/summon ashvehicles:yamato 60 -60 74
+/summon ashvehicles:missouri 100 -60 74
+/summon ashvehicles:nelson 140 -60 74
+/summon ashvehicles:ddg125 180 -60 74
+/summon ashvehicles:lcu_mk10 -180 -60 106
+/summon ashvehicles:lcu1610 -140 -60 106
+/summon ashvehicles:cvn73 -100 -60 106
+/summon ashvehicles:ddg125 -60 -60 106
+/summon ashvehicles:yamato -20 -60 106
+/summon ashvehicles:missouri 20 -60 106
+/summon ashvehicles:nelson 60 -60 106
+/summon ashvehicles:ddg125 100 -60 106
+/summon ashvehicles:lcu_mk10 140 -60 106
+/summon ashvehicles:lcu1610 180 -60 106
+/summon ashvehicles:cvn73 -180 -60 138
+/summon ashvehicles:ddg125 -140 -60 138
+/summon ashvehicles:yamato -100 -60 138
+/summon ashvehicles:missouri -60 -60 138
+/summon ashvehicles:nelson -20 -60 138
+/summon ashvehicles:ddg125 20 -60 138
+/summon ashvehicles:lcu_mk10 60 -60 138
+/summon ashvehicles:lcu1610 100 -60 138
+/summon ashvehicles:cvn73 140 -60 138
+/summon ashvehicles:ddg125 180 -60 138
+/summon ashvehicles:yamato -180 -60 170
+/summon ashvehicles:missouri -140 -60 170
+/summon ashvehicles:nelson -100 -60 170
+/summon ashvehicles:ddg125 -60 -60 170
+/summon ashvehicles:lcu_mk10 -20 -60 170
+/summon ashvehicles:lcu1610 20 -60 170
+/summon ashvehicles:cvn73 60 -60 170
+/summon ashvehicles:ddg125 100 -60 170
+/summon ashvehicles:yamato 140 -60 170
+/summon ashvehicles:missouri 180 -60 170
+/summon ashvehicles:nelson -180 -60 202
+/summon ashvehicles:ddg125 -140 -60 202
+/summon ashvehicles:lcu_mk10 -100 -60 202
+/summon ashvehicles:lcu1610 -60 -60 202
+/summon ashvehicles:cvn73 -20 -60 202
+/summon ashvehicles:ddg125 20 -60 202
+/summon ashvehicles:yamato 60 -60 202
+/summon ashvehicles:missouri 100 -60 202
+/summon ashvehicles:nelson 140 -60 202
+/summon ashvehicles:ddg125 180 -60 202
+/summon ashvehicles:lcu_mk10 -180 -60 234
+/summon ashvehicles:lcu1610 -140 -60 234
+/summon ashvehicles:cvn73 -100 -60 234
+/summon ashvehicles:ddg125 -60 -60 234
+/summon ashvehicles:yamato -20 -60 234
+/summon ashvehicles:missouri 20 -60 234
+/summon ashvehicles:nelson 60 -60 234
+/summon ashvehicles:ddg125 100 -60 234
+/summon ashvehicles:lcu_mk10 140 -60 234
+/summon ashvehicles:lcu1610 180 -60 234
+/summon ashvehicles:cvn73 -180 -60 266
+/summon ashvehicles:ddg125 -140 -60 266
+/summon ashvehicles:yamato -100 -60 266
+/summon ashvehicles:missouri -60 -60 266
+/summon ashvehicles:nelson -20 -60 266
+/summon ashvehicles:ddg125 20 -60 266
+/summon ashvehicles:lcu_mk10 60 -60 266
+/summon ashvehicles:lcu1610 100 -60 266
+/summon ashvehicles:cvn73 140 -60 266
+/summon ashvehicles:ddg125 180 -60 266
+/summon ashvehicles:yamato -180 -60 298
+/summon ashvehicles:missouri -140 -60 298
+/summon ashvehicles:nelson -100 -60 298
+/summon ashvehicles:ddg125 -60 -60 298
+/summon ashvehicles:lcu_mk10 -20 -60 298
+/summon ashvehicles:lcu1610 20 -60 298
+/summon ashvehicles:cvn73 60 -60 298
+/summon ashvehicles:ddg125 100 -60 298
+/summon ashvehicles:yamato 140 -60 298
+/summon ashvehicles:missouri 180 -60 298
+wait 200
+shot ships
+parts
+fps reset
+wait 120
+fps ships100a
+wait 120
+fps ships100b
+/tp @s 0 -50 -40 0 0
+wait 40
+shot deck
+fps reset
+wait 100
+fps ships100low
+/tp @s 0 20 -250 0 5
+wait 100
+shot shipsfar
+fps reset
+wait 100
+fps ships100far

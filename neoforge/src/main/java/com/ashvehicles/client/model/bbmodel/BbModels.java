@@ -120,7 +120,7 @@ public final class BbModels {
                     });
 
                     Minecraft.getInstance().execute(() -> {
-                        BoneMesh.releaseBuffers();
+                        com.ashvehicles.client.model.BoneInstances.clear();
                         register(textures);
                     });
 

@@ -2,6 +2,7 @@ package com.ashvehicles.client.renderer;
 
 import java.util.List;
 
+import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.data.Definitions;
 import com.ashvehicles.aircraft.AircraftDefinition;
 import com.ashvehicles.vehicle.VehicleChassis;
@@ -76,12 +77,20 @@ public class AircraftRenderer extends VehicleRenderer<AircraftEntity> {
     private void renderSolid(AircraftEntity aircraft, float yaw, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight) {
         super.render(aircraft, yaw, partialTick, poseStack, bufferSource, packedLight);
-        AfterburnerPlume.draw(aircraft, partialTick, poseStack, bufferSource);
-        NavLights.draw(aircraft, partialTick, poseStack, bufferSource);
 
-        if (!this.drawingGhost) {
-            CockpitDisplays.draw(aircraft, partialTick, poseStack, bufferSource);
-            CockpitDisplays.drawHud(aircraft, partialTick, poseStack, bufferSource);
+        boolean ghost = this.drawingGhost;
+
+        BoneInstances.after(poseStack, at -> {
+            AfterburnerPlume.draw(aircraft, partialTick, at, bufferSource);
+            NavLights.draw(aircraft, partialTick, at, bufferSource);
+
+            if (!ghost) {
+                CockpitDisplays.draw(aircraft, partialTick, at, bufferSource);
+                CockpitDisplays.drawHud(aircraft, partialTick, at, bufferSource);
+            }
+        });
+
+        if (!ghost) {
             this.drawChests(aircraft, partialTick, poseStack, bufferSource, packedLight);
         }
 

@@ -3,6 +3,8 @@ package com.ashvehicles.client.renderer;
 import com.ashvehicles.client.ghost.GhostRenderDispatcher;
 import com.ashvehicles.client.model.FoldingWings;
 import com.ashvehicles.client.model.WeaponModel;
+import com.ashvehicles.client.model.BoneGpu;
+import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.client.model.BoneMesh;
 import com.ashvehicles.entity.RocketEntity;
 import com.ashvehicles.weapon.WeaponDefinition;
@@ -10,12 +12,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -79,8 +83,8 @@ public class RocketRenderer extends GeoEntityRenderer<RocketEntity> {
             // applyRotations はモデルのために最後に半回転するので、ここで +Z を進行方向へ戻す
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             float time = (rocket.level().getGameTime() % 100000L) + partialTick;
-            AfterburnerPlume.motor(flame.colour(), flame.size(), flame.length(), rocket.ignitionFlare(partialTick),
-                    time, rocket.getId(), poseStack, bufferSource);
+            BoneInstances.after(poseStack, at -> AfterburnerPlume.motor(flame.colour(), flame.size(), flame.length(),
+                    rocket.ignitionFlare(partialTick), time, rocket.getId(), at, bufferSource));
             poseStack.popPose();
         }
     }
@@ -121,11 +125,23 @@ public class RocketRenderer extends GeoEntityRenderer<RocketEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
     }
 
+    /** {@link BoneGpu#batchable} の答え。 */
+    private RenderType gpuType;
+
+    @Override
+    public void actuallyRender(PoseStack poseStack, RocketEntity animatable, BakedGeoModel model, RenderType renderType,
+            MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
+            int packedLight, int packedOverlay, int colour) {
+        this.gpuType = BoneGpu.batchable(renderType, this.getTextureLocation(animatable), bufferSource);
+        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender,
+                partialTick, packedLight, packedOverlay, colour);
+    }
+
     /** 回転まで焼き込んだ頂点の配列から描く。{@link BoneMesh} 参照。 */
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight,
             int packedOverlay, int colour) {
-        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour, null)) {
+        if (!BoneMesh.draw(poseStack, bone, buffer, packedLight, packedOverlay, colour, this.gpuType)) {
             super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         }
     }

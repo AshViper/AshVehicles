@@ -2,8 +2,9 @@ package com.ashvehicles.client.renderer;
 
 import com.ashvehicles.client.ThermalTargets;
 import com.ashvehicles.client.ghost.GhostRenderDispatcher;
+import com.ashvehicles.client.model.BoneGpu;
+import com.ashvehicles.client.model.BoneInstances;
 import com.ashvehicles.client.model.BoneMesh;
-import net.minecraft.client.renderer.OutlineBufferSource;
 import com.ashvehicles.entity.VehicleEntityBase;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -145,11 +146,12 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
     @Override
     public void render(T animatable, float entityYaw, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight) {
-        VehicleShadow.render(animatable, partialTick, poseStack, bufferSource, packedLight);
+        BoneInstances.after(poseStack,
+                at -> VehicleShadow.render(animatable, partialTick, at, bufferSource, packedLight));
         super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
-    /** 頂点バッファで描いてよい描画型。輪郭の写しを取る時と半透明の時は null。 */
+    /** {@link BoneGpu#batchable} の答え。 */
     private RenderType gpuType;
 
     @Override
@@ -157,8 +159,7 @@ public abstract class VehicleRenderer<T extends VehicleEntityBase & GeoEntity> e
             float partialTick) {
         RenderType type = super.getRenderType(animatable, texture, bufferSource, partialTick);
 
-        this.gpuType = !(bufferSource instanceof OutlineBufferSource) && type == RenderType.entityCutoutNoCull(texture)
-                ? type : null;
+        this.gpuType = BoneGpu.batchable(type, texture, bufferSource);
 
         return type;
     }

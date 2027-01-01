@@ -22,12 +22,12 @@ Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（主要機能は移植
 | 場所 | 中身 |
 |---|---|
 | `{common,neoforge}/src/main/java/com/ashvehicles/` | `AshVehicles` / `AshVehiclesClient` / `Config` が入口 |
-| `client/` (146) | 描画・HUD・カメラ・音。`ghost` `model`（`model/obj` が OBJ を GeckoLib の模型に焼く。`obj-models-bake-into-the-geckolib-cache`） `renderer` `screen` `particle` `sound` `item` |
-| `entity/` (31) | `VehicleEntityBase` → `AircraftEntity` / `GroundVehicleEntity`、投射体、チャンク読み込み系 |
+| `client/` (189) | 描画・HUD・カメラ・音。`ghost` `model`（`model/obj` が OBJ を GeckoLib の模型に焼く。`obj-models-bake-into-the-geckolib-cache`） `renderer` `screen` `particle` `sound` `item` |
+| `entity/` (43) | `VehicleEntityBase` → `AircraftEntity` / `GroundVehicleEntity`、投射体、チャンク読み込み系 |
 | `weapon/` (20) `sensor/` (4) | 兵装定義とシーカー |
 | `match/` (9) `command/` (2) | チームデスマッチの帳簿と進行、AI の名簿と補充、`/tdm`（`/tdm ai` を含む） |
 | `ai/` (89) | 地上車両と航空機の戦闘 AI（航空機は `AirPilot` と `ai/air`、`aircraft-bots-strike-from-passes`）。車両に付く操縦役（`bots-are-a-pilot-object-on-the-vehicle`）を、観測・地図・拠点・判断・戦術・経路・射撃・操縦・記録・版の層に分けてある（`battle-ai-is-layered-with-a-discrete-action-policy`、仕様書 `85 戦闘AI`）。試合を重ねて覚える地図はワールドに保存する（`map-memory-is-counted-not-trained`） |
-| `mixin/` (27) | `ashvehicles.mixins.json`。チャンク送信・生成・描画順に手を入れている |
+| `mixin/` (29) | `ashvehicles.mixins.json`。チャンク送信・生成・描画順に手を入れている |
 | `network/` (21) `registry/` (8) `data/` (6) | パケット、登録、定義読み込みとコンテンツパック |
 | `tool/autoshot/` | 実機確認(mc-autoshot スキル)の台本。スキルが言う `tools/autoshot/` はこのプロジェクトではここ |
 | `tool/vehicle-editor.html` | 機体定義のブラウザエディタ。当たり判定箱・パイロン・座席と目・カメラ・MFD（`camera.displays`、模型から自動検出）・履帯（`model.track`、専用タブ。ゲームと同じ敷き方で描き、帯だけが見る車輪の位置と半径の直し `axles` も置く）を1画面で置き、一人称／三人称の透視プレビューを持つ（`vehicle-editor-drives-headless`） |

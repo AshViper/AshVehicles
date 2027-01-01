@@ -308,10 +308,15 @@ public final class BonePoser {
             return;
         }
 
-        Vector3f low = new Vector3f(Float.MAX_VALUE);
-        Vector3f high = new Vector3f(-Float.MAX_VALUE);
-        reach(bone, low, high);
-        Vector3f bore = low.add(high).mul(0.5F).sub(bone.pivot);
+        // Walks every corner of the gun, and a ship has dozens of stations: once per model, not once per frame.
+        if (bone.bore == null) {
+            Vector3f low = new Vector3f(Float.MAX_VALUE);
+            Vector3f high = new Vector3f(-Float.MAX_VALUE);
+            reach(bone, low, high);
+            bone.bore = low.add(high).mul(0.5F).sub(bone.pivot);
+        }
+
+        Vector3f bore = bone.bore;
 
         if (Math.abs(bore.z) >= Math.abs(bore.x)) {
             turnAboutX(name, degrees);

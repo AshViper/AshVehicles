@@ -116,9 +116,28 @@ public final class AutoShot {
                 mc.options.enableVsync().set(false);
                 mc.options.framerateLimit().set(260);
                 long now = System.nanoTime();
-                LOG.info("[autoshot] FPS {} {}", a[1], (frames * 1_000_000_000L) / Math.max(1L, now - since));
+                LOG.info("[autoshot] FPS {} {} entities={}", a[1], Math.round(frames * 1.0E10 / Math.max(1L, now - since)) / 10.0,
+                        mc.level.getEntityCount());
                 frames = 0;
                 since = now;
+            }
+            case "distance" -> {
+                mc.options.renderDistance().set(Integer.parseInt(a[1]));
+                mc.options.simulationDistance().set(Integer.parseInt(a[1]));
+            }
+            case "parts" -> {
+                int wrong = 0;
+                int found = 0;
+                for (net.minecraft.world.entity.Entity one : mc.level.entitiesForRendering()) {
+                    net.minecraft.world.phys.AABB box = one.getBoundingBox().inflate(4.0);
+                    java.util.Set<Object> want = new java.util.HashSet<>();
+                    for (var part : mc.level.getPartEntities()) if (part.getBoundingBox().intersects(box)) want.add(part);
+                    java.util.Set<Object> got = new java.util.HashSet<>(mc.level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                            part -> part instanceof net.neoforged.neoforge.entity.PartEntity));
+                    found += got.size();
+                    if (!got.equals(want)) wrong++;
+                }
+                LOG.info("[autoshot] FPS parts-{} {}", wrong == 0 && found > 0 ? "OK" : "FAIL", found);
             }
             case "shot" -> {
                 Screenshot.grab(mc.gameDirectory, a[1] + ".png", mc.getMainRenderTarget(), c -> {});

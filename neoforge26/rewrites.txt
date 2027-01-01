@@ -329,3 +329,6 @@ LateGlow\.draw\(poseStack, buffers, \(ps, bufs\) -> (draw|drawShip)\((.*), ps, b
 private static final class (PlumeRenderType|LightRenderType) extends RenderType \{[\s\S]*\n    \}(?=\s*\n\}) => 
 # 26.1 moved the modifier keys onto Minecraft.
 (?<![.\w])hasShiftDown\(\) => net.minecraft.client.Minecraft.getInstance().hasShiftDown()
+\bupdateInWaterStateAndDoFluidPushing\b => updateFluidInteraction
+# 26.1 looks for the blocks an entity is in from its size, not from the box that inKeel() swapped in: hand it that one.
+( {4})(private AABB inKeel\(\) \{) => $1@Override\n    protected AABB makeBoundingBox(Vec3 at) {\n        AABB now = this.getBoundingBox();\n        AABB box = super.makeBoundingBox(at);\n\n        return Math.abs(now.getXsize() - 1.0) < 1.0E-6 && Math.abs(now.getZsize() - 1.0) < 1.0E-6\n                ? new AABB(at.x - 0.5, box.minY, at.z - 0.5, at.x + 0.5, box.maxY, at.z + 0.5) : box;\n    }\n\n    $2
