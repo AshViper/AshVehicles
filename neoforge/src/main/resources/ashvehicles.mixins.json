@@ -34,7 +34,8 @@
     "ObjModelLoadMixin",
     "PilotChunkGateMixin",
     "PlayerDrawDistanceMixin",
-    "SectionCompileOrderMixin"
+    "SectionCompileOrderMixin",
+    "ShadowPassMixin"
   ],
   "injectors": {
     "defaultRequire": 1

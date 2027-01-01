@@ -6,10 +6,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -39,7 +42,7 @@ import net.minecraft.client.renderer.ShaderInstance;
  * <p>溜めた分は後から描かれる。深度を書かない物（炎・灯火・計器）を先に描くと機体に塗り潰されるので、
  * それらは {@link #after} へ渡す。
  *
- * <p>シェーダーはバニラの {@code rendertype_entity_cutout_no_cull} と同じ計算に、ボーンの行列と GeckoLib の
+ * <p>シェーダーパック中は {@link PackBones} が描く。それ以外のシェーダーはバニラの {@code rendertype_entity_cutout_no_cull} と同じ計算に、ボーンの行列と GeckoLib の
  * 薄い板の法線直し（{@code fixInvertedFlatCube}）を足した物。
  */
 public final class BoneInstances {
@@ -47,8 +50,7 @@ public final class BoneInstances {
 
     /** 位置 float×3、UV float×2、法線 byte×3 と厚さ 0 の軸 byte×1。 */
     private static final int VERTEX_BYTES = 24;
-    /** 行列の3行 float×12、色、光、オーバーレイ。 */
-    private static final int INSTANCE_INTS = 15;
+    private static final int INSTANCE_INTS = BoneStream.INSTANCE_INTS;
 
     private static final String VERTEX = """
             #version 150
@@ -133,11 +135,15 @@ public final class BoneInstances {
     /** {@code -Dashvehicles.gpuBones=false} で切る。見た目と速さの比較用。 */
     private static boolean usable = !"false".equals(System.getProperty("ashvehicles.gpuBones"));
     private static boolean recording;
+    /** 描くのはシェーダーパックのプログラム（{@link PackBones}）。 */
+    private static boolean packed;
+    private static int entity;
+    private static int item;
 
     private static final List<Batch> ACTIVE = new ArrayList<>();
     /** 背景と混ぜる描画型。 */
     private static final Set<RenderType> FADED = Collections.newSetFromMap(new IdentityHashMap<>());
-    private static final List<Mesh> UPLOADED = new ArrayList<>();
+    private static final Set<Mesh> UPLOADED = new HashSet<>();
     private static List<Runnable> after = new ArrayList<>();
 
     private static int program;
@@ -160,12 +166,23 @@ public final class BoneInstances {
         private final List<Batch> batches = new ArrayList<>(1);
         private int array;
         private int buffer;
+        @Nullable
+        private BoneStream.Mesh stream;
 
         public Mesh(float[] vertices, float[] normals, boolean smooth, byte[] flat) {
             this.vertices = vertices;
             this.normals = normals;
             this.smooth = smooth;
             this.flat = flat;
+        }
+
+        private BoneStream.Mesh stream() {
+            if (this.stream == null) {
+                this.stream = new BoneStream.Mesh(this.vertices);
+                UPLOADED.add(this);
+            }
+
+            return this.stream;
         }
 
         private Batch batch(RenderType type) {
@@ -197,6 +214,11 @@ public final class BoneInstances {
 
     /** これ以降 {@link #add} を受け付ける。前のフレームが途中で落ちて残した分は捨てる。 */
     public static void begin() {
+        begin(false);
+    }
+
+    /** @param pack シェーダーパックのプログラムで描く段か */
+    public static void begin(boolean pack) {
         if (usable && program == 0) {
             usable = build();
         }
@@ -204,7 +226,18 @@ public final class BoneInstances {
         ACTIVE.forEach(batch -> batch.count = 0);
         ACTIVE.clear();
         after.clear();
-        recording = usable;
+        recording = usable && (!pack || BoneStream.ready());
+        packed = pack;
+    }
+
+    public static boolean isPacked() {
+        return packed;
+    }
+
+    /** これから溜める物の、シェーダーパックが見るエンティティの番号。 */
+    public static void identify(int entityId, int blockEntityId, int itemId) {
+        entity = entityId & 0xFFFF | blockEntityId << 16;
+        item = itemId & 0xFFFF;
     }
 
     /** この型は背景と混ざる。不透明な物の後に、深度だけを先に置いてから描く。 */
@@ -253,6 +286,8 @@ public final class BoneInstances {
         data[at + 12] = colour & 0xFF00FF00 | colour >> 16 & 0xFF | (colour & 0xFF) << 16;
         data[at + 13] = light;
         data[at + 14] = overlay;
+        data[at + 15] = entity;
+        data[at + 16] = item;
     }
 
     /** 溜めた機体の上に重なる物。溜めていない時はその場で描く。 */
@@ -295,7 +330,10 @@ public final class BoneInstances {
         int size = 0;
 
         for (Batch batch : ACTIVE) {
-            upload(batch.mesh);
+            if (!packed) {
+                upload(batch.mesh);
+            }
+
             size += batch.count * INSTANCE_INTS;
         }
 
@@ -312,6 +350,16 @@ public final class BoneInstances {
         staging.flip();
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, instances);
         GL15.glBufferData(GL15.GL_ARRAY_BUFFER, staging, GL15.GL_STREAM_DRAW);
+
+        if (packed) {
+            List<BoneStream.Copies<RenderType>> copies = new ArrayList<>(ACTIVE.size());
+            ACTIVE.forEach(batch -> copies.add(new BoneStream.Copies<>(batch.mesh.stream(), batch.type, batch.count)));
+            PackBones.draw(copies, instances);
+            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+            VertexBuffer.unbind();
+
+            return;
+        }
 
         int solid = 0;
         long solidBytes = 0L;
@@ -524,6 +572,11 @@ public final class BoneInstances {
             GL30.glDeleteVertexArrays(mesh.array);
             GL15.glDeleteBuffers(mesh.buffer);
             mesh.array = 0;
+
+            if (mesh.stream != null) {
+                mesh.stream.delete();
+                mesh.stream = null;
+            }
         }
 
         UPLOADED.clear();

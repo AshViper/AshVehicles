@@ -176,6 +176,7 @@ com/ashvehicles/client/ghost/dh/DHRendererBridge.java
 com/ashvehicles/client/ghost/geo/PlainVertices.java
 com/ashvehicles/client/item/GeneratedItemModels.java
 com/ashvehicles/client/model/BakedGeometry.java
+com/ashvehicles/client/model/BoneStream.java
 com/ashvehicles/client/model/TrackBelt.java
 com/ashvehicles/client/model/WheelGround.java
 com/ashvehicles/client/model/bbmodel/BbModelFile.java
@@ -191,6 +192,7 @@ com/ashvehicles/client/renderer/AfterburnerPlume.java
 com/ashvehicles/client/renderer/CountermeasureRenderer.java
 com/ashvehicles/client/renderer/DesignationRenderer.java
 com/ashvehicles/client/renderer/EjectedSeatRenderer.java
+com/ashvehicles/client/renderer/HitMarks.java
 com/ashvehicles/client/renderer/Litter.java
 com/ashvehicles/client/renderer/NavLights.java
 com/ashvehicles/client/renderer/SmokeCloud.java
@@ -336,6 +338,7 @@ com/ashvehicles/network/EjectPayload.java
 com/ashvehicles/network/GroundVehicleInputPayload.java
 com/ashvehicles/network/GunCrewPayload.java
 com/ashvehicles/network/GunTriggerPayload.java
+com/ashvehicles/network/HitMarkPayload.java
 com/ashvehicles/network/HitReportPayload.java
 com/ashvehicles/network/LiveryPayload.java
 com/ashvehicles/network/MatchStatePayload.java

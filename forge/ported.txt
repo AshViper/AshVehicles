@@ -319,6 +319,7 @@ com/ashvehicles/match/MatchAnchors.java
 com/ashvehicles/match/MatchState.java
 com/ashvehicles/match/MatchTeam.java
 com/ashvehicles/menu/VehicleWorkbenchMenu.java
+com/ashvehicles/mixin/ShadowPassMixin.java
 com/ashvehicles/network/AiDebugPayload.java
 com/ashvehicles/network/AircraftInputPayload.java
 com/ashvehicles/network/BlastPowerPayload.java
