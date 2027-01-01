@@ -30,7 +30,7 @@ Gradle は4フォルダ。**`neoforge26/`** は 26.1 版（主要機能は移植
 | `mixin/` (27) | `ashvehicles.mixins.json`。チャンク送信・生成・描画順に手を入れている |
 | `network/` (21) `registry/` (8) `data/` (6) | パケット、登録、定義読み込みとコンテンツパック |
 | `tool/autoshot/` | 実機確認(mc-autoshot スキル)の台本。スキルが言う `tools/autoshot/` はこのプロジェクトではここ |
-| `tool/vehicle-editor.html` | 機体定義のブラウザエディタ。当たり判定箱・パイロン・座席と目・カメラ・MFD（`camera.displays`、模型から自動検出）・履帯（`model.track`、ゲームと同じ敷き方で描く）を1画面で置き、一人称／三人称の透視プレビューを持つ（`vehicle-editor-drives-headless`） |
+| `tool/vehicle-editor.html` | 機体定義のブラウザエディタ。当たり判定箱・パイロン・座席と目・カメラ・MFD（`camera.displays`、模型から自動検出）・履帯（`model.track`、専用タブ。ゲームと同じ敷き方で描き、帯だけが見る車輪の位置と半径の直し `axles` も置く）を1画面で置き、一人称／三人称の透視プレビューを持つ（`vehicle-editor-drives-headless`） |
 | `docs/texture-guide.md` | テクスチャの書き方の手引き（他の AI にも渡せる自己完結版）。ゲームが読む規則・画風・手順・合格基準。画風の癖を変えたらここと `textures-are-pixel-art-panels` の両方を直す |
 | `tool/import/` | `F:/AIModel/BBModels` の模型の一括取り込み。`build.py`（脚アニメ・座席パーツからの乗員位置・定義・性能表・レシピ・名前）。`sizes.py` が頭の抜けない最小倍率を `sizes.json` に書き、`all.sh` が build → 当たり判定箱 → パイロン → 座席 → 脚（`gearhide.py` が格納し終わった脚と扉を非表示にする。引数なしで全機）→ MFD を順に通す。模型を変えたら `sizes.py` の後に `all.sh` |
 | `tool/dump_definitions.py` | 定義ファイルから実装一覧（機体・兵装の数値表）を Obsidian の `データ/` に生成 |

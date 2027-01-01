@@ -570,6 +570,14 @@
     </div>
   </details>
 
+  <details id="trackbox">
+    <summary data-t>Track</summary>
+    <div class="pad">
+      <div id="track"></div>
+      <div id="trackspec"></div>
+    </div>
+  </details>
+
   <details id="armsbox">
     <summary data-t>Armament</summary>
     <div class="pad">
@@ -1024,8 +1032,8 @@ const JA = {
   "on": "書く",
   "off|a block of the file": "書かない",
   "not written to the file": "この項目はファイルに書きません",
-  "Which link the run is built from is picked under Bones, and until it is there is no track.":
-    "どのリンクで履帯を組むかは<b>ボーン</b>で選びます。選ぶまで履帯はありません。",
+  "Until a link is picked there is no track.": "リンクを選ぶまで履帯はありません。",
+  "Track": "履帯",
   "Left out, a machine that drives has no radar at all and one that flies has the mod's own.":
     "書かない場合、地上車両はレーダー無し、航空機は MOD 既定のレーダーになります。",
   "its figures": "諸元",
@@ -1460,6 +1468,18 @@ const JA = {
   "Take all matching": "一致するものを全部",
   "track link": "履帯リンク",
   "The track runs round this": "履帯をこのボーンに巻く",
+  "Only a machine that drives has a track.": "履帯があるのは地上車両だけです。",
+  "Click a bone in the view to pick it, again for the one behind. Shift+click puts it under the track or takes it out. Drag a wheel's dot to move its axle for the track alone, or the picked wheel's circle to resize it. Only the left side is shown, and the right always follows it. Ctrl+click picks several wheels, to be dragged or typed for together.":
+    "ビューのボーンをクリックで選択、同じ所をもう一度で奥のボーン。Shift+クリックで履帯に巻く／外す。車輪の点をドラッグすると履帯が見る軸だけが動き、選択中の車輪の円をドラッグすると履帯が見る大きさだけが変わります。表示は左側だけで、調整は右側にも必ず入ります。Ctrl+クリックで車輪を複数選ぶと、ドラッグも数値もまとめて効きます。",
+  "mixed": "混在",
+  "%s has no opposite number on the other side: only this one was changed": "%s は反対側に対になるボーンが無いので、これだけを変えました",
+  "picked bone": "選択中のボーン",
+  "Use as the link": "リンクにする",
+  "axle up": "軸の上下",
+  "wheel radius, more or less": "車輪の半径の増減（＋で大きく）",
+  "axle forward": "軸の前後（＋が前）",
+  "The wheel itself stays as the model has it.": "車輪そのものの位置と大きさは模型のままです。",
+  "Back to the wheel's own axle and size": "車輪の軸と大きさに戻す",
   "%s links, %s apart. The link itself is %s long, and sits %s out when that is left empty.":
     "リンク %s 枚、間隔 %s。リンク自身の長さは %s、ずらしが空なら %s 外側。",
   "No track: it takes two wheels on a side, and a link with cubes on it.":
@@ -2577,6 +2597,66 @@ const trackWheels = () => {
 };
 
 /**
+ * A wheel as the track sees it: the middle of its cubes, moved by the track's own axle for it. The
+ * wheel that is drawn stays where the model has it ({@code own}); only the belt goes by this one.
+ */
+function trackWheel(name) {
+  const e = extentOf(boneCubes(name));
+  if (!e) return null;
+  const own = [0, 1, 2].map(j => (e.lo[j] + e.hi[j]) / 2), a = axleOf(name), k = state.scale;
+  const rim = Math.max(e.hi[1] - e.lo[1], e.hi[2] - e.lo[2]) / 2;
+  return { name, own, rim, x: own[0], y: own[1] + a.up * k, z: own[2] + a.forward * k,
+    r: rim && Math.max(rim + a.radius * k, 0.01 * k) };
+}
+
+const axleOf = name => Object.assign({ up: 0, forward: 0, radius: 0 }, (state.track.axles || {})[name]);
+
+/** Moves or resizes the wheel the track sees: any of up, forward and radius. The two sides are one track twice, so its opposite number always goes with it. */
+function setAxle(name, change) {
+  const axles = state.track.axles = state.track.axles || {};
+  const to = axleOf(name);
+  for (const k in change) to[k] = round3(change[k]);
+  axles[name] = to;
+  const twin = trackTwin(name);
+  if (twin) axles[twin] = { ...to };
+}
+
+/**
+ * The wheel's opposite number on the other side, or "". Each has to be the other's nearest, as torsion bars
+ * set one side's wheels a little behind the other's and no fixed distance tells that from the next wheel along.
+ */
+function trackTwin(name, among = trackWheels()) {
+  const all = [...new Set([name, ...among])].map(trackWheel).filter(Boolean);
+  const me = all.find(w => w.name === name);
+  if (!me) return "";
+  const like = all.filter(w => Math.abs(w.rim - me.rim) < me.rim * 0.1);
+  const nearest = to => like.filter(w => w.own[0] * to.own[0] < 0)
+    .map(w => [Math.hypot(Math.abs(w.own[0]) - Math.abs(to.own[0]), w.own[1] - to.own[1], w.own[2] - to.own[2]), w])
+    .filter(e => e[0] < me.rim * 2).sort((a, b) => a[0] - b[0])[0]?.[1];
+  const twin = nearest(me);
+  return twin && nearest(twin) === me ? twin.name : "";
+}
+
+/** The one of a pair the Track panel shows: the left. A wheel with no opposite number stands for itself. */
+const shownWheel = name => {
+  const w = trackWheels().includes(name) && trackWheel(name);
+  return w && w.own[0] > 0 ? trackTwin(name) || name : name;
+};
+const shownWheels = () => [...new Set(trackWheels().map(shownWheel))];
+
+/** The axles worth writing: the moved ones, on wheels the track runs round. */
+function axlesJson() {
+  const out = {};
+  for (const [name, a] of Object.entries(state.track.axles || {})) {
+    if (!trackWheels().includes(name)) continue;
+    const moved = {};
+    for (const k of ["up", "forward", "radius"]) if (a[k]) moved[k] = a[k];
+    if (Object.keys(moved).length) out[name] = moved;
+  }
+  return out;
+}
+
+/**
  * The track as the game lays it, or null where the game would lay none and draw the link as built.
  * The same arithmetic as client/model/TrackBelt.build; the two have to stay the same. The file's
  * pitch and outset are in the model's blocks, before the scale.
@@ -2594,9 +2674,7 @@ function trackBelts() {
   const outset = t.outset === "" ? half : t.outset * k;
   if (!(pitch >= 0.001 * k)) return null;
 
-  const wheels = trackWheels().map(n => extentOf(boneCubes(n))).filter(Boolean).map(e => ({
-    x: (e.lo[0] + e.hi[0]) / 2, y: (e.lo[1] + e.hi[1]) / 2, z: (e.lo[2] + e.hi[2]) / 2,
-    r: Math.max(e.hi[1] - e.lo[1], e.hi[2] - e.lo[2]) / 2 })).filter(w => w.r > 0);
+  const wheels = trackWheels().map(trackWheel).filter(w => w && w.r > 0);
   const middle = wheels.reduce((sum, w) => sum + w.x, 0) / wheels.length;
   let sides = [wheels.filter(w => w.x < middle), wheels.filter(w => w.x >= middle)];
   if (sides.some(side => !side.length)) sides = [wheels];
@@ -2648,7 +2726,8 @@ function withTrack(cubes) {
 
   const link = cubes.filter(c => c.bone === state.track.link);
   const out = cubes.filter(c => c.bone !== state.track.link);
-  for (const { x, ring, run, links, pitch } of track.belts) {
+  // The Track panel works on one side, and the other is the same again.
+  for (const { x, ring, run, links, pitch } of trackMode() ? track.belts.slice(0, 1) : track.belts) {
     const at = d => {
       d %= run[ring.length];
       let i = 0;
@@ -2668,14 +2747,166 @@ function withTrack(cubes) {
   return out;
 }
 
-/** Puts a bone under the track or takes it out. Back to the plain road wheels, the list is not written. */
+/** Puts a bone under the track or takes it out, with its opposite number. Back to the plain road wheels, the list is not written. */
 function toggleTrackWheel(name) {
   snapshot();
   const now = trackWheels();
-  const next = now.includes(name) ? now.filter(n => n !== name) : now.concat(name);
+  const on = now.includes(name), twin = trackTwin(name, on ? now : state.bones.map(b => b.name));
+  const pair = twin ? [name, twin] : [name];
+  const next = on ? now.filter(n => !pair.includes(n)) : now.concat(pair.filter(n => !now.includes(n)));
   const plain = next.length === state.roadWheels.length && next.every(n => state.roadWheels.includes(n));
   state.spec["model.track"].wheels = plain ? "" : next.join(", ");
+  state.isolate = shownWheel(state.isolate);
   renderSpec(); renderBones(); draw();
+  if (!twin) say(tr("%s has no opposite number on the other side: only this one was changed", name));
+}
+
+/** Whether the Track panel is up, which hands the view's left button to the running gear. */
+const trackMode = () => state.panel === "trackbox" && state.kind === "ground";
+
+function selectTrackBone(name) {
+  trackPicks = [];
+  state.isolate = shownWheel(name);
+  renderBones(); renderTrack(); draw();
+}
+
+/** The wheels picked along with state.isolate, which is the last one picked. */
+let trackPicks = [];
+const pickedWheels = () => shownWheels().filter(n => n === state.isolate || trackPicks.includes(n));
+
+/** Ctrl+click: puts a wheel in with the ones picked, or takes it out. */
+function pickWheelToo(name) {
+  const now = pickedWheels();
+  trackPicks = now.includes(name) ? now.filter(n => n !== name) : now.concat(name);
+  state.isolate = trackPicks[trackPicks.length - 1] || "";
+  renderBones(); renderTrack(); draw();
+}
+
+/** The wheel of the track whose axle is under the cursor, the picked one first and then the nearest to the eye. */
+function axleAt(sx, sy, w, h) {
+  return shownWheels().map(trackWheel).filter(Boolean).filter(t => {
+    const s = toScreen([t.x, t.y, t.z], w, h);
+    return Math.hypot(s[0] - sx, s[1] - sy) < 10;
+  }).sort((a, b) => (b.name === state.isolate) - (a.name === state.isolate)
+    || depthOf([a.x, a.y, a.z]) - depthOf([b.x, b.y, b.z]))[0] || null;
+}
+
+/** The picked wheel whose circle is under the cursor: that is what is dragged to resize it. */
+function rimAt(sx, sy, w, h) {
+  for (const t of pickedWheels().map(trackWheel)) if (t) for (let i = 0; i < 72; i++) {
+    const a = Math.PI * 2 * i / 72;
+    const s = toScreen([t.x, t.y + t.r * Math.sin(a), t.z + t.r * Math.cos(a)], w, h);
+    if (Math.hypot(s[0] - sx, s[1] - sy) < 5) return t;
+  }
+  return null;
+}
+
+/** Every bone under the cursor: the wheels of the track first, as a skirt is usually in front of them, then by nearness. */
+function bonesAt(sx, sy, w, h) {
+  const near = new Map();
+  for (const c of clipped(withTrack(posedCubes()))) {
+    const ring = hull(c.pts.map(p => toScreen(p, w, h)));
+    const inside = ring.length > 2 && ring.every((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      return (q[0] - p[0]) * (sy - p[1]) - (q[1] - p[1]) * (sx - p[0]) >= 0;
+    });
+    if (!inside) continue;
+    const d = Math.min(...c.pts.map(depthOf));
+    if (!(near.get(c.bone) <= d)) near.set(c.bone, d);
+  }
+  const wheels = trackWheels();
+  return [...new Set([...near].sort((a, b) => wheels.includes(b[0]) - wheels.includes(a[0]) || a[1] - b[1])
+    .map(e => shownWheel(e[0])))];
+}
+
+/** A click in the view. On the same spot again it goes to the next bone behind; with shift it also puts it on the track, with ctrl it picks one more wheel. */
+function clickTrack(sx, sy, w, h, shift, ctrl) {
+  const found = bonesAt(sx, sy, w, h);
+  if (ctrl) {
+    const wheel = axleAt(sx, sy, w, h)?.name || found.find(n => shownWheels().includes(n));
+    if (wheel) pickWheelToo(wheel);
+    return;
+  }
+  if (!found.length) return selectTrackBone("");
+  const last = clickTrack.last;
+  const again = !shift && last && Math.hypot(last[0] - sx, last[1] - sy) < 4 && found.includes(state.isolate);
+  clickTrack.last = [sx, sy];
+  const name = shift && found.includes(state.isolate) ? state.isolate
+    : found[again ? (found.indexOf(state.isolate) + 1) % found.length : 0];
+  state.isolate = name;
+  if (shift && name !== state.track.link) toggleTrackWheel(name);
+  selectTrackBone(name);
+}
+
+/** The track's own links, and the circle and axle of every wheel as it sees them, over the top of whatever hides them. */
+function drawTrack(g, P, cubes) {
+  const links = clipped(cubes.filter(c => c.bone === state.track.link));
+  // Lit whatever bone is picked, and lifted off a dark pane: a track is painted all but black.
+  if (links.length) drawSolid(g, links, P, depthOf, "", TH.pale ? 0 : 0.3);
+  const picked = pickedWheels();
+  for (const t of shownWheels().map(trackWheel).filter(Boolean)) {
+    const on = picked.includes(t.name);
+    g.strokeStyle = g.fillStyle = on ? TH.sel : COLOURS.seat;
+    g.lineWidth = on ? 2 : 1;
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI * 2 * i / 24;
+      g.lineTo(...P([t.x, t.y + t.r * Math.sin(a), t.z + t.r * Math.cos(a)]));
+    }
+    g.stroke();
+    const at = P([t.x, t.y, t.z]), own = P(t.own);
+    g.beginPath(); g.moveTo(own[0], own[1]); g.lineTo(at[0], at[1]); g.stroke();
+    g.beginPath(); g.arc(at[0], at[1], on ? 5 : 3, 0, Math.PI * 2); g.fill();
+  }
+}
+
+/** The Track panel above its figures: the link, what is picked, and the wheels the track runs round. */
+function renderTrack() {
+  const el = $("track");
+  if (!el) return;
+  if (state.kind !== "ground") { el.innerHTML = `<div class="muted">${tr("Only a machine that drives has a track.")}</div>`; return; }
+  const name = state.isolate, round = trackWheels().includes(name), picked = pickedWheels(), many = picked.length > 1;
+  const opts = ["", ...state.bones.map(b => b.name)].map(n =>
+    `<option value="${escapeHtml(n)}"${n === state.track.link ? " selected" : ""}>${n ? escapeHtml(n) : "—"}</option>`).join("");
+  // Blank where the picked wheels differ: what is typed then goes to all of them.
+  const shared = k => new Set(picked.map(n => axleOf(n)[k])).size === 1 ? axleOf(picked[0])[k] : "";
+  const figure = k => `<input data-axle="${k}" type="number" step="0.01" value="${shared(k)}" placeholder="${tr("mixed")}">`;
+  el.innerHTML = `<div class="muted">${tr("Click a bone in the view to pick it, again for the one behind. Shift+click puts it under the track or takes it out. Drag a wheel's dot to move its axle for the track alone, or the picked wheel's circle to resize it. Only the left side is shown, and the right always follows it. Ctrl+click picks several wheels, to be dragged or typed for together.")}</div>
+    <div class="sp"></div><label>${tr("track link")}</label><select id="f-link">${opts}</select>
+    <div class="muted" id="trackinfo" style="margin-top:4px"></div>
+    <div class="sp"></div><label>${tr("picked bone")}: ${many ? escapeHtml(picked.join(", ")) : name ? escapeHtml(name) : "—"}</label>`
+    + (name && name !== state.track.link && !many ? `<div class="row">
+      <button id="b-trackwheel" class="grow${round ? " on" : ""}">${tr("The track runs round this")}</button>
+      <button id="b-tracklink">${tr("Use as the link")}</button></div>` : "")
+    + (round ? `<div class="sp"></div><div class="pair">
+      <div><label>${tr("axle up")}</label>${figure("up")}</div>
+      <div><label>${tr("axle forward")}</label>${figure("forward")}</div></div>
+      <label>${tr("wheel radius, more or less")}</label>${figure("radius")}
+      <div class="muted" style="margin:4px 0">${tr("The wheel itself stays as the model has it.")}</div>
+      <button id="b-axlezero">${tr("Back to the wheel's own axle and size")}</button>` : "")
+    + `<div class="sp"></div><div class="list">` + shownWheels().map(n => {
+      const at = axleOf(n);
+      return `<div class="item${picked.includes(n) ? " sel" : ""}" data-wheel="${escapeHtml(n)}"><span class="nm grow">${escapeHtml(n)}</span>`
+        + `<span class="sub">${at.up || at.forward || at.radius ? [at.up, at.forward, at.radius].map(v => fixed(v)).join(" ") : ""}</span></div>`;
+    }).join("") + `</div>`;
+  trackInfo(trackBelts());
+
+  $("f-link").onchange = e => { snapshot(); state.track.link = e.target.value; renderSpec(); draw(); };
+  if ($("b-trackwheel")) $("b-trackwheel").onclick = () => toggleTrackWheel(name);
+  if ($("b-tracklink")) $("b-tracklink").onclick = () => { snapshot(); state.track.link = name; renderSpec(); draw(); };
+  if ($("b-axlezero")) $("b-axlezero").onclick = () => { snapshot(); for (const n of picked) setAxle(n, { up: 0, forward: 0, radius: 0 }); renderTrack(); draw(); };
+  el.querySelectorAll("[data-wheel]").forEach(d => d.onclick = e =>
+    e.ctrlKey || e.metaKey ? pickWheelToo(d.dataset.wheel) : selectTrackBone(d.dataset.wheel));
+  el.querySelectorAll("[data-axle]").forEach(inp => {
+    inp.onfocus = () => snapshot();
+    inp.oninput = () => {
+      const n = parseFloat(inp.value);
+      if (Number.isNaN(n)) return;
+      for (const wheel of picked) setAxle(wheel, { [inp.dataset.axle]: n });
+      trackInfo(trackBelts()); draw();
+    };
+    inp.onchange = () => renderTrack();
+  });
 }
 
 /* ================================================================== *
@@ -4028,20 +4259,20 @@ function glCubes(g, cubes, at, toEye, lightOf, skinned, keep) {
 }
 
 /** The flat pane's use of it. */
-function drawSolid(g, cubes, project, depth) {
+function drawSolid(g, cubes, project, depth, iso = state.isolate, lift = 0) {
   let near = Infinity, far = -Infinity;
   for (const c of cubes) for (const p of c.pts) {
     const d = depth(p);
     near = Math.min(near, d); far = Math.max(far, d);
   }
   const span = far - near || 1;
-  const iso = state.isolate, E = basis().E;
+  const E = basis().E;
   glCubes(g, cubes,
     p => { const s = project(p); return { x: s[0], y: s[1], z: (depth(p) - near) / span * 1.8 - 0.9, w: 1 }; },
     () => E,
     (c, f, n, mid) => iso && c.bone !== iso ? (TH.pale ? 0.7 : -0.7)
       : (f ? FACE_LIGHT[f.k] ?? 0 : (dot3(n, E) - 0.7) * 0.45 + n[1] * 0.1)
-        + (0.5 - (depth(mid) - near) / span) * DEPTH_LIGHT * (TH.pale ? -1 : 1),
+        + (0.5 - (depth(mid) - near) / span) * DEPTH_LIGHT * (TH.pale ? -1 : 1) + lift,
     state.model === "texture" && !!state.texture);
 }
 
@@ -4069,10 +4300,13 @@ function drawScene(cubes) {
   grid(g, w, h);
   drawModel(g, cubes, P, depthOf);
   if (isShip()) waterline(g, P);
-  if (state.shown.boxes) plainHitbox(g, P);
-  drawItems(g, P);
-  drawDisplays(g, P);
-  if (state.shown.boxes) handles(g, P);
+  if (trackMode()) drawTrack(g, P, cubes);
+  else {
+    if (state.shown.boxes) plainHitbox(g, P);
+    drawItems(g, P);
+    drawDisplays(g, P);
+    if (state.shown.boxes) handles(g, P);
+  }
   scaleBar(g, w, h);
   gizmo(g, w, h);
   drawPov();
@@ -4864,6 +5098,23 @@ function bindView() {
     if (e.button !== 0) return;
     if (e.altKey) { drag = orbitFrom(sx, sy); return; }
 
+    // The running gear: a wheel's dot is dragged, and anywhere else turns the view unless it was only a click.
+    if (trackMode()) {
+      const ctrl = e.ctrlKey || e.metaKey, clickOnly = e.shiftKey || ctrl;
+      const t = clickOnly ? null : axleAt(sx, sy, w, h);
+      const rim = t || clickOnly ? null : rimAt(sx, sy, w, h);
+      if (rim) {
+        const c = toScreen([rim.x, rim.y, rim.z], w, h);
+        drag = { axle: rim.name, starts: pickedWheels().map(n => [n, axleOf(n)]), rim, c, from: Math.hypot(sx - c[0], sy - c[1]) || 1 };
+        return;
+      }
+      if (!t) { drag = { ...orbitFrom(sx, sy), click: true, shift: e.shiftKey, ctrl }; return; }
+      // One of several already picked takes the rest along with it.
+      if (!pickedWheels().includes(t.name)) selectTrackBone(t.name);
+      drag = { axle: t.name, starts: pickedWheels().map(n => [n, axleOf(n)]), sx, sy, axes: viewAxes() };
+      return;
+    }
+
     const hit = pick(sx, sy, w, h);
     const sel = selected();
     // An edge of the box already selected beats picking a different one: that is how you resize.
@@ -4895,7 +5146,7 @@ function bindView() {
 
   cv.addEventListener("dblclick", e => {
     const [sx, sy] = at(e);
-    const hit = pick(sx, sy, cv.clientWidth, cv.clientHeight);
+    const hit = trackMode() ? null : pick(sx, sy, cv.clientWidth, cv.clientHeight);
     // Turn about what you are looking at rather than about the origin, which on a long aeroplane is
     // a wingspan away from whatever you are working on.
     cam.at = hit ? (hit.kind === "box" ? [...mountedAt(hit)] : [...pointAt(hit)]) : middleOfAll();
@@ -4912,6 +5163,7 @@ function bindView() {
     readout.textContent = `${names[v.ax]} ${fixed(world[0])}   ${names[v.ay]} ${fixed(world[1])}`;
 
     if (drag) return;
+    if (trackMode()) { cv.style.cursor = axleAt(sx, sy, w, h) ? "move" : rimAt(sx, sy, w, h) ? "nwse-resize" : "pointer"; return; }
     const was = state.hover;
     const hit = pick(sx, sy, w, h);
     state.hover = hit ? hit.id : 0;
@@ -4933,7 +5185,23 @@ function bindView() {
 
     if (drag.pan) { cam.px = drag.px + (sx - drag.sx); cam.py = drag.py + (sy - drag.sy); draw(); return; }
 
+    if (drag.axle) {
+      if (!drag.moved) { snapshot(); drag.moved = true; }
+      if (drag.rim) {
+        const r = drag.rim.r * Math.hypot(sx - drag.c[0], sy - drag.c[1]) / drag.from;
+        for (const [n, a] of drag.starts) setAxle(n, { radius: a.radius + (r - drag.rim.r) / state.scale });
+      } else {
+        const by = [0, 0, 0], d = planeDelta(sx - drag.sx, sy - drag.sy, drag.axes.ax, drag.axes.ay);
+        by[drag.axes.ax] = d[0]; by[drag.axes.ay] = d[1];
+        for (const [n, a] of drag.starts) setAxle(n, { up: a.up + by[1] / state.scale, forward: a.forward + by[2] / state.scale });
+      }
+      renderTrack(); draw();
+      return;
+    }
+
     if (drag.orbit) {
+      if (drag.click && Math.hypot(sx - drag.sx, sy - drag.sy) < 4) return;
+      drag.click = false;
       cam.yaw = wrapDeg(drag.yaw + (sx - drag.sx) * 0.5);
       // Never quite over the top: at the pole the two angles stop telling one direction from
       // another, and the view spins on the spot for the last tenth of a degree of the drag.
@@ -4980,7 +5248,9 @@ function bindView() {
     if (!drag) return;
     const was = drag;
     drag = null;
-    if (!was.pan && !was.orbit) renderEditor();
+    if (was.click) clickTrack(was.sx, was.sy, cv.clientWidth, cv.clientHeight, was.shift, was.ctrl);
+    if (was.axle && !was.rim && !was.moved) selectTrackBone(was.axle);
+    if (!was.pan && !was.orbit && !was.axle) renderEditor();
   });
 }
 
@@ -6346,7 +6616,7 @@ const GROUPS = [
     BONES("steered_wheels"), N("steer_lock", 0.0, 1), BONES("slaved_turrets"), BONES("propellers"),
     E("propeller_axis", "z", ["z", "y"]), N("nozzle_rest", 0.0, 5)] },
   { k: "model.track", when: "ground", showIf: () => !!state.track.link,
-    note: "Which link the run is built from is picked under Bones, and until it is there is no track.", f: [
+    note: "Until a link is picked there is no track.", f: [
     BONES("wheels"), N("pitch", 0.0, 0.01), N("spacing", 1.0, 0.05), O("outset", 0.005),
     I("max_links", 256)] },
 ];
@@ -6458,18 +6728,20 @@ function renderSpec() {
         `<button data-lift="${m}"${state.lift === m ? ' class="on"' : ""}>${tr(m + "|lift")}</button>`).join("")}
     </div>` : "";
 
-  el.innerHTML = lift + groups().map(g => {
+  const block = g => {
     const on = !g.showIf || g.showIf();
     const head = `<div class="row" style="margin-top:9px;margin-bottom:4px">`
       + `<span class="grow" style="color:var(--accent)">${escapeHtml(groupName(g))}</span>`
       + (g.optional ? `<button data-on="${g.k}">${on ? tr("on") : tr("off|a block of the file")}</button>` : "")
       + `</div>`;
     const note = g.note ? `<div class="muted" style="margin:-2px 0 5px">${tr(g.note)}</div>` : "";
-    const tail = on && g.k === "model.track" ? `<div class="muted" id="trackinfo" style="margin-top:4px"></div>` : "";
-    return head + note + (on ? `<div class="pair">${g.f.filter(f => !f.hide).map(f => specField(g, f)).join("")}</div>${tail}`
+    return head + note + (on ? `<div class="pair">${g.f.filter(f => !f.hide).map(f => specField(g, f)).join("")}</div>`
       : `<div class="muted" style="margin-bottom:6px">${tr("not written to the file")}</div>`);
-  }).join("");
-  trackInfo(trackBelts());
+  };
+  const own = g => g.k === "model.track";
+  el.innerHTML = lift + groups().filter(g => !own(g)).map(block).join("");
+  $("trackspec").innerHTML = groups().filter(own).map(block).join("");
+  renderTrack();
 
   el.querySelectorAll("[data-lift]").forEach(b => b.onclick = () => {
     snapshot();
@@ -6487,7 +6759,7 @@ function renderSpec() {
     // and a point for a gun that is not there is one more cross in the way. See relevant().
     if (key === "coaxial") refresh();
   });
-  el.querySelectorAll("[data-g]").forEach(inp => {
+  for (const box of [el, $("trackspec")]) box.querySelectorAll("[data-g]").forEach(inp => {
     inp.onfocus = () => snapshot();
     const write = () => {
       const g = GROUPS.find(x => x.k === inp.dataset.g);
@@ -6509,7 +6781,7 @@ function renderSpec() {
         const n = parseFloat(inp.value);
         if (!Number.isNaN(n)) held[f.k] = f.kind === "int" ? Math.round(n) : n;
       }
-      if (g.k === "model.track") draw();
+      if (own(g)) { renderTrack(); draw(); }
     };
     inp.oninput = write;
     inp.onchange = write;
@@ -6660,12 +6932,7 @@ function renderBoneNums() {
     + (mid ? row("middle", mid) + row("extent", size) : `<div class="muted">${tr("no cubes on this bone")}</div>`)
     + `<div class="sp"></div><div class="row">`
     + `<button id="b-tomid" class="grow"${mid ? "" : " disabled"}>${tr("Put the selected here")}</button>`
-    + `<button id="b-topivot" class="grow">${tr("On its pivot")}</button></div>`
-    + (state.kind === "ground" && state.track.link && bone.name !== state.track.link && box
-      ? `<div class="sp"></div><button id="b-trackwheel"${trackWheels().includes(bone.name) ? ' class="on"' : ""}>`
-        + `${tr("The track runs round this")}</button>` : "");
-  const under = $("b-trackwheel");
-  if (under) under.onclick = () => toggleTrackWheel(bone.name);
+    + `<button id="b-topivot" class="grow">${tr("On its pivot")}</button></div>`;
 
   const move = to => {
     const it = selected();
@@ -6703,7 +6970,7 @@ function renderBones() {
       + (role ? ` <span style="color:var(--turret)">${role}</span>` : "")
       + (wheel ? ' <span style="color:var(--seat)">wheel</span>' : "")
       + `</span><span class="sub">${b.cubes}</span>`;
-    d.onclick = () => { state.isolate = state.isolate === b.name ? "" : b.name; renderBones(); draw(); };
+    d.onclick = () => { state.isolate = state.isolate === b.name ? "" : b.name; renderBones(); renderTrack(); draw(); };
     el.appendChild(d);
   }
 
@@ -6721,9 +6988,7 @@ function renderBones() {
       <label>${tr("road wheels &mdash; every bone that turns with the track")}</label>
       <div class="row"><input id="wheelpat" placeholder="WHELL" class="grow">
         <button id="b-wheels">${tr("Take all matching")}</button></div>
-      <div class="muted" id="wheelcount" style="margin-top:4px"></div>
-      <div class="sp"></div>
-      <label>${tr("track link")}</label><select id="f-link">${opts(state.track.link)}</select>` : "");
+      <div class="muted" id="wheelcount" style="margin-top:4px"></div>` : "");
 
   roles.querySelectorAll("select[data-role]").forEach(s => {
     s.onchange = () => {
@@ -6735,15 +7000,13 @@ function renderBones() {
       renderBones(); draw(); liveNumbers();
     };
   });
-  const link = document.getElementById("f-link");
-  if (link) link.onchange = () => { snapshot(); state.track.link = link.value; renderSpec(); renderBones(); draw(); };
   const wheels = document.getElementById("b-wheels");
   if (wheels) wheels.onclick = () => {
     const pat = document.getElementById("wheelpat").value.trim().toLowerCase();
     if (!pat) return;
     snapshot();
     state.roadWheels = state.bones.filter(b => b.name.toLowerCase().includes(pat)).map(b => b.name);
-    renderBones(); draw();
+    renderBones(); renderTrack(); draw();
     say(tr("%s road wheels", state.roadWheels.length));
   };
   const count = document.getElementById("wheelcount");
@@ -9235,6 +9498,8 @@ function exportMachine() {
     if (state.roadWheels.length) doc.model.road_wheels = state.roadWheels.slice();
     if (state.track.link) {
       doc.model.track = Object.assign({}, doc.model.track, { link: state.track.link });
+      const axles = axlesJson();
+      if (Object.keys(axles).length) doc.model.track.axles = axles; else delete doc.model.track.axles;
     }
   }
 
@@ -10214,7 +10479,7 @@ function takeJson(doc, name) {
     }
     if (doc.model.bones) state.roles = Object.assign({}, doc.model.bones);
     if (Array.isArray(doc.model.road_wheels)) state.roadWheels = doc.model.road_wheels.slice();
-    if (doc.model.track) state.track = Object.assign({ link: "", pitch: 0, spacing: 1 }, doc.model.track);
+    if (doc.model.track) state.track = Object.assign({ link: "", pitch: 0, spacing: 1 }, structuredClone(doc.model.track));
     if (state.geoText) loadGeo(state.geoText);   // roles decide which cubes are the turret's
   }
   if (doc.turret) {
@@ -10294,7 +10559,7 @@ fileInput.onchange = () => { readFiles([...fileInput.files]); fileInput.value = 
 /* ---- the rail: one panel at a time, picked down the left edge ---- */
 
 const PANEL_KEYS = { machinebox: "1", bonesbox: "2", autobox: "3", chassisbox: "4", specbox: "5",
-  armsbox: "6", packbox: "7", gunsbox: "8", posebox: "9", exportbox: "0", legendbox: "" };
+  armsbox: "6", packbox: "7", gunsbox: "8", posebox: "9", exportbox: "0", trackbox: "", legendbox: "" };
 
 function renderRail() {
   const rail = $("rail");
@@ -10319,6 +10584,9 @@ function showPanel(id) {
     if (on) d.open = true;
   }
   for (const b of document.querySelectorAll("#rail button")) b.classList.toggle("on", b.dataset.panel === id);
+  const was = trackMode();
+  state.panel = id;
+  if (was !== trackMode()) { if (!was) { trackPicks = []; state.isolate = shownWheel(state.isolate); } renderTrack(); draw(); }
   try { localStorage.setItem("ashvehicles.panel", id); } catch (err) { /* nothing to be done */ }
 }
 
@@ -10524,6 +10792,8 @@ const grab = rec => rec.file ? Promise.resolve(rec.file) : rec.handle.getFile();
  * waiting to be saved under the wrong name.
  */
 function forgetMachine() {
+  state.isolate = "";
+  trackPicks = [];
   state.doc = null;
   state.items = [];
   state.sel = 0;
